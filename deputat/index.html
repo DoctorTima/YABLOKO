@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Что может муниципальный депутат?</title>
 <meta name="description" content="Короткий интерактив Московского Яблока: что совет депутатов решает в вашем районе — двор, дом, сквер у дома — и где граница его полномочий. Выборы в советы депутатов — сентябрь 2027.">
 <meta name="robots" content="noindex, indexifembedded">
@@ -306,6 +306,8 @@ h1#h-cover{-webkit-text-stroke:.032em currentColor;letter-spacing:.004em}
   .final-when{margin-top:28px}
   .past b{font-size:34px;line-height:38px}
 }
+
+html,body{touch-action:pan-x pan-y}
 </style>
 </head>
 <body>
@@ -425,9 +427,9 @@ h1#h-cover{-webkit-text-stroke:.032em currentColor;letter-spacing:.004em}
                 <div class="place-h"><span class="no" aria-hidden="true">4</span><h3 class="h3" id="h-place-4" tabindex="-1">Сквер</h3></div>
                 <p class="lbl"><span class="plate g">Что делает совет</span></p>
                 <ul class="does">
-                  <li>Согласует планы благоустройства парков и скверов, которыми занимаются город или префектура.</li>
+                  <li>Согласует план благоустройства сквера или парка, если за него отвечает городской департамент ЖКХ или префектура округа.</li>
                 </ul>
-                <p class="limit"><b class="plate r">Где граница</b> проект и работы — за городом.</p>
+                <p class="limit"><b class="plate r">Где граница</b> проект готовит город, он же заказывает и проводит работы. Совет только согласует план.</p>
                 <p class="basis">Основание: <a href="https://docs.cntd.ru/document/537921115" target="_blank" rel="noopener">Закон г. Москвы № 39, ст. 1, ч. 2</a>.</p>
                 <button class="btn btn-primary next" type="button" data-next="5" aria-label="Следующее место">Следующее место →</button>
               </article>
@@ -657,7 +659,24 @@ h1#h-cover{-webkit-text-stroke:.032em currentColor;letter-spacing:.004em}
 </nav>
 </div>
 
-<script>
+<script>(function () {
+  var d = document, opt = { passive: false };
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) {
+    d.addEventListener(t, function (e) { e.preventDefault(); }, opt);
+  });
+  d.addEventListener('touchmove', function (e) {
+    if (e.touches && e.touches.length > 1 && e.cancelable) e.preventDefault();
+  }, opt);
+  var last = 0;
+  d.addEventListener('touchend', function (e) {
+    var now = Date.now(), t = e.target;
+    var ui = t && t.closest && t.closest('a,button,input,select,textarea,label,[role="button"]');
+    if (now - last < 350 && !ui && e.cancelable) e.preventDefault();
+    last = now;
+  }, opt);
+  d.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, opt);
+})();
+
 (function () {
   var d = document, root = d.documentElement, app = d.getElementById('app');
   root.classList.add('js');

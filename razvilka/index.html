@@ -80,6 +80,10 @@ main{padding-top:calc(var(--hh) + env(safe-area-inset-top))}
 .meta{display:flex;flex-wrap:wrap;gap:8px}
 .meta span{font-weight:800;font-size:13px;line-height:16px;padding:7px 10px;border-radius:8px;background:var(--sand);-webkit-text-stroke:0}
 .hero-act{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.hero .hook{font-weight:800;font-size:22px;line-height:28px;letter-spacing:-.005em;-webkit-text-stroke:0;max-width:620px;text-wrap:balance}
+.hero-more{display:none;flex-direction:column;gap:14px;max-width:640px}
+.hero .hero-act .btn{flex:1 1 auto}
+.hero .hero-act .btn2{flex:1 1 auto}
 
 /* two roads */
 .roads{background:var(--w);border:1.5px solid var(--line);border-radius:14px;padding:18px 14px 16px}
@@ -137,12 +141,15 @@ main{padding-top:calc(var(--hh) + env(safe-area-inset-top))}
 .steps .chip{flex:none}
 .map-box{background:var(--w);border:1.5px solid var(--line);border-radius:14px;padding:14px 12px;margin:0 -12px}
 .map-box svg{display:block;width:100%;height:auto}
-.tile rect{transition:fill 220ms ease,stroke 220ms ease}
-.tile text.halo{paint-order:stroke;stroke-width:9px;stroke-linejoin:round}
+.tile .sh{transition:fill 220ms ease,stroke 220ms ease}
+.tile .lead-ln{stroke:var(--mut);stroke-width:1}
+.tile .hit{fill:transparent}
+.tile text.cl{fill:var(--ink)}
+.tile:hover .sh{opacity:.85}
 .tile text{font-family:var(--f);font-weight:800;pointer-events:none;transition:fill 220ms ease;letter-spacing:.02em}
 .tile{cursor:pointer}
 .tile:focus{outline:none}
-.tile:focus-visible rect{stroke:var(--ink);stroke-width:3}
+.tile:focus-visible .sh{stroke:var(--ink);stroke-width:2.5}
 .legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px}
 .legend span{display:inline-flex;align-items:center;gap:7px;font-size:13px;line-height:17px}
 .legend i{flex:none;width:16px;height:16px;border-radius:4px;border:2px solid}
@@ -242,8 +249,8 @@ main{padding-top:calc(var(--hh) + env(safe-area-inset-top))}
 /* ----- numbers ----- */
 .num-grid{display:grid;grid-template-columns:1fr;gap:18px}
 .chart-card{display:flex;flex-direction:column;gap:12px}
-.chart-card svg{display:block;width:100%;height:auto;overflow:visible}
-.chart-card svg text{font-family:var(--f);font-weight:800}
+.chart-card > svg{display:block;width:100%;height:auto;overflow:visible}
+.chart-card > svg text{font-family:var(--f);font-weight:800}
 .bar{cursor:pointer}
 .bar rect{transition:fill 160ms ease}
 .chart-note{min-height:46px;padding:10px 12px;border-radius:10px;background:var(--bg);font-size:15px;line-height:21px}
@@ -255,9 +262,10 @@ input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px
 input[type=range]:focus{outline:none}
 input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:var(--line)}
 input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:var(--line)}
-input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;background:var(--g);border:4px solid #fff;margin-top:-11px;outline:1.5px solid var(--g)}
-input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--g);border:4px solid #fff;outline:1.5px solid var(--g)}
-input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;border-radius:50%;background:var(--g);border:0;margin-top:-10px}
+input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--g);border:0}
+input[type=range]:focus-visible::-webkit-slider-thumb{background:var(--gd)}
+input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:14px}
 .calc-rows{display:flex;flex-direction:column;gap:10px}
 .crow{display:grid;grid-template-columns:96px 1fr 92px;align-items:center;gap:10px;font-size:14px;line-height:18px}
 .crow .t{font-weight:800;-webkit-text-stroke:0}
@@ -266,6 +274,19 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--in
 .crow.base .tr i{background:var(--g)}
 .crow .v{text-align:right;font-weight:800;-webkit-text-stroke:0}
 
+
+/* prices slider */
+.prices{display:flex;flex-direction:column;gap:12px}
+.pr-year{display:flex;align-items:baseline;gap:10px}
+.pr-year b{font-size:40px;line-height:42px;letter-spacing:-.02em}
+.pr-ticks{display:flex;justify-content:space-between;margin-top:-6px;font-weight:800;font-size:12px;line-height:14px;color:var(--mut);-webkit-text-stroke:0}
+.pr-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pr-i{border:1.5px solid var(--line);border-radius:12px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:2px;background:var(--w)}
+.pr-i .n{font-weight:800;font-size:14px;line-height:18px;-webkit-text-stroke:0}
+.pr-i .u{font-size:12px;line-height:15px;color:var(--mut)}
+.pr-i .v{font-weight:800;font-size:24px;line-height:28px;margin-top:6px;-webkit-text-stroke:0;font-variant-numeric:tabular-nums}
+.pr-i .x{font-weight:800;font-size:13px;line-height:16px;color:var(--r);-webkit-text-stroke:0}
+.pr-i .x.base{color:var(--mut)}
 /* ----- objections ----- */
 .objs{display:grid;grid-template-columns:1fr;gap:14px}
 .obj{display:flex;flex-direction:column;gap:12px}
@@ -299,7 +320,7 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--in
 .fin .btn2:hover{background:var(--gd);color:#fff}
 .fin .plate{display:inline-block;margin-top:28px;border:1.5px solid #fff;border-radius:8px;padding:6px 10px;font-weight:800;font-size:13px;letter-spacing:.05em;text-transform:uppercase;transform:rotate(-1deg);-webkit-text-stroke:0}
 .fin-logo{margin-top:36px;height:32px;width:auto}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:800;font-size:14px;padding:12px 16px;border-radius:10px;z-index:60;-webkit-text-stroke:0}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:800;font-size:14px;line-height:18px;padding:12px 16px;border-radius:10px;z-index:95;-webkit-text-stroke:0;max-width:calc(100% - 32px);text-align:center}
 .toast[hidden]{display:none}
 
 /* ----- sources ----- */
@@ -375,7 +396,8 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--in
 .rs-poster .yr,.vclip-poster .yr{position:absolute;left:14px;bottom:10px;font-weight:800;font-size:40px;line-height:40px;letter-spacing:-.02em;color:#fff;pointer-events:none}
 .rs-poster .du,.vclip-poster .du{position:absolute;right:10px;bottom:12px;padding:4px 8px;border-radius:6px;background:var(--ink);color:#fff;font-weight:800;font-size:12px;line-height:14px;pointer-events:none}
 .rs-poster .big-play,.vclip-poster .big-play{position:relative}
-.vclip-poster .big-play{width:56px;height:56px}
+.vclip-poster .big-play{width:48px;height:48px}
+.vclip-poster .big-play svg{width:18px;height:20px}
 .vclip-poster:hover .big-play,.rs-poster:hover .big-play{transform:scale(1.06)}
 .vclip .vclip-poster{background:transparent}
 .vclip.on .vclip-poster{display:none}
@@ -392,6 +414,48 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--in
 .rs-media .rs-video{position:absolute;top:0;left:0;width:100%;height:100%;display:none;background:var(--ink)}
 .rs-media.on .rs-video{display:block}
 .rs-media.on .rs-poster{display:none}
+
+/* hold-to-2x */
+.vclip-media,.rs-media{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.vclip-media video,.rs-video{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:pan-y}
+.fchip{display:none;position:absolute;left:50%;top:10px;transform:translateX(-50%);padding:6px 12px;border-radius:999px;background:var(--ink);color:#fff;font-weight:800;font-size:13px;line-height:16px;pointer-events:none;z-index:3;-webkit-text-stroke:0}
+.fast .fchip{display:block}
+
+/* mobile navigation */
+.steps,.forks-nav{position:sticky;top:calc(var(--hh) + env(safe-area-inset-top));z-index:30;background:var(--bg)}
+.steps{padding-top:8px;padding-bottom:8px}
+.forks-nav{padding-top:8px;margin-bottom:6px}
+.sw-row{display:flex;justify-content:flex-end;margin-top:20px;padding-top:16px;border-top:1.5px solid var(--line)}
+.sw-row .btn.could{background:var(--g)}
+.sw-row .sw{width:100%}
+.bbar{position:fixed;left:0;right:0;bottom:0;z-index:70;display:none;align-items:center;gap:8px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--hd);color:#fff;-webkit-text-stroke:0}
+.bbar.show{display:flex}
+.js .bbar.show{animation:reelIn 280ms ease both}
+@media (prefers-reduced-motion:reduce){.js .bbar.show{animation:none}}
+.bb-toc{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:48px;padding:4px 10px;border-radius:10px;color:#fff;text-align:left}
+.bb-toc:hover{background:var(--ink)}
+.bb-t{display:flex;flex-direction:column;min-width:0}
+.bb-k{font-weight:800;font-size:11px;line-height:14px;letter-spacing:.05em;text-transform:uppercase;color:var(--gr)}
+.bb-t b{font-size:15px;line-height:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bb-bar{position:absolute;left:0;top:0;height:3px;width:100%;background:var(--g);transform-origin:0 50%;transform:scaleX(0)}
+.bb-vid{flex:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px;border-radius:10px;background:var(--g);color:#fff;font-weight:800;font-size:15px}
+.bb-vid:hover{background:var(--gd)}
+.sheet-bg{position:fixed;top:0;left:0;right:0;bottom:0;z-index:80;background:rgba(24,37,30,.5)}
+.sheet-bg[hidden],.sheet[hidden]{display:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:81;max-height:85vh;overflow:auto;background:var(--bg);border-radius:16px 16px 0 0;padding:6px 16px calc(16px + env(safe-area-inset-bottom));color:var(--ink)}
+.js .sheet:not([hidden]){animation:reelIn 280ms ease both}
+.sh-h{display:flex;align-items:center;justify-content:space-between;padding:10px 0 8px}
+.sh-h b{font-size:20px;line-height:24px}
+.sh-h button{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:10px}
+.sh-l{display:flex;flex-direction:column;gap:6px}
+.sh-l button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:6px 12px;border-radius:12px;background:var(--w);border:1.5px solid var(--line);text-align:left;font-weight:800;font-size:16px;line-height:20px}
+.sh-l button.cur{border-color:var(--ink)}
+.sh-l .no{flex:none;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--sand);font-size:13px}
+.sh-l .seen .no{background:var(--g);color:#fff}
+.sh-l .tt{flex:1}
+.sh-l .st{font-weight:300;font-size:13px;color:var(--mut);-webkit-text-stroke:.012em currentColor}
+@media (max-width:1023px){main{padding-bottom:calc(72px + env(safe-area-inset-bottom))}}
+@media (min-width:1024px){.bbar,.bbar.show{display:none}}
 /* reel overlay */
 html.reel-open,html.reel-open body{overflow:hidden}
 .reel{position:fixed;top:0;left:0;right:0;bottom:0;z-index:90;background:var(--hd);color:#fff;-webkit-text-stroke:0}
@@ -417,7 +481,7 @@ html.reel-open,html.reel-open body{overflow:hidden}
 .rs-media{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--ink);border:1.5px solid var(--mut);flex:none}
 .rs-media iframe{position:absolute;top:0;left:0;width:100%;height:100%;border:0;display:block}
 .rs-poster .wm{position:absolute;left:14px;bottom:-6px;font-weight:800;font-size:96px;line-height:90px;letter-spacing:-.04em;opacity:.07;pointer-events:none}
-.big-play{width:64px;height:64px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;transition:transform 160ms ease}
+.big-play{width:56px;height:56px;border-radius:50%;background:var(--g);display:flex;align-items:center;justify-content:center;transition:transform 160ms ease}
 .big-play svg{margin-left:4px}
 .rs-poster:hover .big-play{transform:scale(1.06)}
 .rs-poster .pl{position:relative;font-weight:800;font-size:13px;line-height:16px;color:var(--line)}
@@ -467,6 +531,9 @@ html.reel-open,html.reel-open body{overflow:hidden}
   .toc-in{padding:12px 40px}
   .steps,.forks-nav{margin:0 -40px;padding-left:40px;padding-right:40px}
   .hero .h1{font-size:72px;line-height:72px}
+  .hero-more{display:flex}
+  .hero .hero-act .btn,.hero .hero-act .btn2{flex:0 0 auto}
+  .hero .hook{font-size:26px;line-height:33px}
   .myths{grid-template-columns:1fr 1fr}
   .objs{grid-template-columns:1fr 1fr}
   .tn{grid-template-columns:1fr 40px 1fr}
@@ -474,6 +541,7 @@ html.reel-open,html.reel-open body{overflow:hidden}
   .fork-pane{grid-template-columns:1.35fr 1fr;align-items:start}
   .num-grid{grid-template-columns:1fr 1fr}
   .num-grid .wide{grid-column:1/-1}
+  .pr-grid{grid-template-columns:repeat(4,1fr)}
   .map-box{margin:0;padding:16px}
   .vstrip{margin:0 -40px;padding-left:40px;padding-right:40px;scroll-padding:0 40px}
   .vcard{width:180px;height:320px}
@@ -530,14 +598,17 @@ html.reel-open,html.reel-open body{overflow:hidden}
 <section class="hero">
   <div class="wrap hero-grid">
     <div class="hero-t">
-      <span class="kick rise">Большая интерактивная статья · К 35-летию Беловежских соглашений</span>
+      <span class="kick rise">К 35-летию Беловежских соглашений</span>
       <h1 class="h1 rise">Развилка <span>1991</span></h1>
+      <p class="hook rise">Осенью 1991 года республики подписали договор об общем рынке и общем рубле. Через семь недель СССР не стало. Что было бы, если бы договор заработал?</p>
+      <div class="hero-act rise">
+        <button class="btn" id="heroVideo"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 1 1.5z" fill="currentColor"/></svg>Смотреть видео</button>
+        <a class="btn2" href="#ch1">Читать статью ↓</a>
+      </div>
+      <div class="meta rise"><span>7 развилок</span><span>10 дат хроники</span><span id="vidCount">Видео</span><span>15 минут</span></div>
+      <div class="hero-more">
       <p class="lead rise">18 октября 1991 года президент СССР и руководители восьми союзных республик подписали Договор об экономическом сообществе. Он предусматривал общий рынок, сохранение рубля как общей валюты и создание банковского союза. Подготовкой договора руководил Григорий Явлинский.</p>
       <p class="rise">Через семь недель, 8 декабря, в Беловежской пуще было объявлено о прекращении существования СССР, и договор так и не был реализован. В статье — хроника осени 1991 года, содержание договора и семь развилок последующих лет: что произошло на самом деле и что в тот момент предлагали Григорий Явлинский и партия «Яблоко».</p>
-      <div class="meta rise"><span>7 развилок</span><span>10 дат хроники</span><span id="vidCount">Видео</span><span id="srcCount">Источники</span><span>15 минут чтения</span></div>
-      <div class="hero-act rise">
-        <a class="btn" href="#ch1">Читать ↓</a>
-        <a class="btn2" href="#ch4">Перейти к развилкам</a>
       </div>
     </div>
     <figure class="roads rise" aria-label="Две траектории после 1991 года">
@@ -567,7 +638,6 @@ html.reel-open,html.reel-open body{overflow:hidden}
     <a class="chip" href="#ch5"><span class="n">5</span>Цифры</a>
     <a class="chip" href="#ch6"><span class="n">6</span>Дискуссия</a>
     <a class="chip" href="#ch7"><span class="n">7</span>Сегодня</a>
-    <a class="chip" href="#sources">Источники</a>
   </div>
 </nav>
 
@@ -576,8 +646,8 @@ html.reel-open,html.reel-open body{overflow:hidden}
   <div class="wrap">
     <div class="vband-head">
       <span class="kick rise">Видео · Григорий Явлинский</span>
-      <h2 class="h2 rise">События 1988–2026 годов в коротких фрагментах</h2>
-      <p class="rise">Фрагменты выступлений и интервью Григория Явлинского — от записи августа 1991 года до интервью 2026 года. Те же фрагменты встроены в разделы статьи. В ленте видео листаются вверх и вниз, следующее включается автоматически.</p>
+      <h2 class="h2 rise">Коротко: Явлинский о развилках</h2>
+      <p class="rise">Явлинский о событиях 1988–2026 годов в коротких фрагментах. Листайте вверх и вниз, удерживайте видео — ускорение 2×.</p>
       <div class="vband-act rise">
         <button class="btn" id="vAll"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 1 1.5z" fill="currentColor"/></svg>Смотреть подряд</button>
         <span class="v-arrows"><button id="vPrev" aria-label="Прокрутить назад"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button><button id="vNext" aria-label="Прокрутить вперёд"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button></span>
@@ -600,7 +670,7 @@ html.reel-open,html.reel-open body{overflow:hidden}
     <div class="chron">
       <div class="steps" role="tablist" aria-label="Даты хроники" id="steps"></div>
       <div class="map-box rise">
-        <svg id="map" viewBox="-3 -3 522 362" role="img" aria-label="Схема союзных республик СССР"></svg>
+        <svg id="map" viewBox="0 0 600 348" role="img" aria-label="Карта союзных республик СССР"></svg>
         <div class="legend" id="legend"></div>
         <p class="cap tile-cap" id="tileCap">Нажмите на республику, чтобы увидеть её название и статус.</p>
       </div>
@@ -722,6 +792,15 @@ html.reel-open,html.reel-open body{overflow:hidden}
         <p class="cap">Стоимость суммы в рублях декабря 1991 года: сумма делится на накопленный рост потребительских цен по данным Росстата. Проценты по вкладам и последующие компенсации не учитываются.</p>
         <div class="sec-clips" id="calcClips"></div>
       </div>
+      <div class="card prices wide rise" id="prices">
+        <span class="kick">Цены в магазине</span>
+        <h3 class="h3">Сколько стоили продукты, 1990–2000</h3>
+        <div class="pr-year"><b id="prYear">1991</b><span class="cap" id="prNote">конец года</span></div>
+        <input type="range" id="prRange" min="0" max="10" step="1" value="1" aria-label="Год">
+        <div class="pr-ticks" aria-hidden="true"><span>1990</span><span>1992</span><span>1994</span><span>1996</span><span>1998</span><span>2000</span></div>
+        <div class="pr-grid" id="prGrid"></div>
+        <p class="cap">Средние потребительские цены на конец года. С 1998 года — после деноминации: 1 новый рубль = 1000 старых; рост посчитан в старых рублях. <a href="https://cdn.ruarxive.org/public/saved_istmat/books/23792_11.pdf" target="_blank" rel="noopener">Российский статистический ежегодник, 1996 ↗</a> <a href="https://www.istmat.org/files/uploads/21317/nx_23.pdf" target="_blank" rel="noopener">Российский статистический ежегодник, 2001 ↗</a></p>
+      </div>
       <div class="card chart-card rise">
         <span class="kick">Экономика</span>
         <h3 class="h3">Реальный ВВП России, 1991–2006</h3>
@@ -775,17 +854,6 @@ html.reel-open,html.reel-open body{overflow:hidden}
   </div>
 </section>
 
-<!-- ================= SOURCES ================= -->
-<section class="src-sec" id="sources">
-  <div class="wrap">
-    <div class="prose">
-      <span class="kick">Источники</span>
-      <h2 class="h2" style="margin-top:10px">Документы, публикации и статистика</h2>
-      <div id="srcList"></div>
-      <p class="method"><b>Как подготовлен материал.</b> Сведения в разделах «как было» основаны на официальной статистике, текстах документов и хронике 1991 года. Разделы «как могло быть» излагают предложения Григория Явлинского и партии «Яблоко», опубликованные в соответствующее время или позднее; это оценка, а не установленный факт. Цитаты сверены с первоисточниками, ссылка приведена рядом с каждой цитатой. Расчёты в главе 5 выполнены по данным Росстата и МВФ. Видеофрагменты вырезаны из выступлений и интервью Григория Явлинского, опубликованных на YouTube-каналах Григория Явлинского и партии «Яблоко», а также из архива телепрограмм, и размещены вместе со статьёй; подписи к ним кратко излагают содержание фрагмента.</p>
-    </div>
-  </div>
-</section>
 </main>
 <div class="reel" id="reel" hidden role="dialog" aria-modal="true" aria-label="Видео: Григорий Явлинский">
   <div class="reel-feed" id="reelFeed"></div>
@@ -798,6 +866,16 @@ html.reel-open,html.reel-open body{overflow:hidden}
     <button id="reelUp" aria-label="Предыдущее видео"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l6-6 6 6"/></svg></button>
     <button id="reelDown" aria-label="Следующее видео"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
   </div>
+</div>
+<nav class="bbar" id="bbar" aria-label="Навигация по статье">
+  <span class="bb-bar" id="bbBar" aria-hidden="true"></span>
+  <button class="bb-toc" id="bbToc" aria-haspopup="dialog" aria-controls="sheet"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="bb-t"><span class="bb-k" id="bbK">Оглавление</span><b id="bbCh">Начало</b></span></button>
+  <button class="bb-vid" id="bbVid"><svg width="12" height="14" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 1 1.5z" fill="currentColor"/></svg>Видео</button>
+</nav>
+<div class="sheet-bg" id="sheetBg" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Оглавление" hidden>
+  <div class="sh-h"><b>Оглавление</b><button id="sheetX" aria-label="Закрыть оглавление"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <ol class="sh-l" id="sheetList"></ol>
 </div>
 <div class="toast" id="toast" hidden></div>
 
@@ -938,7 +1016,7 @@ function ctlHTML(){return '<div class="vctl"><button class="vc-pp" aria-label="�
 function vclipHTML(k){
   var c=CLIPS[k];
   return '<figure class="vclip '+c.type+'" id="vc'+k+'"><div class="vclip-media"><video class="main"'+VATTR+' preload="none" aria-label="'+attr(c.t)+'"></video>'+
-   '<button class="vclip-poster" data-vplay="'+k+'" aria-label="Смотреть: '+attr(c.t)+', '+dur(c)+'">'+pvHTML(c)+'<span class="tint"></span><span class="big-play" aria-hidden="true">'+PLAYB+'</span><span class="ld">Загружается…</span><span class="yr" aria-hidden="true">'+c.y+'</span><span class="du">'+dur(c)+'</span></button><span class="buf">Загружается…</span></div>'+
+   '<button class="vclip-poster" data-vplay="'+k+'" aria-label="Смотреть: '+attr(c.t)+', '+dur(c)+'">'+pvHTML(c)+'<span class="tint"></span><span class="big-play" aria-hidden="true">'+PLAYB+'</span><span class="ld">Загружается…</span><span class="yr" aria-hidden="true">'+c.y+'</span><span class="du">'+dur(c)+'</span></button><span class="buf">Загружается…</span><span class="fchip" aria-hidden="true">2× ▸▸</span></div>'+
    ctlHTML()+
    '<figcaption class="vclip-cap"><span class="tx"><span class="k">Видео · Григорий Явлинский</span><b>'+c.t+'</b></span><button class="vclip-feed" data-clip="'+k+'" aria-label="Открыть в ленте видео">В ленте</button></figcaption></figure>';
 }
@@ -1032,27 +1110,19 @@ var FORKS=[
 /* =========================================================
    CHRONICLE
    ========================================================= */
-var PITCH=40, CELL=36;
-var GRID=[
- '....R..RR....',
- '...RRRRRRRRRR',
- 'ERRRRRRRRRRR.',
- 'LRRRRRRRRRR.R',
- 'TBRRRRRRRR..R',
- 'UUURKKKRRRR..',
- 'MUURKKK...R..',
- '...GZXYQ.....',
- '...A.XYD.....'
-];
-var GCODE={R:'RUS',E:'EST',L:'LAT',T:'LIT',B:'BEL',U:'UKR',M:'MOL',G:'GRU',A:'ARM',Z:'AZE',K:'KAZ',X:'TUR',Y:'UZB',Q:'KIR',D:'TAD'};
-/* id, label, name, label cell [col,row] or [x,y,size] */
+/* map: Natural Earth borders (1:50m), conic equal-area projection; Crimea drawn as part of the Ukrainian SSR, as in 1991 */
+var MAPW=600, MAPH=348;
+var SHAPES={"UZB": "M243.9,295.4L238.6,298.1L243.5,303.2L245.7,301.1L245.9,303.7L251.1,308.4L242.6,309.7L239.1,307.8L236.8,305.4L239.3,304.3L238.5,302.0L234.0,302.8L232.9,301.3L230.7,304.7L228.9,304.3L225.0,307.0L221.6,304.8L218.8,306.3L221.7,309.6L220.3,315.6L215.3,319.5L209.4,315.6L211.6,312.4L207.4,308.2L202.3,300.4L197.9,291.4L198.3,282.4L192.1,277.9L191.1,275.9L193.0,273.7L193.1,270.2L191.3,269.1L189.2,264.1L186.8,263.8L183.8,265.3L178.9,264.8L177.0,268.2L172.7,264.9L186.4,244.7L198.4,248.1L199.2,248.9L205.1,261.1L206.4,268.7L212.2,270.8L217.4,274.1L220.0,274.2L221.4,277.9L221.6,281.1L223.3,281.1L220.0,286.8L222.3,287.9L221.4,293.7L226.8,295.8L226.4,298.4L228.6,300.5L232.7,297.2ZM239.3,302.9L239.3,302.9L239.3,302.9Z", "UKR": "M132.9,178.3L123.4,171.7L118.2,169.9L116.2,172.4L116.6,170.2L115.0,165.3L114.1,165.6L110.9,161.4L110.3,157.7L114.1,159.7L111.5,155.5L108.9,153.1L103.6,153.4L100.9,151.6L99.4,153.4L96.2,149.9L96,146.8L101.3,147.6L104.5,146.7L105.3,150.1L108.0,148.5L109.7,143.3L112.5,141.2L111.6,138.4L111.6,133.5L108.2,130.6L105.6,129.8L101.1,125.7L98.8,115.9L99.3,112.4L104.2,112.1L107.1,111.0L114.3,112.4L117.9,112.4L120.9,108.3L124.5,110.0L128.0,115.5L129.6,120.4L129.1,121.3L131.9,127.1L132.4,129.6L134.9,132.0L134.6,134.2L136.4,132.9L140.0,132.7L142.1,135.2L145.1,136.8L148.3,140.8L146.9,145.3L145.6,144.8L143.6,146.9L145.5,149.9L142.9,153.8L144.4,159.3L147.7,161.1L146.9,165.3L148.2,165.4L151.0,173.3L149.1,175.2L147.0,174.8L144.1,179.1L141.3,180.2L138.8,177.3L135.5,176.5ZM114.1,165.6L115.0,165.3L116.6,170.2L116.2,172.4L115.3,175.3L119.2,179.7L116.9,180.4L114.7,177.1L105.9,173.7L105.4,171.2L108.6,169.4L107.3,164.1L113.5,166.4Z", "TUR": "M172.7,264.9L177.0,268.2L178.9,264.8L183.8,265.3L186.8,263.8L189.2,264.1L191.3,269.1L193.1,270.2L193.0,273.7L191.1,275.9L192.1,277.9L198.3,282.4L197.9,291.4L202.3,300.4L207.4,308.2L211.6,312.4L209.4,315.6L206.2,312.5L204.3,313.8L200.2,312.7L196.3,316.5L192.1,316.7L187.6,315.8L186.3,317.8L181.6,317.3L180.8,314.8L177.7,311.8L180.3,305.6L176.5,303.4L174.3,295.6L170.6,292.3L167.0,287.6L166.9,285.4L163.5,283.0L161.9,283.3L159.0,281.1L156.0,280.6L153.0,281.7L148.6,279.8L150.4,276.4L154.3,271.7L154.8,269.3L152.7,267.2L154.3,265.7L155.7,267.2L156.6,264.9L154.1,263.0L155.3,259.9L158.7,257.2L160.7,261.7L165.7,263.4L165.4,258.2L166.6,254.4L162.5,252.3L159.0,256.0L159.8,251.9L164.6,251.9L168.7,253.9L170.4,258.4L170.6,263.9Z", "TAD": "M215.3,319.5L220.3,315.6L221.7,309.6L218.8,306.3L221.6,304.8L225.0,307.0L228.9,304.3L230.7,304.7L232.9,301.3L234.0,302.8L238.5,302.0L239.3,304.3L236.8,305.4L239.1,307.8L236.2,308.0L234.2,306.1L230.3,306.1L229.1,308.8L235.8,311.2L236.0,312.4L240.2,312.7L241.1,315.3L250.8,317.6L249.9,323.1L254.6,325.4L254.3,333.0L252.8,333.5L249.8,331.3L246.7,331.5L245.8,329.6L240.5,330.7L234.8,331L234.2,327.7L236.7,323.0L234.5,318.5L229.8,320.4L229.4,322.0L225.2,321.1L222.9,323.3L221.8,321.3L216.3,321.6Z", "RUS": "M524.0,25.6L525.9,23.8L528.6,22.7L535.4,17.4L537.8,16.7L542.6,18.1L544.8,17.1L542.1,15.5L539.7,16.1L539.9,14.1L541.3,13.2L542.4,9.5L548.3,6.5L551.8,8.3L550.2,10.2L552.0,9.4L552.0,12.7L554.8,13.2L555.5,15.7L559.3,16.5L557.7,19.1L556.2,19.7L554.4,22.4L552.7,23.3L549.5,23.1L547.8,25.4L547.7,29.0L541.4,29.3L543.0,31.8L546.6,31.7L549.0,34.4L523.6,26.0ZM330.9,270.9L328.3,266.9L326.3,267.4L322.5,266.1L321.7,262.8L319.1,261.2L318.1,257.3L315.9,255.4L312.0,256.4L307.7,255.5L306.0,251.3L304.1,251.6L301.6,253.8L298.6,240.0L296.9,234.3L293.6,229.3L295.6,226.3L290.5,227.2L285.0,228.7L280.5,228.6L282.7,225.9L278.3,221.8L273.8,220.6L275.1,218.3L275.3,213.1L272.9,213.3L269.3,210.1L263.3,211.3L254.8,209.2L253.0,210.3L250.6,208.9L240.4,206.9L238.7,205.1L236.0,207.0L237.6,208.7L235.6,209.4L237.9,212.1L237.2,213.0L234.1,211.0L232.4,211.8L231.9,214.2L227.2,214.8L227.5,217.5L230.0,220.7L230.1,222.4L228.2,224.1L226.0,224.2L223.0,221.3L221.4,222.4L218.4,219.7L217.8,216.3L213.9,215.3L211.0,212.3L207.0,213.0L204.7,208.2L203.1,209.9L201.9,202.1L199.3,200.1L199.3,198.5L195.2,197.0L194.5,194.3L191.1,195.1L187.4,194.2L182.5,194.3L180.6,198.0L178.5,197.8L178.5,192.9L176.8,192.3L171.0,195.4L170.5,197.4L166.2,199.8L166.8,201.4L165.4,205.0L168.2,207.5L166.9,215.0L164.8,215.0L166.0,218.1L159.6,217.8L156.4,216.9L151.6,219.0L149.7,218.8L149.0,224.0L145.1,229.2L144.3,238.8L138.7,239.6L136.8,237L136.2,231.3L134.6,227.0L136.1,226.0L134.2,221.7L130.0,219.3L130.2,217.9L127.6,210.7L124.6,207.7L123.0,202.9L120.1,200.9L120.3,192.4L119.6,187.4L118.0,181.1L122.4,183.7L126.5,182.1L128.7,183.7L129.2,178.7L136.3,182.0L136.8,180.9L132.9,178.3L135.5,176.5L138.8,177.3L141.3,180.2L144.1,179.1L147.0,174.8L149.1,175.2L151.0,173.3L148.2,165.4L146.9,165.3L147.7,161.1L144.4,159.3L142.9,153.8L145.5,149.9L143.6,146.9L145.6,144.8L146.9,145.3L148.3,140.8L145.1,136.8L142.1,135.2L147.4,129.7L148.5,132.5L151.2,133.4L152.6,131.1L151.6,128.4L154.8,123.4L155.0,121.6L159.6,118.8L159.8,115.7L157.3,113.9L158.5,112.6L157.2,108.0L159.5,106.4L160.3,103.9L163.0,103.0L163.7,100.5L166.3,100.6L168.3,98.3L171.6,96.2L176.4,95.5L177.8,94.6L180.1,96.8L181.4,96.8L182.5,100.0L183.6,97.6L182.4,95.8L184.2,92.5L182.1,91.0L189.0,92.2L199.9,92.6L202.3,91.8L203.3,89.8L204.4,84.9L206.8,85.0L208.1,82.7L210.3,81.1L210.8,79.3L214.5,77.5L215.6,77.7L217.6,75.7L221.5,70.6L226.8,69.8L228.1,67.1L227.9,65.2L229.4,63.7L231.4,63.2L231.7,62.0L233.4,62.9L235.2,62.6L236.5,63.4L238.2,62.9L238.5,64.5L239.9,63.6L240.1,65.1L242.3,65.1L242.5,67.7L241.0,66.6L240.2,67.7L241.4,69.8L241.1,70.9L243.7,75.5L244.0,81.2L243.3,84.0L244.3,91.6L242.5,94.7L240.3,96.2L237.2,96.7L233.4,95.7L231.4,94.1L228.2,86.7L228.3,84.3L226.8,79.9L227.8,78.4L226.7,75.9L225.2,81.3L224.3,82.4L225.0,84.4L224.1,87.4L221.0,88.5L219.4,91.1L216.9,93.9L217.6,95.6L216.9,98.8L217.9,102.1L220.2,102.6L221.6,101.0L220.6,98.9L221.7,95.5L224.1,94.9L224.6,98.6L226.3,103.7L228.7,104.3L230.3,100.3L231.6,99.2L235.1,99.3L237.3,100.1L240.7,99.6L242.1,102.1L241.8,105.7L245.7,103.1L247.4,100.7L247.0,99.4L251.5,96.2L253.0,94.5L253.0,91.8L255.8,94.8L256.8,96.6L255.4,101.2L252.8,99.6L249.8,100.6L250.2,102.5L249.4,105.0L250.2,106.1L253.3,107.3L256.4,104.5L260.2,105.1L265.5,105.3L269.5,106.2L273.9,106.2L272.0,109.4L269.9,109.4L272.9,112.1L275.5,110.8L277.1,111.2L278.9,113.3L282.3,112.7L284.5,113.2L284.2,115.1L282.6,116.5L284.2,117.6L285.2,116.0L286.6,116.6L288.4,115.6L288.9,111.1L291.5,110.6L295.7,114.3L298.0,118.6L301.1,123.0L302.6,127.9L306.0,124.6L304.8,124.0L305.0,120.3L302.9,118.0L306.9,111.8L306.2,111.0L307.7,108.1L311.5,106.9L315.6,101.5L317.3,100.6L320.9,101.8L322.9,104.2L321.1,107.9L318.4,110.7L318.9,113.7L317.5,118.2L316.6,119.2L315.8,122.3L314.0,126.8L313.8,128.3L315.2,130.9L313.3,133.1L312.6,135.1L310.6,136.4L306.1,140.8L304.1,141.6L302.2,138.6L300.0,138.1L299.9,139.6L302.1,142.3L305.8,144.4L307.8,142.9L312.2,141.3L313.9,138.8L316.3,137.1L316.8,132.6L317.9,130.6L322.8,130.5L323.6,134.3L322.2,138.8L323.0,140.4L326.1,141.2L323.1,139.3L324.1,136.4L325.0,136.2L325.4,131.8L322.2,128.5L319.2,128.5L317.3,127.8L317.7,123.6L319.3,120.8L321.3,118.6L321.0,113.7L320.6,112.2L322.7,110.1L325.9,109.1L326.7,107.4L326.9,104.7L328.0,105.2L327.8,108.6L325.8,111.3L325.0,114.4L326.4,115.7L329.4,117.0L331.2,118.7L330.9,116.7L329.4,116.0L327.5,113.4L327.6,111.2L329.5,110.9L330.5,112.6L332.1,112.3L331.0,110.3L333.4,109.5L335.3,110.1L337.5,112.7L338.6,115.3L341.7,115.9L341.1,118.0L339.6,118.8L338.5,123.5L339.7,121.4L340.6,121.5L340.0,125.6L341.8,124.1L341.2,120.2L342.7,117.1L342.3,115.1L341.2,114.6L340.7,112.3L338.3,110.1L339.0,107.1L338.5,106.1L339.4,103.0L341.9,102.9L345.2,103.5L351.3,103.0L352.1,103.6L349.4,105.4L352.1,105.0L352.5,103.3L351.0,99.5L352.9,100.1L350.5,97.9L351.4,96.9L352.1,97.9L353.7,96.4L353.0,95.5L354.4,95.3L359.1,92.7L365.1,91.4L364.2,90.0L366.9,89.6L369.5,90.0L368.8,91.2L370.2,91.3L373.9,88.9L375.9,89.5L374.1,87.4L377.5,86.9L377.5,83.9L380.5,79.6L381.8,78.8L384.6,79.8L385.3,80.5L382.6,82.7L384.9,82.4L385.1,83.0L387.1,82.5L388.0,83.0L386.7,85.9L388.7,85.6L389.2,84.2L394.2,83.1L397.1,84.6L397.8,86.1L398.4,85.2L400.1,89.1L398.0,88.1L399.0,89.6L400.5,90.0L399.8,93.1L395.3,98.8L393.0,103.5L391.3,104.2L390.5,106.3L389.5,106.6L389.0,109.9L390.3,107.7L392.7,107.0L396.5,104.3L398.0,102.2L395.9,102.7L396.5,100.6L400.5,101.8L401.6,101.2L401.4,99.8L403.0,101.5L402.8,102.9L406.5,100.2L412.5,99.0L413.2,101.2L416.3,102.0L422.8,99.6L423.0,97.7L421.5,95.9L422.9,93.7L425.7,94.1L426.7,93.4L427.9,94.4L428.1,92.8L429.5,92.5L432.5,93.2L432.9,95.2L434.6,95.7L433.6,97.5L436.2,97.8L436.0,99.7L432.8,98.7L437,101.6L440.7,104.5L444.6,105.2L444.9,103.8L443.6,98.8L443.4,96.7L446.3,98.3L449.0,97.4L450.2,94.6L455.3,94.4L454.4,92.2L455.1,91.1L456.8,91.5L458.0,90.2L455.1,86.9L453.9,87.7L453.2,85.3L455.3,83.0L453.4,81.9L456.3,81.0L458.7,79.3L464.0,76.8L464.4,77.3L462.0,79.1L461.6,80.6L465.2,77.0L464.2,78.7L465.5,79.9L464.6,80.9L465.7,82.0L466.5,80.8L466.1,75.9L467.8,74.3L470.2,73.4L472.3,74.3L471.2,75.8L474.1,75.6L477.5,74.2L481.1,74.7L482.8,72.4L484.7,67.9L487.9,64.4L490.9,63.0L494.4,63.7L497.1,66.1L499.6,64.7L502.6,66.4L504.4,66.1L501.7,64.4L501.2,61.7L503.1,57.9L504.2,57.6L507.7,53.2L507.1,50.8L508.6,50.3L510.6,51.0L512.9,49.4L515.0,49.7L515.8,47.6L515.0,45.9L511.3,45.2L510.5,45.9L508.0,43.8L510.9,39.9L512.5,38.8L514.8,32.6L516.9,31.3L520.1,27.7L523.6,26.0L549.0,34.4L550.6,39.4L549.1,41.2L546.6,42.0L548.0,42.8L545.8,45.1L548.7,44.1L548.4,42.0L550.6,42.7L552.5,41.8L551.9,40.7L554.9,40.5L557.8,41.1L560.6,40.3L564.1,40.8L566.0,42.9L562.3,47.6L563.6,60.4L564.1,63.3L566.1,65.9L567.4,73.0L569.9,75.2L564.4,76.5L562.8,79.7L562.6,84.0L564.1,87.3L563.2,87.5L560.5,85.1L560.7,90.1L562.0,91.1L559.7,92.3L559.3,95.8L562.1,98.2L564.9,104.6L566.7,106.6L569.4,106.3L568.9,104.8L570.8,103.9L572.4,106.9L575.6,108.8L577.2,107.9L580.0,109.3L580.5,110.9L577.3,111.3L578.2,113.8L581.7,117.7L585.9,118.8L586.3,120.8L584.2,123.9L584.6,127.5L586.3,129.8L590.4,131.8L588.7,132.8L588.4,137.5L591.2,140.3L593.0,143.5L594,151.5L591.6,150.7L584.8,146.2L581.5,145.0L567.7,136.6L561.5,129.5L560.8,125.5L559.6,123.4L557.7,122.8L559.3,117.6L558.8,113.6L556.5,108.5L554.4,99.2L553.4,97.5L553.0,93.5L553.5,91.0L551.5,88.6L546.3,84.6L545.9,83.0L547.1,80.8L544.1,83.0L543.4,86.0L547.2,89.6L546.9,91.8L549.2,99.6L548.7,101.6L546.9,99.5L546.2,101.4L542.5,96.7L541.5,98.9L539.5,99.3L538.5,102.6L537.1,103.9L537.3,107.2L538.4,108.2L539.7,113.0L539.8,116.3L541.2,120.4L542.4,122.1L545.5,120.2L546.4,121.0L544.5,124.5L542.3,125.6L542.7,128.0L541.1,128.9L539.4,132.3L537.9,131.9L539.8,128.3L536.5,128.9L534.4,130.8L531.0,132.2L530.2,135.4L531.6,136.3L529.4,137.3L528.3,139.8L524.9,141.4L524.7,143.8L522.8,143.6L516.9,149.1L515.9,151.1L515.2,160.7L516.2,163.4L515.5,165.1L514.6,171.9L515.1,178.6L512.1,190.6L512.9,191.8L515.4,191.3L518.3,189.1L521.2,193.8L522.5,192.7L521.1,191.2L524.2,190.5L523.7,193.9L525.5,192.8L527.1,189.5L525.5,186.4L528.8,184.3L538.7,186.0L538.7,187.5L541.5,190.9L543.3,191.1L544.7,198.3L546.8,202.5L550.9,207.4L554.1,214.1L553.9,219.7L554.3,226.4L555.4,229.8L555.7,235.6L554.0,248.5L554.1,255.2L550.6,263.0L548.7,265.2L544.3,266.4L542.9,264.0L540.9,265.6L540.2,270.8L536.6,272.1L538.9,269.5L538.1,266.3L532.3,257.9L534.1,253.6L539.6,252.6L539.0,249.3L539.1,243.3L536.5,236.6L537.2,232.8L534.3,229.8L533.1,230.2L528.5,236.4L528.4,238.3L522.7,241.9L517.0,236.0L515.5,236.6L511.2,235.2L507.7,235.6L504.8,237.2L501.9,236.4L501.2,234.2L495.9,230.0L489.8,223.2L485.4,220.5L482.1,221.3L475.4,221.1L467.5,226.4L465.4,230.8L468.4,231.8L469.6,235.2L468.1,238.4L467.3,247.4L468.4,249.4L465.6,252.0L463.9,254.9L455.7,254.1L452.2,255.5L447.5,254.6L443.6,259.0L443.5,260.3L436.5,263.8L434.6,265.6L427.5,265.9L424.8,266.5L422.0,265.2L421.2,263.1L418.0,263.2L415.4,261.4L409.6,261.1L402.4,264.3L396.3,261.9L395.1,256.8L388.3,254.9L385.7,254.8L381.3,252.5L377.6,257.9L377.1,260.4L379.2,263.4L378.5,266.5L374.7,268.9L373.7,267.9L363.3,266.9L361.9,263.3L356.9,262.8L353.8,260.9L341.7,266.5L341.6,267.8L338.6,269.1L335.0,268.9L333.7,270.7ZM322.8,79.1L321.4,79.4L314.8,79.3L310.1,79.4L307.2,80.3L307.4,80.9L303.9,81.8L302.9,81.3L301.5,83.3L300.0,83.2L299.4,84.4L296.4,86.0L295.2,85.7L293.5,83.3L292.0,83.1L292.7,80.2L294.8,80.2L297.7,78.4L299.0,78.9L298.8,77.6L301.4,76.7L303.3,74.9L304.4,75.7L306.2,74.4L308.1,74.1L311.9,74.7L312.9,73.8L315.4,75.5L318.1,75.9L320.9,75.6L321.5,74.9L324.4,74.5L325.6,75.5L325.4,77.9ZM293.4,84.4L294.9,86.3L292.8,88.2L290.3,89.1L288.2,91.9L287.3,96.1L287.3,99.5L287.9,101.5L286.5,101.7L284.2,99.3L282.1,98.0L280.7,95.3L283.0,95.0L282.6,92.8L283.3,91.7L280.6,90.2L281.6,87.1L285.1,86.7L287.0,85.1L286.7,84.2L288.8,84.3L289.4,82.9L292.9,83.4ZM371.6,64.8L372.1,65.6L371.6,67.2L372.9,65.4L373.8,65.6L374.9,66.9L374.6,69.7L373.7,69.9L374.8,71.0L374.4,72.6L371.6,72.8L370.5,71.8L367.6,71.2L366.9,69.3L365.3,68.7L368.0,65.2ZM379.1,69.7L378.7,72.3L380.3,70.2L381.9,71.9L382.7,71.9L383.2,73.8L381.0,75.6L377.3,76.4L375.6,77.9L374.4,77.5L375.4,75.6L375.7,73.5L376.5,72.8L376.8,70.2L378.2,68.8ZM440.6,67.4L442.1,67.8L441.3,64.3L443.6,64.4L445.4,63.3L448.6,62.8L449.5,64.8L449.3,66.9L447.8,67.5L446.3,66.9L445.3,65.0L444.1,66.1L447.0,68.1L448.4,68.3L448.1,69.8L446.7,69.5L444.8,72.2L443.5,72.5L443.9,74.5L441.8,74.9L439.3,74.1L437.0,70.7L437.0,67.8L437.6,66.7ZM537.7,176.2L544.4,181.1L547.2,184.0L549.0,187.2L552.7,189.6L559.1,194.7L568.3,199.9L564.4,199.3L561.5,202.3L564.5,209.7L565.9,211.5L572.3,214.4L573.5,213.8L576.4,217.6L573.6,215.4L570.4,216.8L572.0,222.3L568.8,220.3L566.6,216.1L564.5,214.0L563.4,211.1L559.2,208.2L556.6,203.1L548.5,193.5L545.9,192.9L539.4,184.1L541.1,181.8L539.7,179.0L536.9,177.9ZM139.3,88.2L139.6,94.9L136.4,96.3L131.6,85.1L135.0,84.9L137.2,89.0Z", "MOL": "M108.2,130.6L111.6,133.5L111.6,138.4L112.5,141.2L109.7,143.3L108.0,148.5L105.3,150.1L104.5,146.7L101.3,147.6L96,146.8L98.7,144.5L102.8,142.7L104.3,140.8L106.3,135.6L108.4,132.4Z", "LIT": "M136.4,96.3L139.6,94.9L139.3,88.2L143.9,85.1L147.7,87.5L150.3,94.7L152.6,96.8L151.4,104.8L149.4,106.7L145.6,104.9L141.5,105.9L137.8,104.4L135.2,100.1L136.6,98.9Z", "LAT": "M151.4,104.8L152.6,96.8L150.3,94.7L147.7,87.5L143.9,85.1L148.6,82.9L154.2,82.8L156.5,84.9L153.9,89.3L154.5,91.6L157.2,92.1L160.3,90.0L162.9,91.8L163.1,95.3L162.3,98.0L163.7,100.5L163.0,103.0L160.3,103.9L159.5,106.4L157.2,108.0L154.1,107.5Z", "KIR": "M239.1,307.8L242.6,309.7L251.1,308.4L245.9,303.7L245.7,301.1L243.5,303.2L238.6,298.1L243.9,295.4L246.6,293.0L251.5,294.7L256.5,298.9L258.1,295.3L261.7,294.9L267.7,299.8L268.7,299.3L281.9,303.6L284.7,304.9L285.9,307.4L289.1,310.0L288.9,311.0L283.9,311.5L278.5,312.9L276.8,314.5L270.1,313.2L267.3,316.0L263.0,315.7L263.1,313.7L253.9,314.6L250.8,317.6L241.1,315.3L240.2,312.7L236.0,312.4L235.8,311.2L229.1,308.8L230.3,306.1L234.2,306.1L236.2,308.0ZM239.6,310.4L239.6,310.4L239.6,310.4ZM242.6,311.1L242.6,311.1L242.6,311.1ZM236.9,309.8L236.9,309.8L236.9,309.8Z", "KAZ": "M243.9,295.4L232.7,297.2L228.6,300.5L226.4,298.4L226.8,295.8L221.4,293.7L222.3,287.9L220.0,286.8L223.3,281.1L221.6,281.1L221.4,277.9L220.0,274.2L217.4,274.1L212.2,270.8L206.4,268.7L205.1,261.1L199.2,248.9L198.4,248.1L186.4,244.7L172.7,264.9L170.6,263.9L170.4,258.4L168.7,253.9L164.6,251.9L159.8,251.9L164.1,247.0L161.9,244.6L160.6,240.8L161.9,239.2L163.0,234.1L161.6,231.2L163.1,230.5L167.1,234.5L166.4,231.5L170.0,229.7L176.8,235.1L176.1,232.5L179.9,230.3L182.0,227.8L182.2,225.5L178.8,224.0L176.4,219.8L166.0,218.1L164.8,215.0L166.9,215.0L168.2,207.5L165.4,205.0L166.8,201.4L166.2,199.8L170.5,197.4L171.0,195.4L176.8,192.3L178.5,192.9L178.5,197.8L180.6,198.0L182.5,194.3L187.4,194.2L191.1,195.1L194.5,194.3L195.2,197.0L199.3,198.5L199.3,200.1L201.9,202.1L203.1,209.9L204.7,208.2L207.0,213.0L211.0,212.3L213.9,215.3L217.8,216.3L218.4,219.7L221.4,222.4L223.0,221.3L226.0,224.2L228.2,224.1L230.1,222.4L230.0,220.7L227.5,217.5L227.2,214.8L231.9,214.2L232.4,211.8L234.1,211.0L237.2,213.0L237.9,212.1L235.6,209.4L237.6,208.7L236.0,207.0L238.7,205.1L240.4,206.9L250.6,208.9L253.0,210.3L254.8,209.2L263.3,211.3L269.3,210.1L272.9,213.3L275.3,213.1L275.1,218.3L273.8,220.6L278.3,221.8L282.7,225.9L280.5,228.6L285.0,228.7L290.5,227.2L295.6,226.3L293.6,229.3L296.9,234.3L298.6,240.0L301.6,253.8L304.1,251.6L306.0,251.3L307.7,255.5L312.0,256.4L315.9,255.4L318.1,257.3L319.1,261.2L321.7,262.8L322.5,266.1L326.3,267.4L328.3,266.9L330.9,270.9L328.3,271.0L327.0,274.1L323.3,274.6L321.8,277.5L321.7,282.0L317.2,284.2L310.4,280.5L309.3,281.3L304.2,290.2L304.4,293.4L300.9,291.1L292.7,291.6L294.2,293.8L292.7,297.9L293.4,304.4L289.6,306.9L289.1,310.0L285.9,307.4L284.7,304.9L281.9,303.6L268.7,299.3L267.7,299.8L261.7,294.9L258.1,295.3L256.5,298.9L251.5,294.7L246.6,293.0Z", "GRU": "M121.3,224.3L121.1,219.8L119.3,219.2L116.2,215.2L119.3,214.1L121.6,210.0L120.1,200.9L123.0,202.9L124.6,207.7L127.6,210.7L130.2,217.9L130.0,219.3L134.2,221.7L136.1,226.0L134.6,227.0L136.2,231.3L134.6,231.3L134.4,235.1L132.6,235.4L129.8,229.4L128.0,229.2Z", "EST": "M163.7,100.5L162.3,98.0L163.1,95.3L162.9,91.8L160.3,90.0L163.6,89.0L162.4,86.7L165.2,83.8L167.0,83.1L170.1,84.9L172.1,87.9L172.9,87.6L174.3,92.6L176.4,95.5L171.6,96.2L168.3,98.3L166.3,100.6ZM162.1,82.3L162.3,84.8L158.5,82.4L160.1,80.3ZM163.8,82.6L162.4,81.9L163.1,79.6L164.8,80.8Z", "BEL": "M142.1,135.2L140.0,132.7L136.4,132.9L134.6,134.2L134.9,132.0L132.4,129.6L131.9,127.1L129.1,121.3L129.6,120.4L128.0,115.5L124.5,110.0L120.9,108.3L124.1,106.8L124.5,104.5L128.2,105.5L130.5,104.5L135.2,100.1L137.8,104.4L141.5,105.9L145.6,104.9L149.4,106.7L151.4,104.8L154.1,107.5L157.2,108.0L158.5,112.6L157.3,113.9L159.8,115.7L159.6,118.8L155.0,121.6L154.8,123.4L151.6,128.4L152.6,131.1L151.2,133.4L148.5,132.5L147.4,129.7Z", "AZE": "M119.9,235.9L121.2,236.5L122.4,241.1L121.5,244.8L119.8,242.3ZM123.2,246.0L125.1,241.7L124.3,237.5L127.0,237.7L126.5,233.6L128.3,233.4L128.0,229.2L129.8,229.4L132.6,235.4L134.4,235.1L134.6,231.3L136.2,231.3L136.8,237L138.7,239.6L144.3,238.8L143.4,245.2L144.9,252.8L141.2,250.5L135.0,254.9L134.5,254.0L131.0,256.9L129.7,256.1L129.1,252.0L132.8,250.2L131.6,247.0ZM127.1,234.4L127.1,234.4L127.1,234.4Z", "ARM": "M119.9,235.9L119.6,232.5L118.0,229.7L120.6,227.2L121.3,224.3L128.0,229.2L128.3,233.4L126.5,233.6L127.0,237.7L124.3,237.5L125.1,241.7L123.2,246.0L121.5,244.8L122.4,241.1L121.2,236.5ZM126.9,230.5L126.9,230.5L126.9,230.5Z"};
+var LABP={"UZB": [207.2, 283.4], "UKR": [124.3, 146.3], "TUR": [177.2, 283.6], "TAD": [235.7, 317.3], "RUS": [372.5, 185.1], "MOL": [106.4, 141.6], "LIT": [144.3, 97.1], "LAT": [155.3, 95.2], "KIR": [259.3, 306.9], "KAZ": [242.2, 250.8], "GRU": [126.6, 219.7], "EST": [167.3, 91.2], "BEL": [141.6, 117.1], "AZE": [133.5, 243.3], "ARM": [123.3, 233.5]};
+/* id, short label, name, callout [x,y] for small republics */
 var TILES=[
- ['EST','ЭСТ','Эстония',[0,2]],['LAT','ЛАТ','Латвия',[0,3]],['LIT','ЛИТ','Литва',[0,4]],['BEL','БЕЛ','Белоруссия',[1,4]],
- ['UKR','УКРАИНА','Украина',[58,218,13]],['MOL','МОЛ','Молдавия',[0,6]],
- ['GRU','ГРУ','Грузия',[3,7]],['ARM','АРМ','Армения',[3,8]],['AZE','АЗЕ','Азербайджан',[4,7]],
- ['KAZ','КАЗАХСТАН','Казахстан',[218,238,13]],['TUR','ТУР','Туркмения',[5,7]],['UZB','УЗБ','Узбекистан',[6,7]],['KIR','КИР','Киргизия',[7,7]],['TAD','ТАД','Таджикистан',[7,8]],
- ['RUS','РОССИЯ','Россия',[278,123,26]]
+ ['EST','ЭСТ','Эстония',[40,62]],['LAT','ЛАТ','Латвия',[40,84]],['LIT','ЛИТ','Литва',[40,106]],['BEL','БЕЛ','Белоруссия'],
+ ['UKR','УКР','Украина'],['MOL','МОЛ','Молдавия',[40,150]],
+ ['GRU','ГРУ','Грузия',[40,206]],['ARM','АРМ','Армения',[40,228]],['AZE','АЗЕ','Азербайджан',[40,250]],
+ ['KAZ','КАЗАХСТАН','Казахстан'],['TUR','ТУР','Туркмения'],['UZB','УЗБ','Узбекистан'],['KIR','КИР','Киргизия',[318,326]],['TAD','ТАД','Таджикистан',[205,338]],
+ ['RUS','РОССИЯ','Россия']
 ];
+var CENT={"UZB": [206.8, 282], "UKR": [124.3, 146], "TUR": [180.4, 286.8], "TAD": [235.7, 318.5], "RUS": [368.6, 157.8], "MOL": [106.4, 141.6], "LIT": [144.3, 97.1], "LAT": [155.3, 95.2], "KIR": [259.5, 306.4], "KAZ": [243.4, 250.8], "GRU": [126.6, 219.7], "EST": [167.3, 91.2], "BEL": [141.7, 117.2], "AZE": [133.5, 243.3], "ARM": [123.3, 233.5]};
 var ST={
  neutral:{f:'#FFFFFF',s:'#DDD7C9',t:'#18251E',w:2},
  union:{f:'#E3F1E7',s:'#08803D',t:'#066A32',w:2},
@@ -1124,16 +1194,19 @@ var STEPS=[
 var LEG_ORDER=['union','signed','alone','joined','dissolve','cis','indep','obs','neutral'];
 
 (function buildMap(){
-  var cells={};
-  GRID.forEach(function(row,r){for(var c=0;c<row.length;c++){var ch=row.charAt(c);if(ch==='.')continue;var id=GCODE[ch];(cells[id]=cells[id]||[]).push([c,r]);}});
   var h='';
   TILES.forEach(function(t){
-    var id=t[0];
-    h+='<g class="tile" data-id="'+id+'" tabindex="0" role="button" aria-label="'+t[2]+'">';
-    (cells[id]||[]).forEach(function(cr){h+='<rect x="'+(cr[0]*PITCH)+'" y="'+(cr[1]*PITCH)+'" width="'+CELL+'" height="'+CELL+'" rx="5"/>';});
-    var L=t[3], x, y, fs;
-    if(L.length===2){x=L[0]*PITCH+CELL/2;y=L[1]*PITCH+CELL/2;fs=13;}else{x=L[0];y=L[1];fs=L[2];}
-    h+='<text x="'+x+'" y="'+(y+fs*0.36)+'" text-anchor="middle" font-size="'+fs+'"'+(L.length===2?'':' class="halo"')+'>'+t[1]+'</text></g>';
+    var id=t[0], call=t[3];
+    h+='<g class="tile" data-id="'+id+'" tabindex="0" role="button" aria-label="'+t[2]+'"><path class="sh" d="'+SHAPES[id]+'" stroke-linejoin="round"/>';
+    if(call){
+      var c=CENT[id], x=call[0], y=call[1], dx=x<c[0]?16:-16;
+      if(id==='TAD')dx=14;
+      h+='<line class="lead-ln" x1="'+(x+dx)+'" y1="'+(y-4)+'" x2="'+c[0]+'" y2="'+c[1]+'"/><rect class="hit" x="'+(x-24)+'" y="'+(y-16)+'" width="48" height="22" rx="4"/><text class="cl" x="'+x+'" y="'+y+'" text-anchor="middle" font-size="13">'+t[1]+'</text>';
+    }else{
+      var L=LABP[id], fs=id==='RUS'?22:id==='KAZ'?12:11;
+      h+='<text class="in" x="'+L[0]+'" y="'+(L[1]+fs*0.36)+'" text-anchor="middle" font-size="'+fs+'">'+t[1]+'</text>';
+    }
+    h+='</g>';
   });
   $('map').innerHTML=h;
 })();
@@ -1146,10 +1219,10 @@ function paintStep(i){
   var tiles=document.querySelectorAll('#map .tile');
   for(var k=0;k<tiles.length;k++){
     var g=tiles[k], id=g.getAttribute('data-id'), st=ST[statusOf(i,id)];
-    var rs=g.querySelectorAll('rect'), txt=g.querySelector('text');
-    for(var q=0;q<rs.length;q++){var shape=rs[q];shape.setAttribute('fill',st.f);shape.setAttribute('stroke',st.s);shape.setAttribute('stroke-width',st.w);
-    if(st.d)shape.setAttribute('stroke-dasharray',st.d);else shape.removeAttribute('stroke-dasharray');}
-    if(txt){txt.setAttribute('fill',st.t);if(txt.classList.contains('halo'))txt.setAttribute('stroke',st.f);}
+    var shape=g.querySelector('.sh'), txt=g.querySelector('text.in');
+    var solid=st.s===st.f;shape.setAttribute('fill',st.f);shape.setAttribute('stroke',solid?'#FFFFFF':st.s);shape.setAttribute('stroke-width',solid?1:Math.max(1.2,st.w*0.6));
+    if(st.d)shape.setAttribute('stroke-dasharray','5 3');else shape.removeAttribute('stroke-dasharray');
+    if(txt)txt.setAttribute('fill',st.t);
     g.setAttribute('aria-label',NAMES[id]+': '+(s.lg[statusOf(i,id)]||''));
   }
   var used={};Object.keys(s.m).forEach(function(c){used[s.m[c]]=1;});
@@ -1251,6 +1324,7 @@ function paneHTML(f,mode,i){
   var d=f[mode];var h='<div class="fork-pane '+mode+'"><div class="txt"><p class="lab">'+(mode==='was'?'Как было':'Как могло быть · предложения Явлинского и «Яблока»')+'</p>';
   d.text.forEach(function(p){h+='<p>'+p+'</p>';});
   h+=srcLinks(d.src)+'</div><div class="side" style="display:flex;flex-direction:column;gap:22px"><div class="big"><b>'+d.big[0]+'</b><span>'+d.big[1]+'</span></div>'+quoteHTML(d.q)+clipBtn('fork',i,mode)+'</div></div>';
+  h+='<div class="sw-row">'+(mode==='was'?'<button class="btn sw could" data-sw="could">Как могло быть →</button>':'<button class="btn2 sw" data-sw="was">← Как было</button>')+'</div>';
   return h;
 }
 function openFork(i,mode){
@@ -1263,6 +1337,7 @@ function openFork(i,mode){
   $('forkBody').innerHTML=paneHTML(f,curMode,i);
   $('forkPrev').style.visibility=i===0?'hidden':'visible';
   $('forkNext').textContent=i===FORKS.length-1?'К цифрам →':'Следующая развилка →';
+  $('forkNext').className=curMode==='could'?'btn':'btn2';
   var ch=$('forksNav').children;for(var j=0;j<ch.length;j++){ch[j].classList.toggle('on',j===i);ch[j].setAttribute('aria-selected',j===i?'true':'false');ch[j].classList.toggle('seen',!!seen[j]);}
   var n=Object.keys(seen).length;
   $('forkProg').textContent='Просмотрено вариантов «как могло быть»: '+n+' из '+FORKS.length;
@@ -1271,10 +1346,11 @@ function openFork(i,mode){
 (function(){
   var h='';FORKS.forEach(function(f,i){h+='<button class="chip" role="tab" data-i="'+i+'"><span class="dot" aria-hidden="true"></span>'+f.y+' · '+f.t+'</button>';});
   $('forksNav').innerHTML=h;
-  $('forksNav').addEventListener('click',function(e){var b=e.target.closest('button');if(b)openFork(+b.getAttribute('data-i'),'was');});
+  $('forksNav').addEventListener('click',function(e){var b=e.target.closest('button');if(b){openFork(+b.getAttribute('data-i'),'was');scrollFork();}});
+  $('forkBody').addEventListener('click',function(e){var b=e.target.closest('[data-sw]');if(b){openFork(curFork,b.getAttribute('data-sw'));scrollFork();}});
   $('togWas').addEventListener('click',function(){openFork(curFork,'was');});
   $('togCould').addEventListener('click',function(){openFork(curFork,'could');});
-  function scrollFork(){var el=$('fork');var top=el.getBoundingClientRect().top;if(top<60||top>window.innerHeight*0.6)window.scrollTo({top:top+window.pageYOffset-80,behavior:'smooth'});}
+  function scrollFork(){var el=$('fork');var off=document.querySelector('.hd').offsetHeight+$('forksNav').offsetHeight+8;var top=el.getBoundingClientRect().top;if(top<off||top>window.innerHeight*0.6)window.scrollTo({top:top+window.pageYOffset-off,behavior:'smooth'});}
   $('forkPrev').addEventListener('click',function(){if(curFork>0){openFork(curFork-1,'was');scrollFork();}});
   $('forkNext').addEventListener('click',function(){if(curFork<FORKS.length-1){openFork(curFork+1,'was');scrollFork();}else{var el=$('ch5');window.scrollTo({top:el.getBoundingClientRect().top+window.pageYOffset-60,behavior:'smooth'});}});
   openFork(0,'was');
@@ -1380,66 +1456,59 @@ var TN=[
   $('thenNow').innerHTML=h;
 })();
 
-/* =========================================================
-   SOURCES
-   ========================================================= */
-var SRC=[
- ['Документы и хроника 1991 года',[
-  ['Договор об экономическом сообществе, 18.10.1991','https://www.gorby.ru/userfiles/21_dogovor_ob_ekonomicheskom_soobschestve.pdf'],
-  ['Ельцин Центр: «День за днём», 7 ноября 1991 года','https://yeltsin.ru/day-by-day/1991/11/07/'],
-  ['Christian Science Monitor: Ukraine Votes to Join Soviet Economic Pact, 07.11.1991','https://csmonitor.com/1991/1107/07032.html'],
-  ['РИА Новости: референдум 17 марта 1991 года','https://ria.ru/20260317/sssr-2080966416.html'],
-  ['«Фонтанка»: подписание союзного договора было назначено на 20 августа 1991 года','https://www.fontanka.ru/2021/03/18/69819578/'],
-  ['АиФ: признание независимости стран Балтии, 6 сентября 1991 года','https://aif.ru/money/economy/30_let_nezavisimosti_chto_stalo_s_pribaltiyskimi_ekonomikami_posle_sssr'],
-  ['«Казахстанская правда»: встреча в Алма-Ате, октябрь 1991 года','https://kazpravda.kz/n/na-krutyh-virazhah-istorii-0z/'],
-  ['«Москвич Mag»: выступление Б. Ельцина 28 октября 1991 года','https://moskvichmag.ru/?p=210958'],
-  ['Верховная рада Украины: референдум 1 декабря 1991 года','https://www.rada.gov.ua/en/news/News/top_news/230954.html'],
-  ['«Факты»: итоги референдума 1 декабря 1991 года','https://fakty.com.ua/ru/ukraine/20231201-krapka-v-isnuvanni-srsr-yake-istorychne-znachennya-mav-referendum-pro-nezalezhnist-ukrayiny/'],
-  ['Интерфакс: Россия признаёт независимость Украины, 3 декабря 1991 года','https://interfax.com/newsroom/top-stories/73278/'],
-  ['Большая российская энциклопедия: Беловежские соглашения 1991','https://bigenc.ru/c/belovezhskie-soglasheniia-1991-38fffa']]],
- ['Григорий Явлинский и партия «Яблоко»',[
-  ['Г. Явлинский. «История ничему не учит, но сурово наказывает», 2021','https://www.yabloko.ru/publikatsii/2021/12/06'],
-  ['Г. Явлинский. «Непонимание времени. О некоторых причинах распада СССР», 2022','https://www.yabloko.ru/files/neponimanie.pdf'],
-  ['Интервью Г. Явлинского «Интерфаксу», спецпроект «30 лет»','https://www.interfax.ru/30years/799172'],
-  ['«Деловой Петербург»: интервью Г. Явлинского, декабрь 2015 года','https://www.dp.ru/a/2015/12/10/Takoe_bilo_bezumnoe_sosto'],
-  ['«Дорога в будущее» с Григорием Явлинским: «500 дней». Уроки, 27.10.2025','https://www.yabloko.ru/publikatsii/2025/10/27'],
-  ['Б. Вишневский. «Несогласие на шанс», «Новая газета», 05.05.2025','https://novayagazeta.ru/articles/2025/05/05/nesoglasie-na-shans'],
-  ['«Альтернативы и развилки. К 30-летию партии «Яблоко»», 2023','https://www.yabloko.ru/files/2023r/Alt_240x200_9.pdf'],
-  ['Г. Явлинский. «Примирение или бунт. Экономические уроки дела ЮКОСа», 26.10.2011','https://www.yabloko.ru/blog/2011/10/26_0'],
-  ['Компенсационный налог на сверхкрупные доходы','https://www.yabloko.ru/faq/kompensatsionnyi_nalog_na_sverkhkrupnye_dokhody'],
-  ['Заявление фракции «Яблоко» «О ситуации на Северном Кавказе», 13.12.1994','https://www.yabloko.ru/Themes/Chechnja/chech-1.html'],
-  ['Г. Явлинский. «Российский экономический кризис и политика кабинета В. С. Черномырдина», 20.08.1998','https://www.yabloko.ru/Publ/Articles/yavl-17.html'],
-  ['Пресс-релиз «Яблока», 26.08.1998','https://www.yabloko.ru/Press/980826.html'],
-  ['Пресс-релиз «Яблока»: «Судьбу Крыма должно решить его население на легитимном референдуме под международным контролем», 30.10.2014','https://www.yabloko.ru/news/2014/10/30'],
-  ['Решение Политического комитета «О политической ситуации и дороге в будущее», 26.06.2026','https://www.yabloko.ru/reshenija_politicheskogo_komiteta/2026/06/30']]],
- ['Статистика и исследования',[
-  ['Российский статистический ежегодник, 2001: индексы потребительских цен','https://www.istmat.org/files/uploads/21317/nx_23.pdf'],
-  ['МВФ, International Financial Statistics: реальный ВВП России (FRED)','https://fred.stlouisfed.org/data/NGDPRXDCRUA'],
-  ['«Коммерсантъ-Власть»: «Неразменный пятак российских реформ», 07.10.1997','https://www.kommersant.ru/doc/13819'],
-  ['РИА Новости: история приватизации в России, 2017','https://ria.ru/20171001/1505774937.html'],
-  ['Официальный курс доллара ЦБ РФ на 17.08.1998','https://ru.myfin.by/currency/cb-rf/17-08-1998'],
-  ['Официальный курс доллара ЦБ РФ на 31.12.1998','https://ru.myfin.by/currency/cb-rf/31-12-1998'],
-  ['Д. Тумаков. «Кавказология», 2025, № 2','https://journals.rcsi.science/2542-212X/article/download/299306/275333'],
-  ['Encyclopedia of Russian History: Ruble Zone','https://encyclopedia.com/history/encyclopedias-almanacs-transcripts-and-maps/ruble-zone'],
-  ['Gazeta.ua: введение купоно-карбованца, 1992','https://gazeta.ua/ru/articles/history/_poyavilis-novye-dengi/937802'],
-  ['«Историк» / ВЦИОМ: «Гибель империи». Уроки для современной России, 2022','https://wciom.ru/book-article/gibel-imperii-uroki-dlja-sovremennoi-rossii'],
-  ['Д. Григорьев. «Эксперт», 28.10.2026','https://expert.ru/mnenie/zachem-eltsin-i-gaydar-ustroili-rossiyanam-tsenovoy-shok']]],
- ['Видео',[
-  ['Г. Явлинский. Заявление в дни путча, август 1991 года (архивная запись)','https://www.youtube.com/watch?v=G3WnruXI_pY'],
-  ['«Итоги», НТВ, 19.07.1998: интервью Г. Явлинского (архив «Старый телевизор»)','https://www.youtube.com/watch?v=bZ5L_qul8ic'],
-  ['Г. Явлинский о Чечне в программе «Мы» (ведущий — В. Познер), 1990-е годы','https://www.youtube.com/watch?v=icFQeTUbNck'],
-  ['Г. Явлинский. «Беловежские соглашения — результат личных амбиций и склок в руководстве страны», 08.12.2016','https://www.youtube.com/watch?v=vgsD_AXs3VE'],
-  ['Г. Явлинский. «Можно ли было провести приватизацию по-честному?», 2017','https://www.youtube.com/watch?v=YmAbM0txyxs'],
-  ['«Дорога в будущее»: от реформ 1990-х к СВО, 2023','https://www.youtube.com/watch?v=NOkROO29kbw'],
-  ['«Дорога в будущее»: Россия — США, 2025','https://www.youtube.com/watch?v=K8-NmfAERY0'],
-  ['«Дорога в будущее»: «500 дней». Уроки, 2025 (видео)','https://www.youtube.com/watch?v=Jq20rhvdQU0'],
-  ['Г. Явлинский. «Компромисс один — прекращение огня», июнь 2026 года','https://www.youtube.com/watch?v=4OeKV-mNWjY']]]
-];
+
+/* ---------- prices 1990–2000 (Rosstat, end of year; from 1998 new rubles) ---------- */
 (function(){
-  var h='',n=0;
-  SRC.forEach(function(g){h+='<div class="src-group"><h3>'+g[0]+'</h3><ol class="src">';g[1].forEach(function(s){n++;h+='<li><span class="mut">'+n+'.</span> <a href="'+s[1]+'" target="_blank" rel="noopener">'+s[0]+'</a></li>';});h+='</ol></div>';});
-  $('srcList').innerHTML=h;
-  var m10=n%10,m100=n%100,w=(m10===1&&m100!==11)?'источник':(m10>=2&&m10<=4&&(m100<10||m100>=20))?'источника':'источников';$('srcCount').textContent=n+' '+w;
+  var YRS=[1990,1991,1992,1993,1994,1995,1996,1997,1998,1999,2000];
+  var P=[
+   ['Хлеб пшеничный','за 1 кг',[0.4,1.0,43,466,1674,4811,5648,5686,6.42,10.96,12.19]],
+   ['Масло сливочное','за 1 кг',[3.5,12.2,413,2913,12985,20075,22968,23238,64.44,66.83,69.12]],
+   ['Молоко','за 1 литр',[0.3,0.6,22,315,1222,2812,3187,3627,5.82,8.00,9.70]],
+   ['Сахар','за 1 кг',[0.9,2.6,136,755,2241,4486,3681,4326,12.69,9.20,15.62]],
+   ['Говядина','за 1 кг',[2.3,15.5,222,2201,5186,12547,14137,15787,30.04,42.01,52.72]],
+   ['Картофель','за 1 кг',[0.4,2.3,35,241,918,1882,1778,1871,3.52,5.60,5.19]],
+   ['Водка','за 1 литр',[18.2,22.6,500,4278,8467,20230,35365,38113,46.97,64.84,84.05]]
+  ];
+  function fmtR(v){var r=v>=100?Math.round(v):Math.round(v*100)/100;return String(r).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')+'\u00a0₽';}
+  function fmtX(x){if(x<1.05)return null;if(x<10)return '×'+String(Math.round(x*10)/10).replace('.',',');if(x<1000)return '×'+Math.round(x);return '×'+String(Math.round(x/100)/10).replace('.',',')+'\u00a0тыс.';}
+  function paint(){
+    var i=+$('prRange').value, y=YRS[i];
+    $('prYear').textContent=y;
+    $('prNote').textContent=y>=1998?'конец года · новые рубли':'конец года';
+    var h='';
+    P.forEach(function(p){
+      var v=p[2][i], old=y>=1998?v*1000:v, x=old/p[2][0], fx=fmtX(x);
+      h+='<div class="pr-i"><span class="n">'+p[0]+'</span><span class="u">'+p[1]+'</span><span class="v">'+fmtR(v)+'</span><span class="x'+(fx?'':' base')+'">'+(fx?fx+' к 1990 году':'цена 1990 года')+'</span></div>';
+    });
+    $('prGrid').innerHTML=h;
+  }
+  $('prRange').addEventListener('input',paint);paint();
+})();
+
+
+/* ---------- mobile: bottom bar with contents and progress ---------- */
+(function(){
+  var CH=[['top','Начало','Развилка 1991'],['video','Видео','26 фрагментов'],['ch1','Глава 1','Хроника'],['ch2','Глава 2','Договор'],['ch3','Глава 3','Автор'],['ch4','Глава 4','Семь развилок'],['ch5','Глава 5','Цифры'],['ch6','Глава 6','Дискуссия'],['ch7','Глава 7','Сегодня'],['fin','Финал','Выборы 2027']];
+  var seen={}, cur=-1, bar=$('bbar');
+  function list(){var h='';CH.forEach(function(c,i){h+='<li><button data-go="'+c[0]+'" class="'+(seen[i]?'seen ':'')+(i===cur?'cur':'')+'"><span class="no">'+(i===0?'↑':i===1?'▸':(i===9?'✓':i-1))+'</span><span class="tt">'+c[2]+'<br><span class="st">'+c[1]+'</span></span></button></li>';});$('sheetList').innerHTML=h;}
+  function upd(){
+    var y=window.innerHeight*0.35, idx=0;
+    for(var i=0;i<CH.length;i++){var el=document.getElementById(CH[i][0]);if(el&&el.getBoundingClientRect().top<=y)idx=i;}
+    if(idx!==cur){cur=idx;seen[idx]=1;$('bbK').textContent=CH[idx][1];$('bbCh').textContent=CH[idx][2];}
+    var hero=document.querySelector('.hero');var past=hero.getBoundingClientRect().bottom<80;
+    bar.classList.toggle('show',past);
+    var h=document.documentElement,max=h.scrollHeight-h.clientHeight;$('bbBar').style.transform='scaleX('+(max>0?Math.min(1,h.scrollTop/max):0)+')';
+  }
+  var raf=0;window.addEventListener('scroll',function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;upd();});},{passive:true});
+  window.addEventListener('resize',upd);upd();
+  function openSheet(){list();$('sheet').hidden=false;$('sheetBg').hidden=false;try{$('sheetX').focus({preventScroll:true});}catch(e){}}
+  function closeSheet(){$('sheet').hidden=true;$('sheetBg').hidden=true;try{$('bbToc').focus({preventScroll:true});}catch(e){}}
+  $('bbToc').addEventListener('click',openSheet);
+  $('sheetX').addEventListener('click',closeSheet);
+  $('sheetBg').addEventListener('click',closeSheet);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('sheet').hidden)closeSheet();});
+  $('sheetList').addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(!b)return;var id=b.getAttribute('data-go');closeSheet();var el=document.getElementById(id);var hh=document.querySelector('.hd').offsetHeight;window.scrollTo({top:id==='top'?0:el.getBoundingClientRect().top+window.pageYOffset-hh+1,behavior:'smooth'});});
+  $('bbVid').addEventListener('click',function(){$('vAll').click();});
 })();
 
 /* ---------- share ---------- */
@@ -1497,7 +1566,7 @@ function buildReel(){
     h+='<section class="rs" data-i="'+i+'" aria-label="Видео '+(i+1)+' из '+CLIPS.length+': '+attr(c.t)+'"><div class="rs-in">'+
       '<p class="rs-k"><span class="rs-tag '+c.type+'">'+tagLab(c)+'</span><span>'+c.k+'</span></p>'+
       '<h3 class="rs-t">'+c.t+'</h3>'+
-      '<div class="rs-media" id="rsm'+i+'">'+posterHTML(i)+'<span class="buf">Загружается…</span></div>'+
+      '<div class="rs-media" id="rsm'+i+'">'+posterHTML(i)+'<span class="buf">Загружается…</span><span class="fchip" aria-hidden="true">2× ▸▸</span></div>'+
       ctlHTML()+
       (c.q?'<p class="rs-q"><q>'+c.q+'</q><small>Григорий Явлинский</small></p>':'')+
       '<p class="rs-d">'+c.d+'</p>'+
@@ -1564,6 +1633,19 @@ function goTarget(at){
   else if(at[0]==='gdp'){el=$('gdpClips');}
   if(el){var hh=document.querySelector('.hd').offsetHeight;window.scrollTo({top:el.getBoundingClientRect().top+window.pageYOffset-hh-12,behavior:'auto'});observeRise();}
 }
+/* hold to play at 2x, like in Instagram */
+var holdT=null, holdV=null, holdOn=false, holdSuppress=false, holdX=0, holdY=0, hintShown=false;
+function fastBox(v){return v===rv?(curReel>=0?$('rsm'+curReel):null):(v.closest?v.closest('.vclip-media'):null);}
+function holdEnd(){clearTimeout(holdT);holdT=null;if(holdOn&&holdV){holdV.playbackRate=1;var b=fastBox(holdV);if(b)b.classList.remove('fast');holdSuppress=true;setTimeout(function(){holdSuppress=false;},400);}holdOn=false;holdV=null;}
+document.addEventListener('pointerdown',function(e){
+  var v=e.target.closest&&e.target.closest('video.main,video.rs-video');if(!v)return;
+  holdV=v;holdX=e.clientX;holdY=e.clientY;clearTimeout(holdT);
+  holdT=setTimeout(function(){if(!holdV)return;holdOn=true;holdV.playbackRate=2;if(holdV.paused){var pr=holdV.play();if(pr&&pr.catch)pr.catch(function(){});}var b=fastBox(holdV);if(b)b.classList.add('fast');},320);
+});
+document.addEventListener('pointermove',function(e){if(holdT&&!holdOn&&(Math.abs(e.clientX-holdX)>10||Math.abs(e.clientY-holdY)>10)){clearTimeout(holdT);holdT=null;holdV=null;}});
+['pointerup','pointercancel','pointerleave'].forEach(function(ev){document.addEventListener(ev,function(e){if(ev==='pointerleave'&&e.target!==holdV)return;holdEnd();},true);});
+window.addEventListener('blur',holdEnd);
+document.addEventListener('playing',function(e){if(hintShown||e.target.tagName!=='VIDEO'||e.target.classList.contains('pv'))return;hintShown=true;toast('Удерживайте видео пальцем — ускорение 2×');},true);
 /* own controls */
 function ctlFor(v){if(v===rv)return curReel>=0&&slides[curReel]?slides[curReel].querySelector('.vctl'):null;var f=v.closest&&v.closest('.vclip');return f?f.querySelector('.vctl'):null;}
 function vidFor(el){if(el.closest('.rs'))return rv;var f=el.closest('.vclip');return f?f.querySelector('video.main'):null;}
@@ -1582,7 +1664,7 @@ document.addEventListener('keydown',function(e){var bar=e.target.closest&&e.targ
 document.addEventListener('click',function(e){
   var pp=e.target.closest('.vc-pp');if(pp){toggleV(vidFor(pp));return;}
   var mu=e.target.closest('.vc-mu');if(mu){var v=vidFor(mu);if(v)v.muted=!v.muted;return;}
-  var tv=e.target.closest('video.main,video.rs-video');if(tv){toggleV(tv);return;}
+  var tv=e.target.closest('video.main,video.rs-video');if(tv){if(holdSuppress){holdSuppress=false;return;}toggleV(tv);return;}
 });
 document.addEventListener('click',function(e){
   var vp=e.target.closest('[data-vplay]');
@@ -1598,6 +1680,7 @@ document.addEventListener('click',function(e){
   if(e.target.closest('[data-close]')){closeReel();return;}
 });
 $('vAll').addEventListener('click',function(){openReel(0,this);});
+$('heroVideo').addEventListener('click',function(){openReel(0,this);});
 $('reelX').addEventListener('click',closeReel);
 $('reelUp').addEventListener('click',function(){goReel(curReel-1);});
 $('reelDown').addEventListener('click',function(){goReel(curReel+1);});

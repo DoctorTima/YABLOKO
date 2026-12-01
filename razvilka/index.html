@@ -363,7 +363,14 @@ input[type=range]:focus-visible::-webkit-slider-thumb{outline:3px solid var(--in
 .vclip-media{position:relative;aspect-ratio:16/9;background:var(--hd)}
 .vclip-media video.main{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain;display:block;background:var(--ink)}
 .rs-poster,.vclip-poster{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;width:100%;color:#fff;overflow:hidden;background:var(--ink)}
-video.pv{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;display:block;background:var(--ink);pointer-events:none}
+.pv{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;display:block;background:var(--ink);pointer-events:none}
+.vclip-poster .pv{object-fit:contain}
+.ld{display:none;position:relative;padding:8px 12px;border-radius:8px;background:var(--ink);color:#fff;font-weight:800;font-size:13px;line-height:16px}
+.wait .big-play{display:none}
+.wait .ld{display:block}
+.buf{display:none;position:absolute;left:10px;top:10px;padding:6px 10px;border-radius:8px;background:var(--ink);color:#fff;font-weight:800;font-size:12px;line-height:14px;pointer-events:none}
+.vclip.on.buf .buf,.rs-media.on.buf .buf{display:block}
+.rs-media .buf{z-index:2}
 .tint{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(24,37,30,.34);pointer-events:none}
 .rs-poster .yr,.vclip-poster .yr{position:absolute;left:14px;bottom:10px;font-weight:800;font-size:40px;line-height:40px;letter-spacing:-.02em;color:#fff;pointer-events:none}
 .rs-poster .du,.vclip-poster .du{position:absolute;right:10px;bottom:12px;padding:4px 8px;border-radius:6px;background:var(--ink);color:#fff;font-weight:800;font-size:12px;line-height:14px;pointer-events:none}
@@ -916,7 +923,9 @@ var PLAY='<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><pa
 var PLAYB=PLAY.replace('width="14" height="16"','width="22" height="25"');
 function tc(sec){sec=Math.max(0,Math.round(sec));var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (h?h+':'+(m<10?'0':''):'')+m+':'+(s<10?'0':'')+s;}
 function dur(c){return tc(c.e-c.s);}
-function vsrc(c){return 'video/'+c.f+'.mp4';}
+var VIDEO_BASE='video/'; /* папка с роликами; при переезде на другой хостинг меняется здесь */
+function vsrc(c){return VIDEO_BASE+c.f+'.mp4';}
+function psrc(c){return VIDEO_BASE+'poster/'+c.f+'.jpg';}
 function clipsAt(type,i,mode){var r=[];for(var k=0;k<CLIPS.length;k++){CLIPS[k].at.forEach(function(a){if(a[0]===type&&(i===undefined||a[1]===i)&&(!mode||a[2]===mode))r.push(k);});}return r;}
 function tagLab(c){if(c.type==='was')return 'Как было';if(c.type==='could')return 'Как могло быть';var a=c.at[0][0];return a==='step'?'Хроника':a==='obj'?'Дискуссия':a==='today'?'Сегодня':a==='treaty'?'Договор':'Автор';}
 var ICO={play:PLAY,
@@ -924,20 +933,15 @@ var ICO={play:PLAY,
  vol:'<svg width="20" height="18" viewBox="0 0 20 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 6.5h3.5L10 2.5v13l-4.5-4H2z" fill="currentColor" stroke="none"/><path d="M13.5 6a4 4 0 0 1 0 6M16 3.5a7.5 7.5 0 0 1 0 11"/></svg>',
  mute:'<svg width="20" height="18" viewBox="0 0 20 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 6.5h3.5L10 2.5v13l-4.5-4H2z" fill="currentColor" stroke="none"/><path d="M13.5 6.5l5 5M18.5 6.5l-5 5"/></svg>'};
 var VATTR=' playsinline webkit-playsinline disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" controlslist="nofullscreen nodownload noremoteplayback noplaybackrate"';
-function pvHTML(c){return '<video class="pv" muted'+VATTR+' preload="none" tabindex="-1" aria-hidden="true" data-src="'+vsrc(c)+'#t='+c.pt+'"></video>';}
+function pvHTML(c,eager){return '<img class="pv" src="'+psrc(c)+'" alt="" width="480" height="270" decoding="async"'+(eager?'':' loading="lazy"')+'>';}
 function ctlHTML(){return '<div class="vctl"><button class="vc-pp" aria-label="Воспроизвести">'+ICO.play+'</button><div class="vc-bar" role="slider" aria-label="Перемотка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><span><i></i></span></div><span class="vc-t">0:00</span><button class="vc-mu" aria-label="Выключить звук">'+ICO.vol+'</button></div>';}
 function vclipHTML(k){
   var c=CLIPS[k];
-  return '<figure class="vclip '+c.type+'" id="vc'+k+'"><div class="vclip-media"><video class="main"'+VATTR+' preload="none" data-src="'+vsrc(c)+'#t='+c.pt+'" aria-label="'+attr(c.t)+'"></video>'+
-   '<button class="vclip-poster" data-vplay="'+k+'" aria-label="Смотреть: '+attr(c.t)+', '+dur(c)+'"><span class="tint"></span><span class="big-play" aria-hidden="true">'+PLAYB+'</span><span class="yr" aria-hidden="true">'+c.y+'</span><span class="du">'+dur(c)+'</span></button></div>'+
+  return '<figure class="vclip '+c.type+'" id="vc'+k+'"><div class="vclip-media"><video class="main"'+VATTR+' preload="none" aria-label="'+attr(c.t)+'"></video>'+
+   '<button class="vclip-poster" data-vplay="'+k+'" aria-label="Смотреть: '+attr(c.t)+', '+dur(c)+'">'+pvHTML(c)+'<span class="tint"></span><span class="big-play" aria-hidden="true">'+PLAYB+'</span><span class="ld">Загружается…</span><span class="yr" aria-hidden="true">'+c.y+'</span><span class="du">'+dur(c)+'</span></button><span class="buf">Загружается…</span></div>'+
    ctlHTML()+
    '<figcaption class="vclip-cap"><span class="tx"><span class="k">Видео · Григорий Явлинский</span><b>'+c.t+'</b></span><button class="vclip-feed" data-clip="'+k+'" aria-label="Открыть в ленте видео">В ленте</button></figcaption></figure>';
 }
-/* lazy: a video gets its file only when it comes near the screen; #t shows a frame as the cover */
-var lazyIO=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){loadLazy(en.target);}});},{rootMargin:'300px 300px'}):null;
-function loadLazy(v){var u=v.getAttribute('data-src');if(!u)return;v.removeAttribute('data-src');v.preload='metadata';v.src=u;if(lazyIO)lazyIO.unobserve(v);}
-function watchLazy(root){var vs=(root||document).querySelectorAll('video[data-src]');for(var i=0;i<vs.length;i++){if(lazyIO)lazyIO.observe(vs[i]);else loadLazy(vs[i]);}}
-if('MutationObserver' in window){new MutationObserver(function(ms){ms.forEach(function(m){m.addedNodes.forEach(function(n){if(n.nodeType!==1)return;if(n.matches&&n.matches('video[data-src]')){if(lazyIO)lazyIO.observe(n);else loadLazy(n);}else if(n.querySelectorAll)watchLazy(n);});});}).observe(document.documentElement,{childList:true,subtree:true});}
 function clipBtn(type,i,mode){var ks=clipsAt(type,i,mode);return ks.map(vclipHTML).join('');}
 
 /* ---------- header progress ---------- */
@@ -1461,7 +1465,7 @@ document.addEventListener('click',function(e){
   $('vidCount').textContent=CLIPS.length+' видео';
   var h='';
   CLIPS.forEach(function(c,i){
-    h+='<button class="vcard '+c.type+'" data-clip="'+i+'" aria-label="Смотреть видео: '+attr(c.t)+', '+dur(c)+'"><span class="vc-img">'+pvHTML(c)+'<span class="vk">'+c.k+'</span></span><span class="vc-txt"><span class="vy" aria-hidden="true">'+c.y+'</span><span class="vt">'+c.t+'</span><span class="vf"><span class="vplay" aria-hidden="true">'+PLAY+'</span>'+dur(c)+'</span></span></button>';
+    h+='<button class="vcard '+c.type+'" data-clip="'+i+'" aria-label="Смотреть видео: '+attr(c.t)+', '+dur(c)+'"><span class="vc-img">'+pvHTML(c,i<3)+'<span class="vk">'+c.k+'</span></span><span class="vc-txt"><span class="vy" aria-hidden="true">'+c.y+'</span><span class="vt">'+c.t+'</span><span class="vf"><span class="vplay" aria-hidden="true">'+PLAY+'</span>'+dur(c)+'</span></span></button>';
   });
   $('vStrip').innerHTML=h;
   function stripBy(dir){var st=$('vStrip');var w=st.firstElementChild?st.firstElementChild.offsetWidth+12:200;try{st.scrollBy({left:dir*w*3,behavior:'smooth'});}catch(e){st.scrollLeft+=dir*w*3;}}
@@ -1477,16 +1481,15 @@ document.addEventListener('play',function(e){var vs=document.querySelectorAll('v
 /* inline players */
 function playInline(k){
   var fig=$('vc'+k);if(!fig)return;var v=fig.querySelector('video.main');
-  if(v.getAttribute('data-src')){var u=v.getAttribute('data-src').split('#')[0];v.removeAttribute('data-src');if(lazyIO)lazyIO.unobserve(v);v.src=u;}
-  fig.classList.add('on');
-  if(!v.dataset.started){v.dataset.started='1';try{v.currentTime=0;}catch(e){}}
-  var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});
+  if(!v.getAttribute('src')){v.preload='auto';v.src=vsrc(CLIPS[k]);}
+  if(!fig.classList.contains('on'))fig.classList.add('wait');
+  var pr=v.play();if(pr&&pr.catch)pr.catch(function(){fig.classList.remove('wait');});
 }
 var reel=$('reel'), feed=$('reelFeed'), slides=[], curReel=-1, reelOpener=null, advT=null;
 var rv=document.createElement('video');['playsinline','webkit-playsinline','disablepictureinpicture','disableremoteplayback'].forEach(function(a){rv.setAttribute(a,'');});rv.setAttribute('x-webkit-airplay','deny');rv.setAttribute('controlslist','nofullscreen nodownload noremoteplayback noplaybackrate');rv.preload='auto';rv.className='rs-video';
 var RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 function ytWatch(c){return 'https://www.youtube.com/watch?v='+c.v+(c.s?'&t='+c.s+'s':'');}
-function posterHTML(i){var c=CLIPS[i];return '<button class="rs-poster" data-play="'+i+'" aria-label="Смотреть: '+attr(c.t)+'">'+pvHTML(c)+'<span class="tint"></span><span class="big-play" aria-hidden="true">'+PLAYB+'</span><span class="yr" aria-hidden="true">'+c.y+'</span><span class="du">'+dur(c)+'</span></button>';}
+function posterHTML(i){var c=CLIPS[i];return '<button class="rs-poster" data-play="'+i+'" aria-label="Смотреть: '+attr(c.t)+'">'+pvHTML(c)+'<span class="tint"></span><span class="big-play" aria-hidden="true">'+PLAYB+'</span><span class="ld">Загружается…</span><span class="yr" aria-hidden="true">'+c.y+'</span><span class="du">'+dur(c)+'</span></button>';}
 function buildReel(){
   var h='';
   CLIPS.forEach(function(c,i){
@@ -1494,7 +1497,7 @@ function buildReel(){
     h+='<section class="rs" data-i="'+i+'" aria-label="Видео '+(i+1)+' из '+CLIPS.length+': '+attr(c.t)+'"><div class="rs-in">'+
       '<p class="rs-k"><span class="rs-tag '+c.type+'">'+tagLab(c)+'</span><span>'+c.k+'</span></p>'+
       '<h3 class="rs-t">'+c.t+'</h3>'+
-      '<div class="rs-media" id="rsm'+i+'">'+posterHTML(i)+'</div>'+
+      '<div class="rs-media" id="rsm'+i+'">'+posterHTML(i)+'<span class="buf">Загружается…</span></div>'+
       ctlHTML()+
       (c.q?'<p class="rs-q"><q>'+c.q+'</q><small>Григорий Явлинский</small></p>':'')+
       '<p class="rs-d">'+c.d+'</p>'+
@@ -1515,7 +1518,7 @@ function buildReel(){
 function unmount(){
   clearTimeout(advT);
   try{rv.pause();}catch(e){}
-  if(curReel>=0){var box=$('rsm'+curReel);if(box){box.classList.remove('on');}var c0=slides[curReel]&&slides[curReel].querySelector('.vctl');if(c0){c0.querySelector('.vc-bar i').style.width='0';c0.querySelector('.vc-pp').innerHTML=ICO.play;}}
+  if(curReel>=0){var box=$('rsm'+curReel);if(box){box.classList.remove('on','wait','buf');}var c0=slides[curReel]&&slides[curReel].querySelector('.vctl');if(c0){c0.querySelector('.vc-bar i').style.width='0';c0.querySelector('.vc-pp').innerHTML=ICO.play;}}
 }
 function activate(i){
   if(i<0||i>=CLIPS.length||i===curReel)return;
@@ -1524,10 +1527,10 @@ function activate(i){
   $('reelCnt').textContent=(i+1)+' / '+CLIPS.length;
   $('reelUp').disabled=i===0;$('reelDown').disabled=i===CLIPS.length-1;
   var box=$('rsm'+i);
-  box.appendChild(rv);box.classList.add('on');
+  box.appendChild(rv);box.classList.remove('on');box.classList.add('wait');
   rv.src=vsrc(CLIPS[i]);
   var pr=rv.play();
-  if(pr&&pr.catch)pr.catch(function(){if(curReel===i)box.classList.remove('on');});
+  if(pr&&pr.catch)pr.catch(function(){if(curReel===i)box.classList.remove('wait');});
 }
 rv.addEventListener('ended',function(){var from=curReel;clearTimeout(advT);advT=setTimeout(function(){if(!reel.hidden&&curReel===from&&from<CLIPS.length-1)goReel(from+1);},900);});
 function goReel(i){if(i<0||i>=slides.length)return;try{feed.scrollTo({top:slides[i].offsetTop,behavior:RM?'auto':'smooth'});}catch(e){feed.scrollTop=slides[i].offsetTop;}}
@@ -1566,6 +1569,9 @@ function ctlFor(v){if(v===rv)return curReel>=0&&slides[curReel]?slides[curReel].
 function vidFor(el){if(el.closest('.rs'))return rv;var f=el.closest('.vclip');return f?f.querySelector('video.main'):null;}
 function syncCtl(v){var c=ctlFor(v);if(!c)return;var playing=!v.paused&&!v.ended;var pp=c.querySelector('.vc-pp');pp.innerHTML=playing?ICO.pause:ICO.play;pp.setAttribute('aria-label',playing?'Пауза':'Воспроизвести');var d=isFinite(v.duration)?v.duration:0;var pc=d?v.currentTime/d*100:0;c.querySelector('.vc-bar i').style.width=pc+'%';c.querySelector('.vc-bar').setAttribute('aria-valuenow',Math.round(pc));c.querySelector('.vc-t').textContent=tc(v.currentTime)+' / '+tc(d);var mu=c.querySelector('.vc-mu');mu.innerHTML=v.muted?ICO.mute:ICO.vol;mu.setAttribute('aria-label',v.muted?'Включить звук':'Выключить звук');}
 ['timeupdate','play','pause','ended','volumechange','loadedmetadata','seeked'].forEach(function(ev){document.addEventListener(ev,function(e){var v=e.target;if(v&&v.tagName==='VIDEO'&&!v.classList.contains('pv'))syncCtl(v);},true);});
+function mediaBox(v){return v===rv?(curReel>=0?$('rsm'+curReel):null):(v.closest?v.closest('.vclip'):null);}
+document.addEventListener('playing',function(e){var b=e.target.tagName==='VIDEO'&&mediaBox(e.target);if(b){b.classList.remove('wait','buf');b.classList.add('on');}},true);
+document.addEventListener('waiting',function(e){var b=e.target.tagName==='VIDEO'&&mediaBox(e.target);if(b&&b.classList.contains('on'))b.classList.add('buf');},true);
 document.addEventListener('contextmenu',function(e){if(e.target&&e.target.tagName==='VIDEO')e.preventDefault();});
 function toggleV(v){if(!v)return;if(v.paused||v.ended){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){});}else v.pause();}
 function seekFrom(bar,x){var v=vidFor(bar);if(!v||!isFinite(v.duration))return;var r=bar.getBoundingClientRect();var f=Math.max(0,Math.min(1,(x-r.left)/r.width));v.currentTime=f*v.duration;}
@@ -1585,7 +1591,7 @@ document.addEventListener('click',function(e){
   if(b){e.preventDefault();openReel(+b.getAttribute('data-clip'),b);return;}
   if(reel.hidden)return;
   var p=e.target.closest('[data-play]');
-  if(p){var i=+p.getAttribute('data-play');if(i!==curReel){goReel(i);}else{var box=$('rsm'+i);box.classList.add('on');rv.play();}return;}
+  if(p){var i=+p.getAttribute('data-play');if(i!==curReel){goReel(i);}else{var box=$('rsm'+i);box.classList.add('wait');var pr=rv.play();if(pr&&pr.catch)pr.catch(function(){box.classList.remove('wait');});}return;}
   var g=e.target.closest('[data-goat]');
   if(g){var at=CLIPS[+g.getAttribute('data-goat')].at[0];reelOpener=null;closeReel();goTarget(at);return;}
   if(e.target.closest('[data-next]')){goReel(curReel+1);return;}
@@ -1602,7 +1608,6 @@ document.addEventListener('keydown',function(e){
   else if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();goReel(curReel-1);}
 });
 
-watchLazy(document);
 observeRise();
 })();
 </script>

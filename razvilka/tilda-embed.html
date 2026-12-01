@@ -1,0 +1,14 @@
+<!-- Tilda: блок T123 «HTML-код» на странице yabloko-interactive.ru/razvilka.
+     Статья открывается на весь экран и прокручивается внутри рамки.
+     Скрытые заголовок и описание — для поисковиков и экранных чтецов.
+     Ставьте этот блок на отдельную страницу, без других блоков. -->
+<style>
+  .yr-frame{display:block;width:100%;height:100vh;border:0;margin:0;padding:0}
+  @supports (height:100dvh){.yr-frame{height:100dvh}}
+  .yr-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+</style>
+<div class="yr-sr">
+  <h1>Развилка 1991</h1>
+  <p>Большая интерактивная статья Московского Яблока к 35-летию Беловежских соглашений: хроника осени 1991 года, Договор об экономическом сообществе, его автор Григорий Явлинский и семь развилок последующих лет — как было и как могло быть.</p>
+</div>
+<iframe class="yr-frame" src="https://doctortima.github.io/YABLOKO/razvilka/" title="Развилка 1991" allow="autoplay"></iframe>

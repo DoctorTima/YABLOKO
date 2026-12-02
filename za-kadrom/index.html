@@ -623,6 +623,13 @@ h2{font-size:28px;line-height:32px;letter-spacing:-.005em}
 </div>
 
 <script>
+/* временно: если скрипт упадёт на старом iPhone, текст ошибки появится в шапке */
+window.addEventListener('error', function (e) {
+  var l = document.getElementById('stepLbl');
+  if (l) l.textContent = 'Ошибка: ' + (e && e.message ? e.message : 'скрипт') + (e && e.lineno ? ' (стр. ' + e.lineno + ')' : '');
+});
+</script>
+<script>
 {
   const d = document, root = d.documentElement, app = d.getElementById('app');
 

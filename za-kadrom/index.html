@@ -630,7 +630,7 @@ window.addEventListener('error', function (e) {
 });
 </script>
 <script>
-{
+(function () {
   const d = document, root = d.documentElement, app = d.getElementById('app');
 
   /* ---------- тексты: годы ---------- */
@@ -886,7 +886,7 @@ window.addEventListener('error', function (e) {
   d.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, opt);
 
   show(0);
-}
+})();
 </script>
 </body>
 </html>

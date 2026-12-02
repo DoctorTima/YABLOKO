@@ -198,6 +198,7 @@ h2{font-size:28px;line-height:32px;letter-spacing:-.005em}
 
 /* позиция Яблока */
 .pos{display:grid;gap:12px;margin-top:16px}
+.pos .col{display:flex;flex-direction:column;gap:12px}
 .quote{background:#E3F1E7;border:1.5px solid #08803D;border-radius:14px;padding:22px 20px}
 .quote blockquote{font-weight:800;-webkit-text-stroke:0;font-size:24px;line-height:29px}
 .quote .who{margin-top:12px;color:#066A32;-webkit-text-stroke:.017em currentColor}
@@ -206,6 +207,41 @@ h2{font-size:28px;line-height:32px;letter-spacing:-.005em}
 .dem li{position:relative;padding:0 0 0 46px;min-height:34px;counter-increment:d}
 .dem li::before{content:counter(d);position:absolute;left:0;top:-2px;width:34px;height:34px;border-radius:50%;background:#08803D;color:#FFFFFF;font:800 16px/34px 'Gilroy',sans-serif;-webkit-text-stroke:0;text-align:center}
 .todo{border:1.5px dashed #4E5751;border-radius:14px;padding:16px 20px;color:#4E5751;background:transparent}
+/* видео Явлинского: свой файл, без YouTube; удержание — ускорение 2×, как в «Развилке» */
+.vid{margin:0;background:#18251E;border-radius:14px;overflow:hidden;color:#F6F4EE}
+.vid-media{position:relative;height:0;padding-top:56.25%;background:#202123;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.vid-media video{position:absolute;top:0;left:0;width:100%;height:100%;display:block;background:#202123;object-fit:contain;pointer-events:none}
+.vid-hit{position:absolute;top:0;left:0;right:0;bottom:0;display:none;cursor:pointer;touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.vid.on .vid-hit{display:block}
+.vid-play{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:14px;border:0;margin:0;background:transparent;cursor:pointer;color:#FFFFFF;font:inherit;text-align:left;-webkit-tap-highlight-color:transparent}
+.vid-tag{font-size:12px;line-height:15px;padding:6px 10px}
+.vid-btn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 16px 6px 6px;border-radius:999px;background:#08803D;color:#FFFFFF;font:800 16px/20px 'Gilroy',sans-serif;-webkit-text-stroke:0;transition:transform 160ms ease}
+.vid-btn .ic{width:32px;height:32px;border-radius:50%;background:#FFFFFF;color:#08803D;display:flex;align-items:center;justify-content:center;padding-left:2px}
+.vid-dur{font-weight:300;-webkit-text-stroke:.017em currentColor;opacity:.9}
+.vid-play:hover .vid-btn{transform:scale(1.04)}
+.vid-play:focus-visible{outline:2px solid #FFFFFF;outline-offset:-4px}
+.vid.on .vid-play{display:none}
+.vid-fast,.vid-hint,.vid-buf{position:absolute;display:none;pointer-events:none;font-weight:800;-webkit-text-stroke:0;font-size:13px;line-height:16px;color:#FFFFFF;background:#18251E;border-radius:999px;padding:6px 12px;white-space:nowrap}
+.vid-fast{top:10px;left:50%;transform:translateX(-50%);background:#08803D}
+.vid-hint{bottom:10px;left:50%;transform:translateX(-50%)}
+.vid-buf{top:10px;left:10px;border-radius:8px}
+.vid.fast .vid-fast{display:block}
+.vid.hint .vid-hint{display:block}
+.vid.fast .vid-hint{display:none}
+.vid.on.buf .vid-buf{display:block}
+.vid-ctl{display:none;align-items:center;gap:8px;height:44px;padding:0 6px 0 4px;background:#202123;color:#FFFFFF}
+.vid.on .vid-ctl{display:flex}
+.vid-ctl button{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:0;padding:0;border-radius:8px;background:transparent;color:#FFFFFF;cursor:pointer;flex:none}
+.vid-ctl button:hover{background:#18251E}
+.vc-bar{flex:1;height:28px;display:flex;align-items:center;cursor:pointer;touch-action:none}
+.vc-bar span{display:block;width:100%;height:4px;border-radius:2px;background:#4E5751;overflow:hidden}
+.vc-bar i{display:block;height:100%;width:0;background:#08803D}
+.vc-t{font-weight:800;-webkit-text-stroke:0;font-size:12px;line-height:14px;color:#DDD7C9;white-space:nowrap;font-variant-numeric:tabular-nums}
+.vid-cap{padding:14px 16px 16px}
+.vid-q{display:block;font-weight:800;-webkit-text-stroke:0;font-size:17px;line-height:22px}
+.vid-who{display:block;margin-top:8px;font-size:13px;line-height:18px;color:#DDD7C9;-webkit-text-stroke:.017em currentColor}
+.vid-who a{color:#FFFFFF}
+.vid :focus-visible{outline-color:#FFFFFF}
 
 /* финал */
 .app.on-final .top{display:none}
@@ -238,7 +274,6 @@ h2{font-size:28px;line-height:32px;letter-spacing:-.005em}
   .grid2{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
   .grid3{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
   .pos{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
-  .pos .col{display:flex;flex-direction:column;gap:12px}
 }
 @media (min-width:1024px){
   body{font-size:19px;line-height:28px}
@@ -297,10 +332,14 @@ h2{font-size:28px;line-height:32px;letter-spacing:-.005em}
   .q-st{font-size:28px;line-height:32px;padding:26px 28px}
   .q-v .plate{font-size:17px;line-height:20px}
 
-  .pos{margin-top:28px;column-gap:28px}
-  .quote{padding:28px}
+  .pos{margin-top:22px;column-gap:28px}
+  .quote{padding:24px 28px}
+  .pos .card{padding:20px 24px}
   .quote blockquote{font-size:32px;line-height:38px}
   .quote.sm blockquote{font-size:22px;line-height:28px}
+  .vid-q{font-size:19px;line-height:25px}
+  .vid-cap{padding:16px 20px 18px}
+  .vid-play{padding:18px}
 
   .final{padding:56px 0}
   .final-logo{height:52px}
@@ -574,8 +613,6 @@ h2{font-size:28px;line-height:32px;letter-spacing:-.005em}
             <blockquote>Победа принадлежит народу, который отстоял страну «не благодаря, а вопреки сталинским репрессиям».</blockquote>
             <figcaption class="who">Заявление партии «Яблоко», 2004 · <a href="https://www.yabloko.ru/Press/Docs/2004/1221_stalin.html" target="_blank" rel="noopener">yabloko.ru</a></figcaption>
           </figure>
-        </div>
-        <div class="col">
           <div class="card rv" style="--d:140ms">
             <p class="h3 b">Съезд партии в декабре 2023 года потребовал</p>
             <ol class="dem">
@@ -585,7 +622,33 @@ h2{font-size:28px;line-height:32px;letter-spacing:-.005em}
             </ol>
             <span class="basis"><b>Документ:</b> <a href="https://www.yabloko.ru/postanovleniya_syezda/2024/01/26" target="_blank" rel="noopener">постановление съезда «Остановить ползучую ресталинизацию»</a></span>
           </div>
-          <div class="todo rv" style="--d:170ms">[Видео: Явлинский о Сталине и памяти, 30–40 секунд]</div>
+        </div>
+        <div class="col">
+          <figure class="vid rv" id="vid" style="--d:170ms">
+            <div class="vid-media">
+              <video id="vidEl" preload="none" playsinline webkit-playsinline disablepictureinpicture disableremoteplayback x-webkit-airplay="deny" controlslist="nofullscreen nodownload noremoteplayback noplaybackrate" poster="video/yavlinsky-mify.jpg" aria-label="Григорий Явлинский о законах против повторения сталинизма">
+                <source src="video/yavlinsky-mify.mp4" type="video/mp4">
+              </video>
+              <div class="vid-hit" id="vidHit" aria-hidden="true"></div>
+              <span class="vid-fast" aria-hidden="true">2× ▸▸</span>
+              <span class="vid-hint" aria-hidden="true">Удерживайте видео — ускорение 2×</span>
+              <span class="vid-buf" aria-hidden="true">Загружается…</span>
+              <button class="vid-play" id="vidPlay" type="button" aria-label="Смотреть видео: Григорий Явлинский, 1 минута 13 секунд">
+                <span class="plate d vid-tag">Явлинский о памяти</span>
+                <span class="vid-btn"><span class="ic" aria-hidden="true"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 1 1.5z" fill="currentColor"/></svg></span><span class="vid-l">Смотреть</span><span class="vid-dur">1:13</span></span>
+              </button>
+            </div>
+            <div class="vid-ctl" id="vidCtl">
+              <button class="vc-pp" id="vcPP" type="button" aria-label="Воспроизвести"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 1 1.5z" fill="currentColor"/></svg></button>
+              <div class="vc-bar" id="vcBar" role="slider" tabindex="0" aria-label="Перемотка" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span><i id="vcFill"></i></span></div>
+              <span class="vc-t" id="vcT">0:00 / 1:13</span>
+              <button class="vc-mu" id="vcMu" type="button" aria-label="Выключить звук"><svg width="20" height="18" viewBox="0 0 20 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 6.5h3.5L10 2.5v13l-4.5-4H2z" fill="currentColor" stroke="none"/><path d="M13.5 6a4 4 0 0 1 0 6M16 3.5a7.5 7.5 0 0 1 0 11"/></svg></button>
+            </div>
+            <figcaption class="vid-cap">
+              <span class="vid-q">«Если вы не&nbsp;закрепляете в&nbsp;законодательстве на&nbsp;будущее неповторение опыта, который был, оно будет повторяться».</span>
+              <span class="vid-who">Григорий Явлинский, «Дорога в&nbsp;будущее», 2023 · <a href="https://www.yabloko.ru/publikatsii/2023/11/01" target="_blank" rel="noopener">стенограмма на&nbsp;yabloko.ru</a></span>
+            </figcaption>
+          </figure>
         </div>
       </div>
     </div>
@@ -632,6 +695,7 @@ window.addEventListener('error', function (e) {
 <script>
 (function () {
   const d = document, root = d.documentElement, app = d.getElementById('app');
+  const vidBox = d.getElementById('vid'), vidEl = d.getElementById('vidEl'), vidPlay = d.getElementById('vidPlay');
 
   /* ---------- тексты: годы ---------- */
   const YEARS = [
@@ -746,6 +810,7 @@ window.addEventListener('error', function (e) {
     app.classList.toggle('on-cover', i === 0);
     app.classList.toggle('on-final', i === LAST);
     setTheme(i === LAST ? '#08803D' : '#202123');
+    if (vidEl) { holdOff(); if (!vidEl.paused) vidEl.pause(); }
     backBtn.disabled = i === 0;
     nextBtn.disabled = i === LAST;
     stepLbl.textContent = i === 0 ? 'Короткий интерактив' : 'Шаг ' + i + ' из ' + LAST;
@@ -775,7 +840,7 @@ window.addEventListener('error', function (e) {
   d.addEventListener('keydown', e => {
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const t = e.target;
-    if (t && t.closest && t.closest('.years, .seg, input, textarea, select')) return;
+    if (t && t.closest && t.closest('.years, .seg, input, textarea, select, .vid')) return;
     if ((e.key === 'ArrowRight' || e.key === 'Right') && si < LAST) { e.preventDefault(); next(); }
     else if ((e.key === 'ArrowLeft' || e.key === 'Left') && si > 0) { e.preventDefault(); back(); }
   });
@@ -885,6 +950,110 @@ window.addEventListener('error', function (e) {
     lastTap = now;
   }, opt);
   d.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, opt);
+
+  /* ---------- видео: свои кнопки, удержание — ускорение 2× ---------- */
+  const ICO = {
+    play: '<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M1 1.5v13a1 1 0 0 0 1.5.86l11-6.5a1 1 0 0 0 0-1.72l-11-6.5A1 1 0 0 0 1 1.5z" fill="currentColor"/></svg>',
+    pause: '<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><rect x="1" y="1" width="4" height="14" rx="1" fill="currentColor"/><rect x="9" y="1" width="4" height="14" rx="1" fill="currentColor"/></svg>',
+    vol: '<svg width="20" height="18" viewBox="0 0 20 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 6.5h3.5L10 2.5v13l-4.5-4H2z" fill="currentColor" stroke="none"/><path d="M13.5 6a4 4 0 0 1 0 6M16 3.5a7.5 7.5 0 0 1 0 11"/></svg>',
+    mute: '<svg width="20" height="18" viewBox="0 0 20 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 6.5h3.5L10 2.5v13l-4.5-4H2z" fill="currentColor" stroke="none"/><path d="M13.5 6.5l5 5M18.5 6.5l-5 5"/></svg>'
+  };
+  const vidHit = d.getElementById('vidHit'), vcPP = d.getElementById('vcPP'), vcBar = d.getElementById('vcBar'),
+    vcFill = d.getElementById('vcFill'), vcT = d.getElementById('vcT'), vcMu = d.getElementById('vcMu');
+  let hintT = null;
+  const tc = t => { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+  function vidPlayNow() { const pr = vidEl.play(); if (pr && pr.catch) pr.catch(() => {}); }
+  function vidToggle() { if (vidEl.paused || vidEl.ended) vidPlayNow(); else vidEl.pause(); }
+  function vidSync() {
+    const playing = !vidEl.paused && !vidEl.ended;
+    vcPP.innerHTML = playing ? ICO.pause : ICO.play;
+    vcPP.setAttribute('aria-label', playing ? 'Пауза' : 'Воспроизвести');
+    const dur = isFinite(vidEl.duration) && vidEl.duration > 0 ? vidEl.duration : 73.3;
+    const pc = Math.min(100, vidEl.currentTime / dur * 100);
+    vcFill.style.width = pc + '%';
+    vcBar.setAttribute('aria-valuenow', Math.round(pc));
+    vcT.textContent = tc(vidEl.currentTime) + ' / ' + tc(dur);
+    vcMu.innerHTML = vidEl.muted ? ICO.mute : ICO.vol;
+    vcMu.setAttribute('aria-label', vidEl.muted ? 'Включить звук' : 'Выключить звук');
+  }
+  function vidStart() {
+    vidBox.classList.add('on');
+    vidEl.preload = 'auto';
+    vidPlayNow();
+    vidBox.classList.add('hint');
+    clearTimeout(hintT);
+    hintT = setTimeout(() => vidBox.classList.remove('hint'), 3500);
+    vcPP.focus({ preventScroll: true });
+  }
+
+  /* удержание: короткое касание — пауза/воспроизведение, долгое — 2×, отпустили — снова 1× без паузы.
+     Касание обрабатывается на pointerup, а не на click: так отпускание после ускорения никогда не ставит видео на паузу. */
+  let hT = null, hOn = false, hId = null, hX = 0, hY = 0;
+  function holdOff() {
+    clearTimeout(hT); hT = null; hId = null;
+    if (!hOn) return;
+    hOn = false;
+    vidEl.playbackRate = 1;
+    vidBox.classList.remove('fast');
+  }
+  vidHit.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    holdOff();
+    hId = e.pointerId; hX = e.clientX; hY = e.clientY;
+    if (e.pointerType === 'mouse') { try { vidHit.setPointerCapture(e.pointerId); } catch (_) {} }
+    hT = setTimeout(() => {
+      hT = null; hOn = true;
+      vidEl.playbackRate = 2;
+      vidBox.classList.add('fast');
+      vidBox.classList.remove('hint');
+      if (vidEl.paused) vidPlayNow();
+    }, 300);
+  });
+  vidHit.addEventListener('pointermove', e => {
+    if (e.pointerId !== hId || !hT) return;
+    if (Math.abs(e.clientX - hX) > 10 || Math.abs(e.clientY - hY) > 10) { clearTimeout(hT); hT = null; hId = null; }
+  });
+  vidHit.addEventListener('pointerup', e => {
+    if (e.pointerId !== hId) return;
+    if (hT) { clearTimeout(hT); hT = null; hId = null; vidToggle(); return; }
+    holdOff();
+  });
+  ['pointercancel', 'lostpointercapture'].forEach(t => vidHit.addEventListener(t, holdOff));
+  vidHit.addEventListener('contextmenu', e => e.preventDefault());
+  /* пока держим 2×, дрожание пальца не должно прокручивать экран и сбрасывать ускорение */
+  vidHit.addEventListener('touchmove', e => { if (hOn && e.cancelable) e.preventDefault(); }, { passive: false });
+  window.addEventListener('blur', holdOff);
+  d.addEventListener('visibilitychange', () => { if (d.hidden) holdOff(); });
+
+  function seekFrom(x) {
+    if (!isFinite(vidEl.duration)) return;
+    const r = vcBar.getBoundingClientRect();
+    vidEl.currentTime = Math.max(0, Math.min(1, (x - r.left) / r.width)) * vidEl.duration;
+  }
+  vcBar.addEventListener('pointerdown', e => {
+    e.preventDefault(); seekFrom(e.clientX);
+    try { vcBar.setPointerCapture(e.pointerId); } catch (_) {}
+    const mv = ev => seekFrom(ev.clientX);
+    const up = () => { vcBar.removeEventListener('pointermove', mv); vcBar.removeEventListener('pointerup', up); vcBar.removeEventListener('pointercancel', up); };
+    vcBar.addEventListener('pointermove', mv); vcBar.addEventListener('pointerup', up); vcBar.addEventListener('pointercancel', up);
+  });
+  vcBar.addEventListener('keydown', e => {
+    if (!isFinite(vidEl.duration)) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); vidEl.currentTime = Math.min(vidEl.duration, vidEl.currentTime + 5); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); vidEl.currentTime = Math.max(0, vidEl.currentTime - 5); }
+  });
+  vcPP.addEventListener('click', vidToggle);
+  vcMu.addEventListener('click', () => { vidEl.muted = !vidEl.muted; });
+  vidPlay.addEventListener('click', vidStart);
+  ['timeupdate', 'play', 'pause', 'ended', 'volumechange', 'loadedmetadata', 'seeked'].forEach(t => vidEl.addEventListener(t, vidSync));
+  vidEl.addEventListener('waiting', () => vidBox.classList.add('buf'));
+  ['playing', 'pause', 'seeked', 'canplaythrough'].forEach(t => vidEl.addEventListener(t, () => vidBox.classList.remove('buf')));
+  vidEl.addEventListener('ended', () => {
+    holdOff();
+    vidBox.classList.remove('on', 'buf', 'hint');
+    vidEl.currentTime = 0;
+    vidSync();
+  });
 
   show(0);
 })();

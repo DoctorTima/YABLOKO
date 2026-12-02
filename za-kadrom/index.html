@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Что осталось за кадром</title>
+<meta name="description" content="Короткий интерактив Яблока к выходу сериала «Сталин»: что происходило со страной в 1945–1953 годах и раньше — по документам.">
+<meta name="robots" content="noindex, indexifembedded">
+<meta name="theme-color" content="#202123">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Яблоко">
+<meta property="og:title" content="Что осталось за кадром">
+<meta property="og:description" content="Сталин. 1945–1953: что происходило со страной — по документам.">
+<meta property="og:image" content="https://doctortima.github.io/YABLOKO/za-kadrom/og-square.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="1200">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/gilroy/Gilroy-Light.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/gilroy/Gilroy-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* VOICE: спокойный, документальный; короткие фразы, у каждого факта — основание.
+   IDEA: кадр фильма и то, что за его краем, — архивные документы.
+   PICTURE: обложка — кадр-кабинет, вокруг наклонные листы-документы; дальше — годы, сетка 682 клеток.
+   COLOUR and TYPE: палитра и Gilroy серии «Цифровые интерактивы для Яблока»; бордовый — для потерь.
+   LAYOUT: экраны с «Далее», как в «Что может муниципальный депутат?». */
+@font-face{font-family:'Gilroy';font-weight:300;font-style:normal;font-display:swap;ascent-override:86%;descent-override:16%;line-gap-override:0%;src:url('fonts/gilroy/Gilroy-Light.woff2') format('woff2')}
+@font-face{font-family:'Gilroy';font-weight:800;font-style:normal;font-display:swap;ascent-override:86%;descent-override:16%;line-gap-override:0%;src:url('fonts/gilroy/Gilroy-ExtraBold.woff2') format('woff2')}
+@font-face{font-family:'Gilroy';font-weight:900;font-style:normal;font-display:swap;ascent-override:86%;descent-override:16%;line-gap-override:0%;src:url('fonts/gilroy/Gilroy-ExtraBold.woff2') format('woff2')}
+
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{height:100%;color-scheme:light;-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+body{margin:0;height:100%;overflow:hidden;background:#F6F4EE;color:#18251E;font-family:'Gilroy',sans-serif;font-weight:300;font-size:17px;line-height:25px;-webkit-text-stroke:.012em currentColor}
+h1,h2,h3,p,ul,ol,blockquote,figure{margin:0}
+b,strong,h1,h2,h3,.b{font-weight:800;-webkit-text-stroke:0}
+a{color:inherit}
+button{font-family:'Gilroy',sans-serif;color:inherit}
+:focus-visible{outline:2px solid #08803D;outline-offset:2px}
+:focus:not(:focus-visible){outline:none}
+h1:focus,h2:focus,h3:focus,p:focus{outline:none}
+.nb{white-space:nowrap}
+
+/* каркас */
+.app{display:flex;flex-direction:column;height:100vh;height:var(--app-h,100vh)}
+.top{flex:none;background:#202123;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.top img{height:28px;width:auto;display:block}
+.top span{color:#D9D9DB;font-size:14px;line-height:20px;-webkit-text-stroke:.017em currentColor}
+.screens{flex:1 1 auto;min-height:0;position:relative}
+.screen{position:absolute;top:0;left:0;right:0;bottom:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column}
+.wrap{width:100%;max-width:1440px;margin-left:auto;margin-right:auto;padding-left:20px;padding-right:20px}
+.screen>.inner{margin-top:auto;margin-bottom:auto;padding-top:20px;padding-bottom:24px}
+.screen[data-steps]>.inner{margin-top:0}
+@media (min-width:768px){.screen[data-steps="mobile"]>.inner{margin-top:auto}.screen[data-steps="always"]>.inner{margin-top:clamp(0px, 8vh, 88px)}}
+
+.nav{flex:none;background:#F6F4EE;border-top:1.5px solid #DDD7C9}
+.nav-in{display:flex;align-items:center;justify-content:space-between;gap:12px;height:68px}
+.nav-back{flex:none;width:48px;height:48px;padding:0;border-radius:10px;border:1.5px solid #18251E;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.nav-back[disabled]{visibility:hidden}
+.nav-next{flex:none;min-width:132px}
+.nav-next[disabled]{visibility:hidden}
+.dots{display:flex;align-items:center;gap:6px}
+.dots i,.sdots i{display:block;width:8px;height:8px;border-radius:4px;background:#DDD7C9}
+.dots i.done,.sdots i.done{background:#066A32}
+.dots i.cur,.sdots i.cur{width:24px;background:#08803D}
+.app.on-cover .nav{display:none}
+
+/* общие элементы: плашки с лёгким наклоном, как в «Как работает твой город» */
+.kick,.plate{display:inline-block;font-weight:800;-webkit-text-stroke:0;text-transform:uppercase;letter-spacing:.03em;font-size:13px;line-height:16px;padding:7px 12px;transform:rotate(-1deg)}
+.kick{background:#08803D;color:#FFFFFF;margin-bottom:14px}
+.plate.g{background:#08803D;color:#FFFFFF}
+.plate.r{background:#8B1D3F;color:#FFFFFF;transform:rotate(.8deg)}
+.plate.w{background:#FFFFFF;color:#18251E;border:1.5px solid #DDD7C9}
+.plate.d{background:#18251E;color:#FFFFFF}
+h1{font-size:clamp(30px, calc((100vw - 40px) / 8.2), 44px);line-height:1.04;letter-spacing:-.01em;text-transform:uppercase;-webkit-text-stroke:.032em currentColor}
+h2{font-size:28px;line-height:32px;letter-spacing:-.005em}
+.h3{font-size:22px;line-height:26px}
+.lead{margin-top:16px;color:#066A32;-webkit-text-stroke:.017em currentColor;max-width:34em}
+.cap{font-size:13px;line-height:18px;color:#4E5751;-webkit-text-stroke:.017em currentColor}
+.sub{margin-top:10px;color:#4E5751;max-width:46em;-webkit-text-stroke:.017em currentColor}
+.card{background:#FFFFFF;border:1.5px solid #DDD7C9;border-radius:14px;padding:20px}
+.card.acc{background:#E3F1E7;border-color:#08803D}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:10px;border:1.5px solid transparent;font:800 17px/22px 'Gilroy',sans-serif;-webkit-text-stroke:0;text-decoration:none;cursor:pointer;text-align:center}
+.btn-primary{background:#08803D;color:#FFFFFF;border-color:#08803D}
+.btn-sec{background:transparent;color:#18251E;border-color:#18251E}
+.basis{display:inline-block;margin-top:12px;background:#EFEBE1;border-radius:8px;padding:6px 10px;font-size:13px;line-height:18px;color:#4E5751;-webkit-text-stroke:.017em currentColor}
+.basis b{color:#18251E}
+.basis a{color:#066A32;text-decoration:underline;text-underline-offset:2px}
+.does{list-style:none;padding:0;margin-top:10px;display:flex;flex-direction:column;gap:10px}
+.does li{position:relative;padding-left:20px}
+.does li::before{content:"";position:absolute;left:0;top:9px;width:9px;height:9px;border-radius:2px;background:#8B1D3F}
+
+@keyframes yRise{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:no-preference){
+  .rv.in{animation:yRise 280ms cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--d,0ms)}
+  .rise{animation:yRise 280ms cubic-bezier(.2,.7,.2,1) both}
+}
+
+/* обложка */
+.cover-grid{display:grid;gap:20px}
+.cover-fig svg{display:block;width:100%;height:auto}
+@media (max-width:767px){
+  #s-cover>.inner{margin:0;flex:1 0 auto;display:flex;flex-direction:column;gap:18px;padding-bottom:0}
+  .cover-fig{flex:1 0 auto;display:flex;align-items:center;margin:0 -10px}
+  .cover-cta{position:sticky;bottom:0;z-index:3;margin:auto -20px 0;padding:12px 20px;background:#F6F4EE;border-top:1.5px solid #DDD7C9}
+  .cover-cta .btn{width:100%}
+}
+.cover-cta .btn{min-width:180px}
+
+/* 1945–1953: годы */
+.progress{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.progress .txt{font-weight:800;-webkit-text-stroke:0;font-size:15px;line-height:20px}
+.bar{display:flex;gap:3px}
+.bar i{display:block;width:14px;height:6px;border-radius:3px;background:#DDD7C9}
+.bar i.on{background:#066A32}
+.tl{display:grid;gap:14px;margin-top:16px}
+.years{list-style:none;margin:0 -20px;padding:2px 20px;display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.years::-webkit-scrollbar{display:none}
+.years li{flex:none}
+.yr{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:56px;padding:8px 14px;border-radius:12px;background:#FFFFFF;border:1.5px solid #DDD7C9;cursor:pointer;text-align:left}
+.yr .y{font-weight:800;-webkit-text-stroke:0;font-size:20px;line-height:22px}
+.yr .t{display:none;font-size:14px;line-height:18px;color:#4E5751}
+.yr .m{display:block;width:18px;height:4px;border-radius:2px;background:#DDD7C9;margin-top:4px}
+.yr.vis .m{background:#066A32}
+.yr.sel{background:#8B1D3F;border-color:#8B1D3F;color:#FFFFFF}
+.yr.sel .t{color:#FFFFFF}
+.yr.sel .m{background:#FFFFFF}
+.card.ycard{padding:0;overflow:hidden}
+.ycard .head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;background:#18251E;color:#FFFFFF;padding:16px 20px}
+.ycard .head .big{font-weight:800;-webkit-text-stroke:0;font-size:56px;line-height:48px;letter-spacing:-.02em}
+.ycard .head .plate{margin-bottom:4px}
+.ycard .pad{padding:18px 20px 20px}
+.ycard .next{margin-top:18px;width:100%}
+.concl{-webkit-text-stroke:.017em currentColor}
+
+/* до 1945 */
+.sdots{display:flex;gap:6px;margin-top:14px}
+.grid3{display:grid;gap:10px;margin-top:16px}
+.card.era{display:flex;flex-direction:column;padding:0;overflow:hidden}
+.era .top2{background:#EFEBE1;border-bottom:1px solid #DDD7C9;padding:16px 20px 14px}
+.era .num{display:block;margin-top:10px;font-weight:800;-webkit-text-stroke:0;font-size:44px;line-height:46px;letter-spacing:-.02em;color:#8B1D3F}
+.era .pad{padding:16px 20px 20px;display:flex;flex-direction:column;align-items:flex-start;flex:1}
+.era .pad p{margin-top:8px}
+.era .pad p.h3{margin-top:0}
+.era .pad .basis{margin-top:auto;padding-top:6px}
+.era .pad .sp{flex:1;min-height:12px}
+
+/* масштаб: 682 клетки */
+.scale{display:grid;gap:16px;margin-top:16px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{min-height:44px;padding:8px 16px;border-radius:22px;border:1.5px solid #DDD7C9;background:#FFFFFF;font:800 15px/20px 'Gilroy',sans-serif;-webkit-text-stroke:0;cursor:pointer}
+.seg button[aria-pressed="true"]{background:#18251E;border-color:#18251E;color:#FFFFFF}
+.waffle{display:grid;grid-template-columns:repeat(31,minmax(0,1fr));grid-template-rows:repeat(22,auto);grid-auto-flow:column;gap:2px;padding:12px;background:#FFFFFF;border:1.5px solid #DDD7C9;border-radius:14px}
+.waffle i{display:block;aspect-ratio:1/1;border-radius:1.5px;background:#18251E;transition:background-color .25s ease}
+.waffle i.a{background:#4E5751}
+.waffle i.r{background:#8B1D3F}
+@media (prefers-reduced-motion:reduce){.waffle i{transition:none}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px}
+.legend span{display:inline-flex;align-items:center;gap:6px;font-size:13px;line-height:18px;color:#4E5751}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;background:#18251E}
+.legend i.r{background:#8B1D3F}
+.legend i.a{background:#4E5751}
+.read .big{display:block;font-weight:800;-webkit-text-stroke:0;font-size:56px;line-height:56px;letter-spacing:-.02em;color:#8B1D3F}
+.read p{margin-top:8px;max-width:32em}
+
+/* Таганская, 2025 */
+.grid2{display:grid;gap:10px;margin-top:16px}
+.era .num.g{color:#066A32}
+.dates{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-direction:column;gap:10px;width:100%}
+.dates li{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+@media (min-width:768px){.dates li{grid-template-columns:112px minmax(0,1fr);gap:12px;align-items:baseline}}
+.dates .dt{font-weight:800;-webkit-text-stroke:0;color:#8B1D3F;font-size:15px;line-height:20px}
+.dates.g .dt{color:#066A32}
+.mq{margin-top:16px;background:#E3F1E7;border-radius:10px;padding:14px 16px;width:100%}
+.mq blockquote{font-weight:800;-webkit-text-stroke:0;font-size:17px;line-height:23px}
+.mq figcaption{margin-top:6px;font-size:14px;line-height:20px;color:#066A32;-webkit-text-stroke:.017em currentColor}
+.foot{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;width:100%}
+.foot .basis{flex:1 1 220px}
+.sign{flex:none}
+.era.sm .top2{padding-top:14px;padding-bottom:12px}
+
+/* правда или миф */
+.qstage{margin-top:16px;max-width:820px}
+.q-paper{position:relative;margin:4px 6px 0}
+.q-paper::before{content:"";position:absolute;left:0;right:0;top:0;bottom:0;background:#DDD7C9;transform:rotate(1.6deg)}
+.q-st{position:relative;background:#FFFFFF;border:1.5px solid #DDD7C9;padding:18px 20px;transform:rotate(-.8deg);font-weight:800;-webkit-text-stroke:0;text-transform:uppercase;letter-spacing:.01em;font-size:20px;line-height:24px}
+.q-btns{display:flex;gap:10px;margin-top:18px}
+.q-btns .btn{flex:1;min-width:0}
+.q-btns .btn[disabled]{cursor:default;opacity:1}
+.q-btns .btn.ok{background:#08803D;border-color:#08803D;color:#FFFFFF}
+.q-btns .btn.pick{border-width:2.5px}
+.q-btns .btn.pick-part{border-color:#8B1D3F;color:#8B1D3F;border-width:2.5px}
+.q-res{margin-top:16px}
+.q-v .plate{font-size:15px;line-height:18px;padding:8px 14px}
+.q-ex{margin-top:8px}
+
+/* позиция Яблока */
+.pos{display:grid;gap:12px;margin-top:16px}
+.quote{background:#E3F1E7;border:1.5px solid #08803D;border-radius:14px;padding:22px 20px}
+.quote blockquote{font-weight:800;-webkit-text-stroke:0;font-size:24px;line-height:29px}
+.quote .who{margin-top:12px;color:#066A32;-webkit-text-stroke:.017em currentColor}
+.quote.sm blockquote{font-size:19px;line-height:24px}
+.dem{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:10px;counter-reset:d}
+.dem li{position:relative;padding:0 0 0 46px;min-height:34px;counter-increment:d}
+.dem li::before{content:counter(d);position:absolute;left:0;top:-2px;width:34px;height:34px;border-radius:50%;background:#08803D;color:#FFFFFF;font:800 16px/34px 'Gilroy',sans-serif;-webkit-text-stroke:0;text-align:center}
+.todo{border:1.5px dashed #4E5751;border-radius:14px;padding:16px 20px;color:#4E5751;background:transparent}
+
+/* финал */
+.app.on-final .top{display:none}
+.screen-final{background:#08803D}
+.final{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;padding:28px 0;color:#FFFFFF}
+.final-logo{display:block;height:40px;width:auto;margin-bottom:22px}
+.final-slogan{font-weight:800;-webkit-text-stroke:0;text-transform:uppercase;letter-spacing:-.01em;font-size:clamp(26px, calc((100vw - 40px) / 10.5), 40px);line-height:1.04;max-width:15em}
+.final-when{margin-top:22px}
+.final .kick{background:#FFFFFF;color:#08803D;margin-bottom:10px}
+.final h2{color:#FFFFFF}
+.final p.body{margin-top:14px;max-width:36em;-webkit-text-stroke:.017em currentColor}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
+.cta .btn{flex:1 1 240px}
+.btn-white{background:#FFFFFF;color:#08803D;border-color:#FFFFFF}
+.btn-sec-dark{background:transparent;color:#FFFFFF;border-color:#FFFFFF}
+.screen-final :focus-visible{outline-color:#FFFFFF}
+.app.on-final .nav{background:#08803D;border-top-color:#066A32}
+.app.on-final .nav-back{border-color:#FFFFFF}
+.app.on-final .nav-back path{stroke:#FFFFFF}
+.app.on-final .dots i{background:#066A32}
+.app.on-final .dots i.done{background:#E3F1E7}
+.app.on-final .dots i.cur{background:#FFFFFF}
+
+@media (min-width:600px){
+  .waffle{gap:3px;padding:16px}
+}
+@media (min-width:768px){
+  .years{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
+  #s-before .sdots,#s-metro .sdots{display:none}
+  .grid2{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .grid3{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .pos{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
+  .pos .col{display:flex;flex-direction:column;gap:12px}
+}
+@media (min-width:1024px){
+  body{font-size:19px;line-height:28px}
+  .top{height:72px;padding:0 32px}
+  .top img{height:36px}
+  .top span{font-size:16px;line-height:22px}
+  .wrap{padding-left:32px;padding-right:32px}
+  .screen>.inner{padding-top:28px;padding-bottom:28px}
+  .nav-in{height:80px}
+  .nav-next{min-width:160px}
+  .kick{font-size:15px;line-height:20px}
+  h1{font-size:clamp(44px, calc((45vw - 56px) / 8.2), 76px);line-height:1.02}
+  h2{font-size:44px;line-height:48px}
+  .h3{font-size:26px;line-height:30px}
+  .lead{margin-top:24px}
+  .card{padding:24px}
+  .cover-grid{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);grid-template-areas:"text fig" "cta fig";column-gap:48px;row-gap:28px;align-items:center}
+  .cover-text{grid-area:text;align-self:end}
+  .cover-cta{grid-area:cta;align-self:start}
+  .cover-fig{grid-area:fig}
+  .cover-fig svg{max-height:calc(var(--sh, 748px) - 72px)}
+
+  .tl{grid-template-columns:300px minmax(0,1fr);grid-template-areas:"years card";column-gap:28px;row-gap:16px;align-items:start;margin-top:24px}
+  .years{grid-area:years;flex-direction:column;flex-wrap:nowrap;gap:8px}
+  .yr{width:100%;flex-direction:row;align-items:center;gap:14px;min-height:60px;padding:10px 16px}
+  .yr .y{font-size:24px;line-height:26px;flex:none;width:60px}
+  .yr .t{display:block;flex:1}
+  .yr .m{flex:none;margin:0}
+  .ycard{grid-area:card;max-width:820px}
+  .ycard .head{padding:16px 28px}
+  .ycard .head .big{font-size:64px;line-height:54px}
+  .ycard .pad{padding:20px 28px 24px}
+  .ycard .next{display:flex;width:max-content}
+  .concl{font-size:17px;line-height:25px;padding:18px 20px}
+  .concl{grid-area:concl}
+
+  .grid3{gap:20px;margin-top:32px}
+  .era .num{font-size:56px;line-height:58px}
+  .grid2{gap:20px;margin-top:24px}
+  .dates li{grid-template-columns:120px minmax(0,1fr);font-size:17px;line-height:24px}
+  .dates .dt{font-size:16px}
+  .era.sm .num{font-size:44px;line-height:46px}
+  .era.sm .top2{padding:14px 24px 12px}
+  .era.sm .pad{padding-top:16px;padding-bottom:20px}
+  .dates{gap:8px;margin-top:10px}
+  .mq{margin-top:12px;padding:12px 16px}
+  .mq blockquote{font-size:19px;line-height:26px}
+  .era .top2{padding:20px 24px 16px}
+  .era .pad{padding:18px 24px 24px}
+
+  .scale{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);column-gap:48px;align-items:center;margin-top:28px}
+  .waffle{grid-template-columns:repeat(62,minmax(0,1fr));grid-template-rows:repeat(11,auto);gap:3px}
+  .read .big{font-size:96px;line-height:92px}
+
+  .qstage{margin-top:24px}
+  .q-st{font-size:28px;line-height:32px;padding:26px 28px}
+  .q-v .plate{font-size:17px;line-height:20px}
+
+  .pos{margin-top:28px;column-gap:28px}
+  .quote{padding:28px}
+  .quote blockquote{font-size:32px;line-height:38px}
+  .quote.sm blockquote{font-size:22px;line-height:28px}
+
+  .final{padding:56px 0}
+  .final-logo{height:52px}
+  .final-slogan{font-size:clamp(40px, min(calc((100vw - 64px) / 13), calc(var(--sh, 820px) / 9)), 88px)}
+  .final-when{margin-top:30px}
+  .cta{margin-top:36px}
+  .cta .btn{flex:0 0 auto;min-width:280px}
+}
+</style>
+</head>
+<body>
+<div class="app on-cover" id="app">
+<header class="top">
+  <img src="assets/yabloko-logo.png" alt="Яблоко" width="102" height="28">
+  <span id="stepLbl">Короткий интерактив</span>
+</header>
+
+<main class="screens" id="screens">
+
+  <!-- 0. Обложка -->
+  <section class="screen" id="s-cover" aria-labelledby="h-cover">
+    <div class="inner wrap cover-grid">
+      <div class="cover-text">
+        <p class="kick rv">Сталин. 1945–1953</p>
+        <h1 id="h-cover" class="rv" style="--d:40ms">Что осталось за&nbsp;кадром</h1>
+        <p class="lead rv" style="--d:80ms">В конце ноября вышел сериал о последних годах Сталина. Мы собрали, что в эти годы и раньше происходило со страной, — по документам и архивным данным.</p>
+      </div>
+      <figure class="cover-fig rv" style="--d:140ms">
+        <svg viewBox="0 0 1000 760" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Кадр фильма: пустой кабинет, на стене портрет — одни усы, на столе дымится трубка. За краем кадра — архивные документы: приказ № 00447, указ 1947 года, дело врачей, число 681 692">
+          <defs>
+            <g id="ln"><rect x="0" y="0" width="150" height="7" rx="3.5" fill="#DDD7C9"/><rect x="0" y="18" width="128" height="7" rx="3.5" fill="#DDD7C9"/><rect x="0" y="36" width="140" height="7" rx="3.5" fill="#DDD7C9"/><rect x="0" y="54" width="96" height="7" rx="3.5" fill="#DDD7C9"/></g>
+          </defs>
+          <!-- плёнка -->
+          <rect x="218" y="118" width="564" height="500" rx="6" fill="#18251E"/>
+          <g fill="#F6F4EE">
+            <rect x="232" y="138" width="22" height="30" rx="4"/><rect x="232" y="198" width="22" height="30" rx="4"/><rect x="232" y="258" width="22" height="30" rx="4"/><rect x="232" y="318" width="22" height="30" rx="4"/><rect x="232" y="378" width="22" height="30" rx="4"/><rect x="232" y="438" width="22" height="30" rx="4"/><rect x="232" y="498" width="22" height="30" rx="4"/><rect x="232" y="558" width="22" height="30" rx="4"/>
+            <rect x="746" y="138" width="22" height="30" rx="4"/><rect x="746" y="198" width="22" height="30" rx="4"/><rect x="746" y="258" width="22" height="30" rx="4"/><rect x="746" y="318" width="22" height="30" rx="4"/><rect x="746" y="378" width="22" height="30" rx="4"/><rect x="746" y="438" width="22" height="30" rx="4"/><rect x="746" y="498" width="22" height="30" rx="4"/><rect x="746" y="558" width="22" height="30" rx="4"/>
+          </g>
+          <!-- кадр: кабинет -->
+          <g>
+            <rect x="272" y="146" width="456" height="444" fill="#F4F1EA"/>
+            <rect x="272" y="470" width="456" height="120" fill="#DDD7C9"/>
+            <rect x="272" y="466" width="456" height="6" fill="#C9C2B2"/>
+            <!-- окно и шторы -->
+            <rect x="418" y="186" width="164" height="214" fill="#AFC3C8"/>
+            <rect x="418" y="186" width="164" height="214" fill="none" stroke="#FFFFFF" stroke-width="8"/>
+            <rect x="496" y="186" width="8" height="214" fill="#FFFFFF"/>
+            <rect x="418" y="276" width="164" height="8" fill="#FFFFFF"/>
+            <path d="M392 174 h44 v236 h-14 q-30 -110 -30 -236z" fill="#8B1D3F"/>
+            <path d="M608 174 h-44 v236 h14 q30 -110 30 -236z" fill="#8B1D3F"/>
+            <rect x="384" y="166" width="232" height="10" rx="3" fill="#4E5751"/>
+            <!-- портрет на стене: только усы -->
+            <rect x="292" y="240" width="88" height="98" fill="#4E5751"/>
+            <rect x="299" y="247" width="74" height="84" fill="#EFEBE1"/>
+            <path transform="translate(336 290) scale(.9)" d="M0 -8 C-8 -15 -23 -15 -31 -6 C-36 -1 -38 7 -37 14 C-32 8 -26 7 -20 9 C-12 12 -5 10 0 4 C5 10 12 12 20 9 C26 7 32 8 37 14 C38 7 36 -1 31 -6 C23 -15 8 -15 0 -8 Z" fill="#18251E"/>
+            <!-- стул -->
+            <rect x="472" y="352" width="72" height="104" rx="8" fill="#18251E"/>
+            <rect x="462" y="446" width="92" height="16" rx="5" fill="#18251E"/>
+            <!-- стол -->
+            <rect x="318" y="438" width="364" height="18" rx="3" fill="#4E5751"/>
+            <rect x="330" y="456" width="96" height="104" fill="#4E5751"/>
+            <rect x="338" y="474" width="80" height="6" rx="3" fill="#C9C2B2"/>
+            <rect x="338" y="508" width="80" height="6" rx="3" fill="#C9C2B2"/>
+            <rect x="660" y="456" width="12" height="104" fill="#4E5751"/>
+            <!-- лампа -->
+            <rect x="378" y="428" width="44" height="10" rx="3" fill="#18251E"/>
+            <rect x="396" y="370" width="8" height="60" fill="#18251E"/>
+            <path d="M362 376 h76 l-10 -30 h-56z" fill="#08803D"/>
+            <!-- трубка в пепельнице, ещё дымится -->
+            <path d="M560 396 c-11 -10 11 -16 0 -26 c-11 -10 11 -16 0 -26" fill="none" stroke="#4E5751" stroke-width="4" stroke-linecap="round"/>
+            <path d="M574 390 c-8 -7 8 -11 0 -19" fill="none" stroke="#4E5751" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="572" cy="437" rx="36" ry="7" fill="#C9C2B2"/>
+            <rect x="548" y="400" width="26" height="36" rx="8" fill="#18251E"/>
+            <rect x="552" y="400" width="18" height="6" rx="3" fill="#8B1D3F"/>
+            <path d="M572 420 L606 410 Q611 409 611 414 L610 418 Q609 421 605 422 L572 431 Z" fill="#18251E"/>
+            <!-- бумаги и телефон -->
+            <g transform="rotate(-5 464 430)"><rect x="430" y="420" width="70" height="16" fill="#FFFFFF" stroke="#DDD7C9" stroke-width="2"/></g>
+            <rect x="622" y="414" width="50" height="24" rx="6" fill="#18251E"/>
+            <rect x="616" y="404" width="62" height="12" rx="6" fill="#18251E"/>
+          </g>
+          <!-- метка кадра -->
+          <g transform="rotate(-2 500 104)"><rect x="404" y="84" width="192" height="40" fill="#8B1D3F"/><text x="500" y="111" text-anchor="middle" font-family="Gilroy, sans-serif" font-weight="800" font-size="22" fill="#FFFFFF" letter-spacing="1">В КАДРЕ</text></g>
+
+          <!-- за кадром: документы -->
+          <g transform="rotate(-8 150 150)">
+            <rect x="34" y="70" width="250" height="168" fill="#FFFFFF" stroke="#DDD7C9" stroke-width="3"/>
+            <text x="56" y="114" font-family="Gilroy, sans-serif" font-weight="800" font-size="26" fill="#18251E">ПРИКАЗ</text>
+            <text x="56" y="144" font-family="Gilroy, sans-serif" font-weight="800" font-size="26" fill="#8B1D3F">№ 00447</text>
+            <use href="#ln" x="56" y="164"/>
+            <circle cx="236" cy="200" r="28" fill="none" stroke="#8B1D3F" stroke-width="4"/>
+            <text x="236" y="207" text-anchor="middle" font-family="Gilroy, sans-serif" font-weight="800" font-size="18" fill="#8B1D3F">1937</text>
+          </g>
+          <g transform="rotate(7 870 150)">
+            <rect x="740" y="64" width="240" height="160" fill="#FFFFFF" stroke="#DDD7C9" stroke-width="3"/>
+            <text x="762" y="108" font-family="Gilroy, sans-serif" font-weight="800" font-size="26" fill="#18251E">ДЕЛО</text>
+            <text x="762" y="138" font-family="Gilroy, sans-serif" font-weight="800" font-size="26" fill="#18251E">ВРАЧЕЙ</text>
+            <use href="#ln" x="762" y="156"/>
+            <rect x="900" y="94" width="64" height="30" fill="none" stroke="#8B1D3F" stroke-width="4" transform="rotate(-10 932 109)"/>
+            <text x="932" y="116" text-anchor="middle" font-family="Gilroy, sans-serif" font-weight="800" font-size="16" fill="#8B1D3F" transform="rotate(-10 932 109)">1953</text>
+          </g>
+          <g transform="rotate(5 140 600)">
+            <rect x="20" y="520" width="262" height="168" fill="#FFFFFF" stroke="#DDD7C9" stroke-width="3"/>
+            <text x="42" y="564" font-family="Gilroy, sans-serif" font-weight="800" font-size="26" fill="#18251E">УКАЗ</text>
+            <text x="42" y="594" font-family="Gilroy, sans-serif" font-weight="800" font-size="26" fill="#18251E">4 ИЮНЯ 1947</text>
+            <use href="#ln" x="42" y="614"/>
+          </g>
+          <g transform="rotate(-5 860 620)">
+            <rect x="732" y="540" width="252" height="150" fill="#8B1D3F"/>
+            <text x="858" y="618" text-anchor="middle" font-family="Gilroy, sans-serif" font-weight="800" font-size="50" fill="#FFFFFF">681 692</text>
+            <text x="858" y="656" text-anchor="middle" font-family="Gilroy, sans-serif" font-weight="800" font-size="18" fill="#FFFFFF" letter-spacing="1">1937–1938</text>
+          </g>
+          <g transform="rotate(3 120 400)">
+            <rect x="40" y="330" width="170" height="120" fill="#EFEBE1" stroke="#DDD7C9" stroke-width="3"/>
+            <text x="58" y="372" font-family="Gilroy, sans-serif" font-weight="800" font-size="20" fill="#18251E">СПЕЦ-</text>
+            <text x="58" y="396" font-family="Gilroy, sans-serif" font-weight="800" font-size="20" fill="#18251E">ПОСЕЛЕНИЕ</text>
+            <rect x="58" y="414" width="110" height="7" rx="3.5" fill="#DDD7C9"/>
+          </g>
+          <g transform="rotate(-4 880 380)">
+            <rect x="800" y="310" width="176" height="128" fill="#EFEBE1" stroke="#DDD7C9" stroke-width="3"/>
+            <text x="818" y="352" font-family="Gilroy, sans-serif" font-weight="800" font-size="20" fill="#18251E">ПРИКАЗ</text>
+            <text x="818" y="378" font-family="Gilroy, sans-serif" font-weight="800" font-size="20" fill="#18251E">№ 270</text>
+            <rect x="818" y="398" width="120" height="7" rx="3.5" fill="#DDD7C9"/>
+            <rect x="818" y="414" width="96" height="7" rx="3.5" fill="#DDD7C9"/>
+          </g>
+        </svg>
+      </figure>
+      <div class="cover-cta rv" style="--d:200ms"><a class="btn btn-primary" href="#years" id="start" aria-label="Начать">Начать →</a></div>
+    </div>
+  </section>
+
+  <!-- 1. 1945–1953 по годам -->
+  <section class="screen" id="s-years" aria-labelledby="h-years" hidden>
+    <div class="inner wrap">
+      <p class="kick rv">1945–1953</p>
+      <h2 id="h-years" class="rv" style="--d:40ms">Выберите год: что происходило в&nbsp;стране</h2>
+      <p class="sub rv" style="--d:70ms">Сериал — о Сталине и его окружении, ядерной гонке и отношениях с бывшими союзниками. Здесь — что в те же годы происходило с людьми.</p>
+      <div class="progress rv" style="--d:90ms" aria-live="polite"><span class="txt">Посмотрено: <span id="cnt">0</span> из 6</span><span class="bar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
+      <div class="tl">
+        <ul class="years rv" style="--d:110ms" id="years" aria-label="Годы"></ul>
+        <article class="card ycard rise" id="ycard" aria-live="polite"></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. До 1945 -->
+  <section class="screen" id="s-before" aria-labelledby="h-before" data-steps="mobile" hidden>
+    <div class="inner wrap">
+      <p class="kick rv">До 1945 года</p>
+      <h2 id="h-before" class="rv" style="--d:40ms">С чего всё началось</h2>
+      <div class="sdots" aria-hidden="true"><i class="cur"></i><i></i><i></i></div>
+      <div class="grid3">
+        <article class="card era step rv" style="--d:80ms">
+          <div class="top2"><span class="plate d">1930–1933</span><span class="num">1,8&nbsp;млн</span></div>
+          <div class="pad">
+            <p class="h3 b">Коллективизация и голод</p>
+            <p>Столько человек выселили в 1930–1931 годах при раскулачивании.</p>
+            <p>От голода и связанных с ним болезней в 1932–1933 годах погибли около 7&nbsp;млн человек. Так сказано в заявлении Государственной думы 2008 года.</p>
+            <span class="sp"></span>
+            <span class="basis"><b>Документ:</b> <a href="https://digitallibrary.un.org/record/625507/files/A_62_813-RU.pdf" target="_blank" rel="noopener">заявление Госдумы «Памяти жертв голода 30-х годов на территории СССР», 02.04.2008</a>; архивные данные о выселении, опубл. в 1990 году</span>
+          </div>
+        </article>
+        <article class="card era step rv" style="--d:120ms">
+          <div class="top2"><span class="plate d">1937–1938</span><span class="num">681&nbsp;692</span></div>
+          <div class="pad">
+            <p class="h3 b">Большой террор</p>
+            <p>Столько человек расстреляли за два года. Арестовали около 1,6&nbsp;млн.</p>
+            <p>Приказ НКВД № 00447 с лимитами на расстрелы и лагеря утвердило Политбюро 31 июля 1937 года. Лимиты превысили втрое.</p>
+            <span class="sp"></span>
+            <span class="basis"><b>Источник:</b> <a href="https://bigenc.ru/c/bol-shoi-terror-2d5d21" target="_blank" rel="noopener">Большая российская энциклопедия, «Большой террор»</a></span>
+          </div>
+        </article>
+        <article class="card era step rv" style="--d:160ms">
+          <div class="top2"><span class="plate d">1941–1944</span><span class="num">№&nbsp;270</span></div>
+          <div class="pad">
+            <p class="h3 b">Война</p>
+            <p>Приказ Ставки от 16 августа 1941 года: семьи командиров, сдавшихся в плен, — под арест, семьи красноармейцев — без государственных пособий.</p>
+            <p>В 1943–1944 годах из родных мест выселили целые народы. Закон 1991 года признал репрессии против них «незаконными и преступными».</p>
+            <span class="sp"></span>
+            <span class="basis"><b>Документ:</b> приказ Ставки ВГК № 270 от 16.08.1941; <a href="https://base.garant.ru/3960226/" target="_blank" rel="noopener">Закон РСФСР № 1107-I «О реабилитации репрессированных народов»</a></span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Масштаб -->
+  <section class="screen" id="s-scale" aria-labelledby="h-scale" hidden>
+    <div class="inner wrap">
+      <p class="kick rv">Масштаб</p>
+      <h2 id="h-scale" class="rv" style="--d:40ms">681&nbsp;692 человека — это сколько</h2>
+      <p class="sub rv" style="--d:70ms">Каждая клетка — тысяча человек, расстрелянных в 1937–1938 годах.</p>
+      <div class="scale">
+        <div class="rv" style="--d:100ms">
+          <div class="waffle" id="waffle" role="img" aria-label="Сетка из 682 клеток, каждая — тысяча расстрелянных"></div>
+          <div class="legend" id="legend"></div>
+        </div>
+        <div class="rv" style="--d:140ms">
+          <div class="seg" role="group" aria-label="Сравнение">
+            <button type="button" data-mode="stad" aria-pressed="true">Стадионы</button>
+            <button type="button" data-mode="day" aria-pressed="false">Дни</button>
+            <button type="button" data-mode="butovo" aria-pressed="false">Бутово</button>
+          </div>
+          <div class="read" id="read" aria-live="polite" style="margin-top:18px"></div>
+          <span class="basis"><b>Источники:</b> <a href="https://bigenc.ru/c/bol-shoi-terror-2d5d21" target="_blank" rel="noopener">БРЭ, «Большой террор»</a>; <a href="https://bigenc.ru/c/butovskii-poligon-a7de44" target="_blank" rel="noopener">БРЭ, «Бутовский полигон»</a>; <a href="https://www.mos.ru/city/projects/luzhniki/" target="_blank" rel="noopener">mos.ru, «Лужники»</a></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Правда или миф -->
+  <section class="screen" id="s-quiz" aria-labelledby="h-quiz" data-steps="always" hidden>
+    <div class="inner wrap">
+      <p class="kick rv">Проверьте себя</p>
+      <h2 id="h-quiz" class="rv" style="--d:40ms">Правда или миф</h2>
+      <div class="sdots" aria-hidden="true"><i class="cur"></i><i></i><i></i><i></i></div>
+      <div class="qstage" id="qstage"></div>
+    </div>
+  </section>
+
+  <!-- 5. Таганская, 2025 -->
+  <section class="screen" id="s-metro" aria-labelledby="h-metro" data-steps="mobile" hidden>
+    <div class="inner wrap">
+      <p class="kick rv">Таганская, 2025</p>
+      <h2 id="h-metro" class="rv" style="--d:40ms">Сталин вернулся в&nbsp;метро</h2>
+      <div class="sdots" aria-hidden="true"><i class="cur"></i><i></i></div>
+      <div class="grid2">
+        <article class="card era sm step rv" style="--d:100ms">
+          <div class="top2"><span class="plate d">Город</span><span class="num">5&nbsp;дней</span></div>
+          <div class="pad">
+            <p class="h3 b">От объявления до открытия</p>
+            <ol class="dates">
+              <li><span class="dt">1950</span><span>Барельеф «Благодарность народа вождю-полководцу» появляется на станции вместе с её открытием.</span></li>
+              <li><span class="dt">1966</span><span>Его убирают. Сейчас город называет барельеф «утраченным» при строительстве пересадки.</span></li>
+              <li><span class="dt">10&nbsp;мая 2025</span><span>Дептранс Москвы объявляет, что барельеф восстановят.</span></li>
+              <li><span class="dt">15&nbsp;мая 2025</span><span>Копию открывают к 90-летию метро.</span></li>
+            </ol>
+            <figure class="mq"><blockquote>«Барельеф не утраченный, а упразднённый по решению властей после разоблачения преступлений Сталина».</blockquote><figcaption>Григорий Явлинский, 20 мая 2025</figcaption></figure>
+            <span class="sp"></span>
+            <span class="basis"><b>Источники:</b> <a href="https://vm.ru/news/1228335-utrachennyj-barelef-so-stalinym-vosstanovyat-na-taganskoj-v-moskovskom-metro" target="_blank" rel="noopener">«Вечерняя Москва», 10.05.2025</a>; <a href="https://www.bfm.ru/news/573466" target="_blank" rel="noopener">BFM, 15.05.2025</a>; <a href="https://www.yabloko.ru/publikatsii/2025/05/20" target="_blank" rel="noopener">yabloko.ru</a></span>
+          </div>
+        </article>
+        <article class="card era sm step rv" style="--d:140ms">
+          <div class="top2"><span class="plate g">Яблоко</span><span class="num g">8&nbsp;000+</span></div>
+          <div class="pad">
+            <p class="h3 b">Подписей за демонтаж</p>
+            <ol class="dates g">
+              <li><span class="dt">13&nbsp;мая</span><span>Московское «Яблоко» требует от Дептранса отказаться от барельефа.</span></li>
+              <li><span class="dt">17&nbsp;мая</span><span>На сайте партии открыт сбор подписей за демонтаж.</span></li>
+              <li><span class="dt">19&nbsp;июня</span><span>Кирилл Гончаров и Максим Круглов подают уведомление о серии одиночных пикетов на Таганской площади.</span></li>
+              <li><span class="dt">24&nbsp;июня</span><span>Префектура ЦАО отказывает из-за «эпидемиологической обстановки» — по указу мэра 2020 года о коронавирусе. Партия обжалует отказ.</span></li>
+            </ol>
+            <figure class="mq"><blockquote>«Власть исключает любую дискуссию и ставит мораторий на любое публичное недовольство».</blockquote><figcaption>Кирилл Гончаров, зампред Московского «Яблока», 24 июня 2025</figcaption></figure>
+            <span class="sp"></span>
+            <div class="foot"><span class="basis"><b>Источники:</b> <a href="https://www.yabloko.ru/regnews/Moscow/2025/05/13" target="_blank" rel="noopener">13.05</a>, <a href="https://www.yabloko.ru/cat-news/2025/05/17" target="_blank" rel="noopener">17.05</a>, <a href="https://www.yabloko.ru/regnews/Moscow/2025/06/19" target="_blank" rel="noopener">19.06</a>, <a href="https://www.yabloko.ru/regnews/Moscow/2025/06/24" target="_blank" rel="noopener">24.06.2025</a> — yabloko.ru</span>
+            <a class="btn btn-sec sign" href="https://www.yabloko.ru/bez-stalina" target="_blank" rel="noopener">Подписать обращение →</a></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Позиция Яблока -->
+  <section class="screen" id="s-pos" aria-labelledby="h-pos" hidden>
+    <div class="inner wrap">
+      <p class="kick rv">Позиция Яблока</p>
+      <h2 id="h-pos" class="rv" style="--d:40ms">Преодолеть сталинизм</h2>
+      <div class="pos">
+        <div class="col">
+          <figure class="quote rv" style="--d:80ms">
+            <blockquote>Преступления против народа «не могут быть прощены и не имеют ни оправданий, ни срока давности».</blockquote>
+            <figcaption class="who">Григорий Явлинский, 2009 · <a href="https://www.yabloko.ru/news/2009/12/04" target="_blank" rel="noopener">yabloko.ru</a></figcaption>
+          </figure>
+          <figure class="quote sm rv" style="--d:110ms">
+            <blockquote>Победа принадлежит народу, который отстоял страну «не благодаря, а вопреки сталинским репрессиям».</blockquote>
+            <figcaption class="who">Заявление партии «Яблоко», 2004 · <a href="https://www.yabloko.ru/Press/Docs/2004/1221_stalin.html" target="_blank" rel="noopener">yabloko.ru</a></figcaption>
+          </figure>
+        </div>
+        <div class="col">
+          <div class="card rv" style="--d:140ms">
+            <p class="h3 b">Съезд партии в декабре 2023 года потребовал</p>
+            <ol class="dem">
+              <li>Остановить ресталинизацию и переписывание истории.</li>
+              <li>Осудить на государственном уровне преступления Ленина и Сталина.</li>
+              <li>Сделать десталинизацию частью государственной политики.</li>
+            </ol>
+            <span class="basis"><b>Документ:</b> <a href="https://www.yabloko.ru/postanovleniya_syezda/2024/01/26" target="_blank" rel="noopener">постановление съезда «Остановить ползучую ресталинизацию»</a></span>
+          </div>
+          <div class="todo rv" style="--d:170ms">[Видео: Явлинский о Сталине и памяти, 30–40 секунд]</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Финал -->
+  <section class="screen screen-final" id="s-final" aria-labelledby="h-final" hidden>
+    <div class="final">
+      <div class="wrap">
+        <img class="final-logo rv" src="assets/yabloko-logo-white.png" alt="Яблоко" width="160" height="44">
+        <p class="final-slogan rv" style="--d:40ms">Память — это ответственность, а&nbsp;не&nbsp;культ личности</p>
+        <div class="final-when rv" style="--d:90ms">
+          <p class="kick">30 октября</p>
+          <h2 id="h-final">День памяти жертв политических репрессий</h2>
+        </div>
+        <p class="body rv" style="--d:130ms">Закон о реабилитации действует с 1991 года. Если репрессированного реабилитировали и его нет в живых, познакомиться с его делом в архиве могут родственники.</p>
+        <div class="cta rv" style="--d:170ms">
+          <a class="btn btn-white" href="https://www.yabloko.ru/content/destalinizatsiya" target="_blank" rel="noopener">Позиция Яблока о десталинизации</a>
+          <a class="btn btn-sec-dark" href="#" data-todo>[Подписаться на канал]</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="nav" id="nav">
+  <div class="wrap nav-in">
+    <button class="nav-back" id="back" type="button" aria-label="Назад" disabled>
+      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true" focusable="false"><path d="M13.5 4.5 7 11l6.5 6.5" fill="none" stroke="#18251E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="dots" aria-hidden="true"><i class="cur"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <button class="btn btn-primary nav-next" id="next" type="button" aria-label="Далее">Далее →</button>
+  </div>
+</nav>
+</div>
+
+<script>
+{
+  const d = document, root = d.documentElement, app = d.getElementById('app');
+
+  /* ---------- тексты: годы ---------- */
+  const YEARS = [
+    { y: '1946', t: 'Постановление о журналах', facts: [
+      '14 августа Оргбюро ЦК партии осудило журналы «Звезда» и «Ленинград» за публикации Анны Ахматовой и Михаила Зощенко.',
+      'Ахматову и Зощенко исключили из Союза писателей.',
+      'В 1988 году ЦК КПСС отменил это постановление.'],
+      basis: '<b>Документ:</b> постановление Оргбюро ЦК ВКП(б) от 14.08.1946' },
+    { y: '1947', t: 'Голод и указ о хищениях', facts: [
+      'После засухи 1946 года в стране голод. Смертность в РСФСР выросла с 12,3 на тысячу человек в 1946 году до 17,0 — в 1947-м.',
+      '4 июня — указ о хищении государственного и общественного имущества: от 5 до 25 лет лагерей.',
+      '26 мая смертную казнь отменили. Через два с половиной года её вернут.'],
+      basis: '<b>Документ:</b> указ Президиума ВС СССР от 04.06.1947; смертность — <a href="https://sibran.ru/upload/iblock/134/134acb828d965d0a35a83b09ffc84fad.pdf" target="_blank" rel="noopener">Институт истории СО РАН</a>' },
+    { y: '1949', t: 'Атомная бомба и «Ленинградское дело»', facts: [
+      '29 августа испытана первая советская атомная бомба.',
+      'В том же году начинается «Ленинградское дело». Первые аресты — в июле.',
+      'Под удар попадают руководители, которые вели Ленинград через блокаду. В августе закрывают Музей обороны Ленинграда.'],
+      basis: '<b>Источник:</b> <a href="https://www.encspb.ru/object/2855702242" target="_blank" rel="noopener">Энциклопедия Санкт-Петербурга, «Ленинградское дело»</a>' },
+    { y: '1950', t: 'Смертная казнь возвращается', facts: [
+      '12 января указ возвращает смертную казнь для «изменников Родины, шпионов, подрывников-диверсантов».',
+      '1 октября по «Ленинградскому делу» расстреляны шесть человек. Среди них бывший председатель Госплана СССР Николай Вознесенский и бывший секретарь ЦК Алексей Кузнецов.',
+      'В 1954 году всех осуждённых по этому делу реабилитировали.'],
+      basis: '<b>Документ:</b> указ Президиума ВС СССР от 12.01.1950' },
+    { y: '1952', t: 'Почти 2,8 млн на спецпоселении', facts: [
+      'На 1 июля 1952 года на спецпоселении жили 2&nbsp;771&nbsp;767 человек. Из них 1&nbsp;208&nbsp;227 — немцы.',
+      'Это люди и целые народы, выселенные из родных мест по национальному и социальному признаку.'],
+      basis: '<b>Архив:</b> ГАРФ, ф. Р-9479, оп. 1, д. 641, л. 173–174' },
+    { y: '1953', t: 'Дело врачей и амнистия', facts: [
+      '13 января «Правда» сообщает об аресте «группы врачей-вредителей».',
+      '5 марта Сталин умер. 27 марта объявлена амнистия: на свободу вышли около 1,2&nbsp;млн человек.',
+      '4 апреля МВД СССР признало, что врачей арестовали без законных оснований. Их освободили и реабилитировали.'],
+      basis: '<b>Документ:</b> сообщение МВД СССР от 04.04.1953; <a href="https://vm.ru/opinion/1313507-nevidannyj-masshtab-amnistii" target="_blank" rel="noopener">указ «Об амнистии» от 27.03.1953</a>' }
+  ];
+
+  /* ---------- тексты: правда или миф ---------- */
+  const QUIZ = [
+    { s: 'Репрессии касались в основном партийной верхушки.', v: 'myth',
+      ex: 'Приказ № 00447 был направлен прежде всего против раскулаченных крестьян, вернувшихся из ссылки, бывших участников Белого движения, служителей культа. Среди расстрелянных в Бутове больше 80% — беспартийные.',
+      basis: '<b>Источник:</b> <a href="https://bigenc.ru/c/bol-shoi-terror-2d5d21" target="_blank" rel="noopener">БРЭ, «Большой террор»</a>; <a href="https://bigenc.ru/c/butovskii-poligon-a7de44" target="_blank" rel="noopener">БРЭ, «Бутовский полигон»</a>' },
+    { s: 'Сталин мог не знать, сколько людей расстреливают.', v: 'myth',
+      ex: 'Лимиты на расстрелы и лагеря утверждало Политбюро: 31 июля 1937 года — по приказу № 00447, 31 января 1938 года — дополнительные.',
+      basis: '<b>Источник:</b> <a href="https://bigenc.ru/c/bol-shoi-terror-2d5d21" target="_blank" rel="noopener">БРЭ, «Большой террор»</a>' },
+    { s: 'Арестованных по «делу врачей» потом признали невиновными.', v: 'true',
+      ex: '4 апреля 1953 года МВД СССР сообщило, что врачей арестовали без законных оснований. Их освободили и реабилитировали.',
+      basis: '<b>Документ:</b> сообщение МВД СССР, «Правда», апрель 1953' },
+    { s: 'Сегодня государство последовательно восстанавливает имена жертв.', v: 'part',
+      ex: 'Закон о реабилитации 1991 года действует. Но в 2024 году правительство переписало Концепцию памяти жертв политических репрессий, а прокуратуры отменяют решения о реабилитации: в 2025 году только в Магаданской области — почти 60.',
+      basis: '<b>Документ:</b> распоряжение Правительства РФ № 1564-р от 20.06.2024; <a href="https://novayagazeta.ru/articles/2025/03/31/prokuratura-magadanskoi-oblasti-otmenila-pochti-60-reshenii-o-reabilitatsii-zhertv-stalinskikh-repressii-pogibshikh-na-kolyme-news" target="_blank" rel="noopener">прокуратура Магаданской области, 2025</a>' }
+  ];
+  const VERD = { myth: 'Миф', true: 'Правда', part: 'Не совсем' };
+
+  /* ---------- экраны ---------- */
+  const screensEl = d.getElementById('screens');
+  const screens = [...d.querySelectorAll('.screen')];
+  const LAST = screens.length - 1;
+  const nextBtn = d.getElementById('next'), backBtn = d.getElementById('back');
+  const stepLbl = d.getElementById('stepLbl');
+  const dots = [...d.querySelectorAll('.dots i')];
+  const tablet = window.matchMedia('(min-width:768px)');
+  let si = 0, sub = 0;
+  const themeMeta = d.querySelector('meta[name="theme-color"]');
+  let themeNow = '';
+  function setTheme(c) {
+    if (c === themeNow) return; themeNow = c;
+    if (themeMeta) themeMeta.setAttribute('content', c);
+    root.style.backgroundColor = c;
+    try { if (window.parent !== window) window.parent.postMessage({ yd: 'theme', color: c }, '*'); } catch (e) {}
+  }
+
+  function sizes() {
+    root.style.setProperty('--app-h', window.innerHeight + 'px');
+    root.style.setProperty('--sh', screensEl.clientHeight + 'px');
+  }
+  sizes();
+  window.addEventListener('resize', sizes);
+  window.addEventListener('orientationchange', () => setTimeout(sizes, 250));
+
+  function replay(scope) {
+    const els = [...scope.querySelectorAll('.rv')];
+    if (scope.classList.contains('rv')) els.unshift(scope);
+    els.forEach(el => el.classList.remove('in'));
+    void scope.offsetWidth;
+    els.forEach(el => el.classList.add('in'));
+  }
+  function focusEl(el) {
+    if (!el) return;
+    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+    try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+  }
+  const stepsOf = s => [...s.querySelectorAll('.step')];
+  function stepping(s) {
+    const m = s.getAttribute('data-steps');
+    return m === 'always' || (m === 'mobile' && !tablet.matches);
+  }
+  function showSub(i, focus) {
+    const s = screens[si], st = stepsOf(s);
+    if (!st.length) return;
+    if (!stepping(s)) { st.forEach(x => { x.hidden = false; }); sub = 0; return; }
+    sub = Math.max(0, Math.min(i, st.length - 1));
+    st.forEach((x, k) => { x.hidden = k !== sub; });
+    [...s.querySelectorAll('.sdots i')].forEach((q, k) => { q.className = k === sub ? 'cur' : (k < sub ? 'done' : ''); });
+    replay(st[sub]);
+    if (focus) focusEl(st[sub].querySelector('.h3, p'));
+  }
+  function show(i, q) {
+    if (i < 0 || i > LAST) return;
+    si = i;
+    screens.forEach((s, k) => { s.hidden = k !== i; });
+    const s = screens[i];
+    s.scrollTop = 0;
+    app.classList.toggle('on-cover', i === 0);
+    app.classList.toggle('on-final', i === LAST);
+    setTheme(i === LAST ? '#08803D' : '#202123');
+    backBtn.disabled = i === 0;
+    nextBtn.disabled = i === LAST;
+    stepLbl.textContent = i === 0 ? 'Короткий интерактив' : 'Шаг ' + i + ' из ' + LAST;
+    dots.forEach((dt, k) => { dt.className = k === i ? 'cur' : (k < i ? 'done' : ''); });
+    sizes();
+    replay(s);
+    showSub(q == null ? 0 : q, false);
+    if (s.id === 's-years' && yi < 0) openYear(0, false);
+    focusEl(s.querySelector('h1, h2'));
+  }
+  function next() {
+    const s = screens[si];
+    if (stepping(s) && sub < stepsOf(s).length - 1) { showSub(sub + 1, true); return; }
+    show(si + 1);
+  }
+  function back() {
+    const s = screens[si];
+    if (stepping(s) && sub > 0) { showSub(sub - 1, true); return; }
+    const p = screens[si - 1];
+    if (p && stepping(p)) { show(si - 1, stepsOf(p).length - 1); return; }
+    show(si - 1);
+  }
+  if (tablet.addEventListener) tablet.addEventListener('change', () => showSub(sub, false));
+  nextBtn.addEventListener('click', next);
+  backBtn.addEventListener('click', back);
+  d.getElementById('start').addEventListener('click', e => { e.preventDefault(); show(1); });
+  d.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const t = e.target;
+    if (t && t.closest && t.closest('.years, .seg, input, textarea, select')) return;
+    if ((e.key === 'ArrowRight' || e.key === 'Right') && si < LAST) { e.preventDefault(); next(); }
+    else if ((e.key === 'ArrowLeft' || e.key === 'Left') && si > 0) { e.preventDefault(); back(); }
+  });
+
+  /* ---------- годы ---------- */
+  const yList = d.getElementById('years'), yCard = d.getElementById('ycard');
+  const cnt = d.getElementById('cnt'), bar = [...d.querySelectorAll('.bar i')];
+  const visited = new Set();
+  let yi = -1;
+  yList.innerHTML = YEARS.map((o, k) =>
+    '<li><button class="yr" type="button" data-k="' + k + '" aria-pressed="false" aria-label="' + o.y + ': ' + o.t.replace(/[«»]/g, '') + '">' +
+    '<span class="y">' + o.y + '</span><span class="t">' + o.t + '</span><span class="m" aria-hidden="true"></span></button></li>').join('');
+  const yBtns = [...yList.querySelectorAll('.yr')];
+
+  function openYear(k, focus) {
+    yi = k;
+    const o = YEARS[k], last = k === YEARS.length - 1;
+    yCard.innerHTML =
+      '<div class="head"><span class="big">' + o.y + '</span><span class="plate r">За кадром</span></div>' +
+      '<div class="pad"><h3 class="h3" id="h-year">' + o.t + '</h3>' +
+      '<ul class="does">' + o.facts.map(f => '<li>' + f + '</li>').join('') + '</ul>' +
+      '<span class="basis">' + o.basis + '</span>' +
+      '<button class="btn ' + (last ? 'btn-primary' : 'btn-sec') + ' next" type="button" id="ynext">' + (last ? 'Что было раньше →' : 'Следующий год →') + '</button></div>';
+    yCard.classList.remove('rise'); void yCard.offsetWidth; yCard.classList.add('rise');
+    yBtns.forEach((b, i) => { const on = i === k; b.classList.toggle('sel', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    yBtns[k].classList.add('vis');
+    visited.add(k);
+    cnt.textContent = visited.size;
+    bar.forEach((b, i) => b.classList.toggle('on', i < visited.size));
+    if (!tablet.matches && yList.scrollWidth > yList.clientWidth + 2) {
+      const li = yBtns[k].parentNode;
+      yList.scrollLeft = Math.max(0, li.offsetLeft - yList.clientWidth / 2 + li.offsetWidth / 2);
+    }
+    d.getElementById('ynext').addEventListener('click', () => { if (last) show(2); else openYear(k + 1, true); });
+    if (focus) focusEl(d.getElementById('h-year'));
+  }
+  yBtns.forEach((b, k) => b.addEventListener('click', () => openYear(k, true)));
+
+  /* ---------- масштаб: 682 клетки по тысяче ---------- */
+  const waffle = d.getElementById('waffle'), legend = d.getElementById('legend'), read = d.getElementById('read');
+  const N = 682;
+  waffle.innerHTML = '<i></i>'.repeat(N);
+  const cells = [...waffle.children];
+  const MODES = {
+    stad: { cls: k => k < 648 ? (Math.floor(k / 81) % 2 ? 'a' : '') : 'r',
+      big: '8,4', txt: 'Столько раз можно заполнить «Лужники»: 81 тысяча мест. Восемь полных стадионов и ещё почти половина.',
+      leg: '<span><i></i><i class="a"></i>один стадион — 81 клетка</span><span><i class="r"></i>ещё 0,4 стадиона</span>' },
+    day: { cls: k => k === 0 ? 'r' : '',
+      big: '934', txt: 'Столько человек в среднем расстреливали каждый день — два года подряд. Одна клетка — примерно один такой день.',
+      leg: '<span><i class="r"></i>≈ один день</span><span><i></i>остальные 729 дней</span>' },
+    butovo: { cls: k => k < 21 ? 'r' : '',
+      big: '562', txt: 'Только на Бутовском полигоне под Москвой с августа 1937 по октябрь 1938 года расстреляли около 20,8 тыс. человек — это 21 клетка. Больше 80% — беспартийные. 28 февраля 1938 года здесь расстреляли 562 человека за один день.',
+      leg: '<span><i class="r"></i>Бутово — 21 клетка</span><span><i></i>остальные места</span>' }
+  };
+  const segBtns = [...d.querySelectorAll('.seg button')];
+  function setMode(m) {
+    const o = MODES[m];
+    cells.forEach((c, k) => { c.className = o.cls(k); });
+    legend.innerHTML = o.leg;
+    read.innerHTML = '<span class="big">' + o.big + '</span><p>' + o.txt + '</p>';
+    segBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m ? 'true' : 'false'));
+  }
+  segBtns.forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+  setMode('stad');
+
+  /* ---------- правда или миф ---------- */
+  const qstage = d.getElementById('qstage');
+  qstage.innerHTML = QUIZ.map((q, k) =>
+    '<div class="q step" data-v="' + q.v + '"' + (k ? ' hidden' : '') + '>' +
+      '<div class="q-paper"><p class="q-st h3">' + q.s + '</p></div>' +
+      '<div class="q-btns">' +
+        '<button class="btn btn-sec" type="button" data-a="true">Правда</button>' +
+        '<button class="btn btn-sec" type="button" data-a="myth">Миф</button>' +
+      '</div>' +
+      '<div class="q-res"><div hidden>' +
+        '<p class="q-v"><span class="plate ' + (q.v === 'part' ? 'r' : 'g') + '">' + VERD[q.v] + '</span></p>' +
+        '<p class="q-ex">' + q.ex + '</p><span class="basis">' + q.basis + '</span>' +
+      '</div></div>' +
+    '</div>').join('');
+  [...qstage.querySelectorAll('.q')].forEach(card => {
+    const v = card.getAttribute('data-v');
+    const btns = [...card.querySelectorAll('.q-btns .btn')];
+    const res = card.querySelector('.q-res > div');
+    btns.forEach(b => b.addEventListener('click', () => {
+      if (card.classList.contains('done')) return;
+      card.classList.add('done');
+      btns.forEach(x => { x.disabled = true; if (x.getAttribute('data-a') === v) x.classList.add('ok'); });
+      b.setAttribute('aria-pressed', 'true');
+      if (v === 'part') b.classList.add('pick-part'); else if (b.getAttribute('data-a') !== v) b.classList.add('pick');
+      res.hidden = false;
+      res.classList.remove('rise'); void res.offsetWidth; res.classList.add('rise');
+    }));
+  });
+
+  /* ссылки-заглушки не ведут никуда, пока их не заменят */
+  d.querySelectorAll('a[data-todo]').forEach(a => a.addEventListener('click', e => e.preventDefault()));
+
+  /* без увеличения страницы: щипок и двойное касание */
+  const opt = { passive: false };
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => d.addEventListener(t, e => e.preventDefault(), opt));
+  d.addEventListener('touchmove', e => { if (e.touches && e.touches.length > 1 && e.cancelable) e.preventDefault(); }, opt);
+  let lastTap = 0;
+  d.addEventListener('touchend', e => {
+    const now = Date.now(), t = e.target;
+    const ui = t && t.closest && t.closest('a,button,input,select,textarea,label,[role="button"]');
+    if (now - lastTap < 350 && !ui && e.cancelable) e.preventDefault();
+    lastTap = now;
+  }, opt);
+  d.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, opt);
+
+  show(0);
+}
+</script>
+</body>
+</html>

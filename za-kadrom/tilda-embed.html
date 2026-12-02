@@ -1,0 +1,14 @@
+<!-- Tilda: блок T123 «HTML-код» на странице yabloko-interactive.ru/za-kadrom.
+     Интерактив открывается на весь экран и прокручивается внутри рамки.
+     Скрытые заголовок и описание — для поисковиков и экранных чтецов.
+     Ставьте этот блок на отдельную страницу, без других блоков. -->
+<style>
+  .yd-frame{display:block;width:100%;height:100vh;border:0;margin:0;padding:0}
+  @supports (height:100dvh){.yd-frame{height:100dvh}}
+  .yd-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+</style>
+<div class="yd-sr">
+  <h1>Что осталось за кадром</h1>
+  <p>Короткий интерактив Яблока к выходу сериала «Сталин»: что происходило со страной в 1945–1953 годах и раньше — по документам и архивным данным.</p>
+</div>
+<iframe class="yd-frame" src="https://doctortima.github.io/YABLOKO/za-kadrom/" title="Что осталось за кадром" allow="fullscreen"></iframe>

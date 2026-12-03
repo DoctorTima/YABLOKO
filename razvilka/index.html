@@ -254,8 +254,6 @@ main{padding-top:calc(var(--hh) + env(safe-area-inset-top))}
 .fork-foot .btn2{min-height:44px;padding:8px 14px;font-size:15px}
 .fork-foot .btn{min-height:44px;padding:8px 14px;font-size:15px}
 .fork-prog{font-weight:800;font-size:13px;color:var(--mut);margin-top:14px;-webkit-text-stroke:0}
-.honest{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:14px 16px;border-radius:12px;border:1.5px dashed var(--mut)}
-.honest svg{flex:none;margin-top:2px}
 
 /* ----- numbers ----- */
 .num-grid{display:grid;grid-template-columns:1fr;gap:18px}
@@ -771,10 +769,6 @@ html.reel-open,html.reel-open body{overflow:hidden}
       </div>
     </article>
     <p class="fork-prog" id="forkProg"></p>
-    <div class="honest prose rise">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#18251E" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.5"/></svg>
-      <p class="cap" style="color:var(--ink)"><b>Об оценках «как могло быть».</b> Это предложения, сделанные в своё время, а не доказанный результат: проверить, как сработал бы другой путь, невозможно. Основные аргументы оппонентов приведены в главе 6.</p>
-    </div>
   </div>
 </section>
 
@@ -1526,12 +1520,16 @@ var TN=[
 
 /* ---------- share ---------- */
 function toast(t){var el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(function(){el.hidden=true;},2200);}
+/* Ссылка всегда на страницу на нашем домене: статья открывается во фрейме Тильды,
+   и location.href внутри фрейма — это адрес на GitHub. */
+var SHARE_URL='http://yabloko-interactive.ru/razvilka';
 $('share').addEventListener('click',function(){
-  var data={title:'Развилка 1991',text:'Договор об экономическом сообществе 1991 года и семь развилок последующих лет',url:location.href};
-  function copy(){try{navigator.clipboard.writeText(location.href).then(function(){toast('Ссылка скопирована');},function(){toast(location.href);});}catch(e){toast(location.href);}}
-  if(navigator.share){try{navigator.share(data).catch(copy);}catch(e){copy();}}
-  else if(navigator.clipboard){copy();}
-  else{toast(location.href);}
+  var url=SHARE_URL;
+  var data={title:'Развилка 1991',text:'Договор об экономическом сообществе 1991 года и семь развилок последующих лет',url:url};
+  function legacy(){try{var ta=document.createElement('textarea');ta.value=url;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.top='0';ta.style.left='0';ta.style.opacity='0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,url.length);var ok=document.execCommand('copy');document.body.removeChild(ta);toast(ok?'Ссылка скопирована':url);}catch(e){toast(url);}}
+  function copy(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(function(){toast('Ссылка скопирована');},legacy);}else{legacy();}}
+  if(navigator.share){try{navigator.share(data).catch(function(e){if(!e||e.name!=='AbortError'){copy();}});}catch(e){copy();}}
+  else{copy();}
 });
 
 /* ---------- anchor offset for fixed header ---------- */

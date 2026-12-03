@@ -356,8 +356,9 @@ input[type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:2px;
 .v-arrows button:hover{background:var(--hd)}
 .vstrip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:4px 20px 8px;scrollbar-width:none;scroll-padding:0 20px}
 .vstrip::-webkit-scrollbar{display:none}
-.vcard{position:relative;flex:none;width:156px;height:277px;border-radius:14px;overflow:hidden;scroll-snap-align:start;text-align:left;display:flex;flex-direction:column;padding:0;background:var(--bg);color:var(--ink)}
-.vc-img{position:relative;display:block;height:46%;flex:none;overflow:hidden;background:var(--ink)}
+.vcard{position:relative;flex:none;width:156px;height:277px;border-radius:14px;isolation:isolate;scroll-snap-align:start;text-align:left;display:flex;flex-direction:column;padding:0;background:var(--bg);color:var(--ink)}
+.vc-img{position:relative;display:block;height:127px;flex:none;border-radius:14px 14px 0 0;background:var(--ink)}
+.vc-img .pv{border-radius:14px 14px 0 0}
 .vc-img .vk{position:absolute;left:8px;top:8px;max-width:calc(100% - 16px);padding:4px 6px;border-radius:6px;background:var(--ink);color:#fff}
 .vc-txt{flex:1;min-height:0;display:flex;flex-direction:column;gap:4px;padding:10px 12px 12px}
 .vcard .vk{font-weight:800;font-size:10px;line-height:13px;letter-spacing:.05em;text-transform:uppercase}
@@ -556,6 +557,7 @@ html.reel-open,html.reel-open body{overflow:hidden}
   .map-box{margin:0;padding:16px}
   .vstrip{margin:0 -40px;padding-left:40px;padding-right:40px;scroll-padding:0 40px}
   .vcard{width:180px;height:320px}
+  .vc-img{height:147px}
   .vcard .vt{font-size:17px;line-height:20px}
   .vcard .vy{font-size:32px;line-height:32px}
   .v-arrows{display:flex}
@@ -664,7 +666,7 @@ html.reel-open,html.reel-open body{overflow:hidden}
         <span class="v-arrows"><button id="vPrev" aria-label="Прокрутить назад"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button><button id="vNext" aria-label="Прокрутить вперёд"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button></span>
       </div>
     </div>
-    <div class="vstrip rise" id="vStrip"></div>
+    <div class="vstrip" id="vStrip"></div>
     <div class="v-leg"><span><i style="background:#F6F4EE"></i>Хроника, автор, дискуссия</span><span><i style="background:#8B1D3F"></i>Развилки: как было</span><span><i style="background:#08803D"></i>Развилки: как могло быть</span></div>
   </div>
 </section>
@@ -1545,7 +1547,7 @@ document.addEventListener('click',function(e){
   $('vidCount').textContent=CLIPS.length+' видео';
   var h='';
   CLIPS.forEach(function(c,i){
-    h+='<button class="vcard '+c.type+'" data-clip="'+i+'" aria-label="Смотреть видео: '+attr(c.t)+', '+dur(c)+'"><span class="vc-img">'+pvHTML(c,i<3)+'<span class="vk">'+c.k+'</span></span><span class="vc-txt"><span class="vy" aria-hidden="true">'+c.y+'</span><span class="vt">'+c.t+'</span><span class="vf"><span class="vplay" aria-hidden="true">'+PLAY+'</span>'+dur(c)+'</span></span></button>';
+    h+='<button class="vcard '+c.type+'" data-clip="'+i+'" aria-label="Смотреть видео: '+attr(c.t)+', '+dur(c)+'"><span class="vc-img">'+pvHTML(c,true)+'<span class="vk">'+c.k+'</span></span><span class="vc-txt"><span class="vy" aria-hidden="true">'+c.y+'</span><span class="vt">'+c.t+'</span><span class="vf"><span class="vplay" aria-hidden="true">'+PLAY+'</span>'+dur(c)+'</span></span></button>';
   });
   $('vStrip').innerHTML=h;
   function stripBy(dir){var st=$('vStrip');var w=st.firstElementChild?st.firstElementChild.offsetWidth+12:200;try{st.scrollBy({left:dir*w*3,behavior:'smooth'});}catch(e){st.scrollLeft+=dir*w*3;}}

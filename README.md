@@ -126,7 +126,7 @@ https://doctortima.github.io/YABLOKO/za-kadrom/
 - `za-kadrom/index.html` — интерактив целиком: тексты, иллюстрация, стили, скрипт.
 - `za-kadrom/fonts/`, `za-kadrom/assets/` — шрифт Gilroy и логотипы.
 - `za-kadrom/og-square.jpg` — превью для мессенджеров и соцсетей (1200×1200), `za-kadrom/og.jpg` — горизонтальное (1200×630).
-- `za-kadrom/tilda-embed.html`, `za-kadrom/tilda-head.html` — код для Tilda.
+- `za-kadrom/tilda-embed.html`, `za-kadrom/tilda-head.html` — код для Tilda. Опубликовано 03.12.2026: https://yabloko-interactive.ru/za-kadrom (проект «Яблоко», страница «Что осталось за кадром»; заголовок, описание, ключевые слова и картинка для соцсетей заданы в настройках страницы; sitemap.xml обновляется автоматически).
 - `za-kadrom/video/yavlinsky-mify.mp4` и `.jpg` — фрагмент программы «Дорога в будущее: оценка сталинизма» (2023, 11:44–12:57): 720p, H.264 + AAC, 1:13, 12 МБ, с обложкой. Лежит рядом с интерактивом, потому что YouTube в России заблокирован. Исходники и копия — на Яндекс.Диске в папке «Яблоко/Видео/Что осталось за кадром».
 
 ### Видео

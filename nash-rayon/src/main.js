@@ -630,7 +630,8 @@ function focus(name, dur=1.7){
 controls.addEventListener('start', () => { tween = null; });
 let offX = 0, offY = 0;
 const toolsEl = $('#tools'); let toolsPos = '';
-function updateOffset(k=0.12){ const f = free(), w = innerWidth, h = innerHeight; offX += ((w/2-f.cx)-offX)*k; offY += ((h/2-f.cy)-offY)*k; camera.setViewOffset(w,h,offX,offY,w,h);
+let lastFree = null;
+function updateOffset(k=0.12){ const f = free(), w = innerWidth, h = innerHeight; lastFree = f; offX += ((w/2-f.cx)-offX)*k; offY += ((h/2-f.cy)-offY)*k; camera.setViewOffset(w,h,offX,offY,w,h);
   /* кнопки «Подписи» и «Обзор» — в нижнем левом углу свободной части экрана */
   const L = layoutOf(), pad = L === 'wide' ? 16 : 10;
   const x = Math.round(L === 'tall' ? pad : Math.max(pad, f.cx - f.fw/2 + pad)), y = Math.round(f.cy + f.fh/2 - toolsEl.offsetHeight - pad);
@@ -641,7 +642,12 @@ const LABELS = [['Пятиэтажки и двор',29,8,-27],['Промзона
 const lblEls = LABELS.map(l => { const d = document.createElement('div'); d.className = 'lbl'; d.textContent = l[0]; $('#labels').appendChild(d); return d; });
 let labelsOn = false; const pv = new THREE.Vector3();
 function updateLabels(){ if (!labelsOn) return; LABELS.forEach((l,i) => { pv.set(l[1],l[2],l[3]).project(camera); const el = lblEls[i];
-  if (pv.z > 1){ el.style.opacity = 0; return; } el.style.opacity = 1; const x = (pv.x*.5+.5)*innerWidth, y = (-pv.y*.5+.5)*innerHeight; el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`; }); }
+  if (pv.z > 1){ el.style.opacity = 0; return; }
+  const x = (pv.x*.5+.5)*innerWidth, y = (-pv.y*.5+.5)*innerHeight, f = lastFree;
+  /* подпись видна, только если точка в свободной части экрана — не под шапкой и не под карточкой */
+  const hw = el._hw || (el._hw = el.offsetWidth/2 || 40);
+  const inside = !f || (x - hw > f.cx - f.fw/2 + 6 && x + hw < f.cx + f.fw/2 - 6 && y > f.cy - f.fh/2 + 30 && y < f.cy + f.fh/2 - 4);
+  el.style.opacity = inside ? 1 : 0; el.style.transform = `translate(${x}px,${y}px) translate(-50%,-100%)`; }); }
 function setLabels(on){ labelsOn = on; $('#labels').classList.toggle('off', !on); const b = $('#btnLabels'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
 
 /* ================= ИНТЕРФЕЙС ================= */
@@ -883,6 +889,21 @@ function adapt(raw){
   const avg = qAcc / qN; qAcc = 0; qN = 0;
   if (avg > 1/38 && PR > 1){ PR = Math.max(1, Math.round((PR - 0.25)*4)/4); renderer.setPixelRatio(PR); resize(); qSkip = 30; }
 }
+
+/* Встроенный браузер Telegram на iPhone закрывает страницу горизонтальным свайпом в любом месте.
+   Он отменяет свой жест, если под пальцем что-то сдвигается (transform, top или left элемента),
+   или если страница сама шлёт ему событие cancellingTouch. Поэтому, пока палец крутит город,
+   холст сдвигается на доли пикселя (на экране этого не видно) и, где есть мост Telegram, шлёт событие. */
+(function(){
+  const c = renderer.domElement; let flip = false;
+  const tell = () => { try { const p = window.TelegramWebviewProxy; if (p && typeof p.postEvent === 'function') p.postEvent('cancellingTouch', {}); } catch (e) {} };
+  const nudge = () => { flip = !flip; c.style.left = flip ? '0.1px' : '0px'; };
+  c.addEventListener('touchstart', () => { nudge(); tell(); }, {passive:true});
+  c.addEventListener('touchmove', () => { nudge(); tell(); }, {passive:true});
+  const reset = () => { flip = false; c.style.left = '0px'; };
+  c.addEventListener('touchend', reset, {passive:true});
+  c.addEventListener('touchcancel', reset, {passive:true});
+})();
 
 renderer.domElement.addEventListener('webglcontextlost', e => {
   e.preventDefault();

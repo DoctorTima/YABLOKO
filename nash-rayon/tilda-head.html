@@ -1,6 +1,9 @@
 <!-- Tilda: «Настройки страницы» → «Дополнительно» → «Html-код для вставки внутрь HEAD».
-     Цвет верхней полосы браузера (iPhone, Android): графитовый, как шапка игры; зелёный — когда решение
-     принято вместе с жителями и на финальном экране. Игра сама сообщает цвет через postMessage. -->
+     1) Цвет верхней полосы браузера (iPhone, Android): графитовый, как шапка игры; зелёный — когда решение
+        принято вместе с жителями и на финальном экране. Игра сама сообщает цвет через postMessage.
+     2) Встроенный браузер Telegram на iPhone закрывает страницу горизонтальным свайпом в любом месте.
+        Только в Telegram на iPhone и iPad страница становится шире экрана на 2 px и прокручена на 1 px — тогда Telegram
+        считает, что свайп нужен странице, и не закрывает её (закрыть можно крестиком). Остальным браузерам это не мешает. -->
 <meta name="theme-color" content="#202123">
 <style id="yd-theme">html,body,#allrecords{background-color:#202123}</style>
 <script>
@@ -13,4 +16,27 @@ window.addEventListener('message', function (e) {
   var s = document.getElementById('yd-theme');
   if (s) s.textContent = 'html,body,#allrecords{background-color:' + c + '}';
 });
+(function () {
+  var on = false;
+  function keep() {
+    if (!on) return;
+    var x = window.pageXOffset || document.documentElement.scrollLeft || 0;
+    if (x < 1) window.scrollTo(1, window.pageYOffset || 0);
+  }
+  function init() {
+    var ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (on || !ios || !window.TelegramWebviewProxy) return;
+    on = true;
+    var st = document.createElement('style');
+    st.textContent = 'html,body{overflow:visible!important}#allrecords{min-width:calc(100vw + 2px)!important}';
+    (document.head || document.documentElement).appendChild(st);
+    keep();
+    window.addEventListener('scroll', keep, { passive: true });
+    window.addEventListener('resize', function () { setTimeout(keep, 60); });
+    setTimeout(keep, 300);
+  }
+  init();
+  document.addEventListener('DOMContentLoaded', init);
+  window.addEventListener('load', init);
+})();
 </script>

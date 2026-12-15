@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#202123">
+<meta name="robots" content="noindex, indexifembedded">
+<meta property="og:title" content="Москва. Новый взгляд — программа Московского «Яблока»">
+<meta property="og:description" content="Семь принципов в объёмном дворе, ваш район, депутаты, бюджет и квиз: программа «Яблока» для Москвы в одном интерактиве.">
+<meta property="og:type" content="website">
+<title>Москва. Новый взгляд</title>
+<meta name="claude:search" content="Интерактивная страница по городской программе Московского «Яблока». Читатель выбирает, кто он, и видит, что изменится лично для него, находит свой район, сравнивает число жителей на одного депутата и переключает «сейчас / по программе». Зелёный и бордовый, плашки-полоски, шрифт Gilroy. Лендинг, промо-интерактив, квиз.">
+<meta name="description" content="Программа Московского «Яблока» в одном интерактиве: что изменится в вашем районе, кто кем управляет и как москвичам вернуть право решать.">
+<style>
+@font-face{font-family:'Gilroy';font-weight:300;font-display:swap;src:url('fonts/gilroy/Gilroy-Light.woff2') format('woff2')}
+@font-face{font-family:'Gilroy';font-weight:800;font-display:swap;src:url('fonts/gilroy/Gilroy-ExtraBold.woff2') format('woff2')}
+@font-face{font-family:'Gilroy';font-weight:900;font-display:swap;src:url('fonts/gilroy/Gilroy-ExtraBold.woff2') format('woff2')}
+:root{--bg:#F6F4EE;--ink:#18251E;--mut:#4E5751;--line:#DDD7C9;--g:#08803D;--gd:#066A32;--gl:#E3F1E7;--r:#8B1D3F;--rl:#F6E9EE;--sand:#EFEBE1;--hd:#202123;--w:#FFFFFF}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--hd)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Gilroy',sans-serif;font-weight:300;font-size:17px;line-height:25px;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+h1,h2,h3,p,ul,li,figure{margin:0;padding:0}
+ul{list-style:none}
+img{display:block;max-width:100%;border:0}
+button,select{font-family:'Gilroy',sans-serif;color:inherit;margin:0}
+button{-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:manipulation;background:none;border:0;padding:0;text-align:inherit}
+a{color:var(--g)}
+:focus-visible{outline:3px solid var(--g);outline-offset:3px;border-radius:4px}
+::selection{background:#CFE5D6}
+.t{-webkit-text-stroke:.012em currentColor}
+.ts{-webkit-text-stroke:.017em currentColor}
+
+/* шапка */
+.hd{position:sticky;top:0;z-index:40;background:var(--hd);color:#fff;padding-top:env(safe-area-inset-top)}
+.hd-in{max-width:1160px;margin:0 auto;height:56px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hd img{height:28px;width:auto}
+.hd-t{color:#fff;font-weight:800;font-size:15px;line-height:18px;letter-spacing:.01em;text-transform:uppercase;white-space:nowrap}
+@media (min-width:1024px){.hd-t{font-size:18px}}
+
+.wrap{max-width:1160px;margin:0 auto;padding:0 20px}
+section{padding:56px 0}
+section+section{border-top:1.5px solid var(--line)}
+.kick{font-weight:800;font-size:13px;line-height:18px;letter-spacing:.05em;text-transform:uppercase;color:var(--g)}
+.h1{font-weight:800;font-size:40px;line-height:44px;letter-spacing:-.01em;text-transform:uppercase}
+.h2{font-weight:800;font-size:28px;line-height:32px;letter-spacing:-.005em;text-wrap:balance}
+.lead{font-size:18px;line-height:26px;max-width:40em;-webkit-text-stroke:.017em currentColor}
+.note{font-size:13px;line-height:18px;color:var(--mut);-webkit-text-stroke:.012em currentColor}
+.head{display:flex;flex-direction:column;gap:12px;margin-bottom:28px}
+
+/* кнопки */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:12px 22px;border-radius:10px;background:var(--g);color:#fff;font-weight:800;font-size:17px;line-height:20px;text-decoration:none;transition:background .16s}
+.btn:hover{background:var(--gd)}
+.btn.sec{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+.btn.sec:hover{background:var(--sand)}
+.btn.wh{background:#fff;color:var(--g)}
+.btn.wh:hover{background:var(--gl)}
+.btn.ow{background:transparent;color:#fff;border:1.5px solid #fff}
+.btn.ow:hover{background:rgba(255,255,255,.12)}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+
+/* плашки-полоски */
+.strip{display:inline-block;padding:10px 14px;font-weight:800;font-size:15px;line-height:18px;text-transform:uppercase;letter-spacing:.02em;background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.strip.r{background:var(--r);color:#fff;border-color:var(--r)}
+.strip.g{background:var(--g);color:#fff;border-color:var(--g)}
+.tilt-a{transform:rotate(-1.2deg)}.tilt-b{transform:rotate(.9deg)}.tilt-c{transform:rotate(-.5deg)}
+
+/* обложка: объёмный двор */
+.hero{padding:0 0 48px}
+.hero-g{display:grid;grid-template-columns:minmax(0,1fr);gap:0;align-items:center}
+.stage{position:relative;margin:0 -20px;height:min(108vw,470px);overflow:hidden;touch-action:pan-y}
+.stage canvas{display:block;width:100%;height:100%}
+.stage.drag canvas{cursor:grabbing}
+.pins{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none}
+.pin{position:absolute;left:0;top:0;width:38px;height:38px;margin:-19px 0 0 -19px;pointer-events:auto;visibility:hidden}
+.pin i{flex:none;width:38px;height:38px;border-radius:50%;background:#CFE5D6;display:flex;align-items:center;justify-content:center;font-style:normal;transition:background .2s}
+.pin i{font-weight:800;font-size:15px;line-height:1;color:#fff}
+.pin i{position:relative}
+.pin i::after{content:'';position:absolute;left:5px;top:5px;width:28px;height:28px;border-radius:50%;background:var(--g);border:2.5px solid #fff;box-sizing:border-box;z-index:0;transition:background .2s,transform .2s}
+.pin i{z-index:1}
+.pin i>b{position:relative;z-index:1}
+.pin span{display:none;position:absolute;left:44px;top:50%;background:#fff;color:var(--ink);border:1.5px solid var(--line);padding:6px 9px;font-weight:800;font-size:12px;line-height:14px;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;transform:translateY(-50%) rotate(-1.2deg)}
+.pin.l span{left:auto;right:44px}
+.pin.t span{left:50%;top:auto;bottom:44px;transform:translateX(-50%) rotate(-1.2deg)}
+.pin.b span{left:50%;top:44px;transform:translateX(-50%) rotate(-1.2deg)}
+@media (hover:hover){.stage canvas{cursor:grab}}
+.pin.on i{background:#EBD3DA}
+.pin.on i::after{background:var(--r);transform:scale(1.12)}
+.pin.on span{display:block;background:var(--g);border-color:var(--g);color:#fff}
+.pin.nl span{display:none}
+.pins.m .pin span{display:block!important;visibility:hidden}
+.stage-load{position:absolute;left:0;right:0;top:46%;text-align:center}
+.stage.ready .stage-load,.stage.nogl .stage-load{display:none}
+.stage-fb{display:none;position:absolute;left:20px;right:20px;top:24px;bottom:24px;background:var(--g);padding:22px 18px;flex-direction:column;gap:8px;justify-content:center;transform:rotate(.6deg)}
+.stage-fb .strip{border:0;align-self:flex-start}
+.stage.nogl canvas,.stage.nogl .pins{display:none}
+.stage.nogl .stage-fb{display:flex}
+.cap{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px;margin-top:-6px;position:relative;z-index:2}
+.cap-top{display:flex;align-items:center;gap:12px}
+.cap-n{font-weight:800;font-size:14px;line-height:16px;color:var(--g);white-space:nowrap}
+.cap-dots{flex:1;display:flex;gap:4px}
+.cap-dots i{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .2s}
+.cap-dots i.on{background:var(--g)}
+.cap-nav{display:flex;gap:8px}
+.cap-nav button{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--ink);font-weight:800;font-size:18px;line-height:1;text-align:center;background:#fff}
+.cap-nav button:hover{background:var(--sand)}
+.cap-t .strip{font-size:17px;line-height:20px;padding:10px 14px;transform:rotate(-1deg);animation:popt .28s ease both}
+.cap-x{font-size:17px;line-height:25px;min-height:75px}
+@keyframes popt{from{opacity:0;transform:translateY(6px) rotate(-1deg)}to{opacity:1;transform:rotate(-1deg)}}
+.hero-t{display:flex;flex-direction:column;gap:20px;padding-top:36px}
+@media (min-width:720px){
+  .stage{margin:0;height:540px}
+  .pin span{display:block}
+  .cap{margin-top:0}
+}
+@media (min-width:1024px){
+  .hero{padding:24px 0 72px}
+  .hero-g{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);grid-template-areas:"t s" "t c";column-gap:40px}
+  .stage{grid-area:s;height:540px;margin-right:-40px}
+  .cap{grid-area:c;margin-top:-8px;padding:14px 18px 16px;gap:8px}
+  .cap-x{font-size:16px;line-height:23px;min-height:46px}
+  .hero-t{grid-area:t;padding-top:0}
+  .pin span{font-size:13px;line-height:15px}
+}
+
+/* сейчас / по программе */
+.seg{align-self:flex-start;display:inline-flex;border:1.5px solid var(--ink);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{min-height:46px;padding:10px 18px;font-weight:800;font-size:15px;line-height:18px;color:var(--ink);transition:background .16s,color .16s}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.seg.gr button[aria-pressed="true"]{background:var(--g)}
+.decide{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}
+.decide-box{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:22px 20px;display:flex;flex-direction:column;gap:16px;min-height:300px}
+.decide-box.on{background:var(--gl);border-color:var(--g)}
+.decide-list{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.decide-list .strip{font-size:16px;line-height:20px;padding:12px 16px;text-transform:none;letter-spacing:0;animation:pop .28s ease both}
+.decide-cap{font-weight:800;font-size:15px;line-height:20px;text-transform:uppercase;letter-spacing:.04em}
+
+/* персоны */
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:48px;padding:10px 16px;border-radius:3px;background:#fff;border:1.5px solid var(--line);font-weight:800;font-size:15px;line-height:19px;text-transform:uppercase;letter-spacing:.01em;transition:background .16s,color .16s,border-color .16s}
+.chip:nth-child(3n+1){transform:rotate(-.7deg)}.chip:nth-child(3n+2){transform:rotate(.5deg)}
+.chip[aria-pressed="true"]{background:var(--g);border-color:var(--g);color:#fff}
+.plist{margin-top:24px;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.pcard{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;animation:pop .28s ease both}
+.pcard b{font-weight:800;font-size:19px;line-height:24px}
+.pcard .tag{align-self:flex-start;font-weight:800;font-size:12px;line-height:14px;letter-spacing:.05em;text-transform:uppercase;color:var(--gd);background:var(--gl);border-radius:4px;padding:5px 8px}
+.pempty{margin-top:24px;padding:22px 20px;border:1.5px dashed var(--line);border-radius:14px;color:var(--mut)}
+
+/* депутаты */
+.rep{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:start}
+.rep-num{display:flex;flex-direction:column;gap:6px}
+.big{font-weight:800;font-size:64px;line-height:60px;letter-spacing:-.02em}
+.big.r{color:var(--r)}.big.g{color:var(--g)}
+.dots-box{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:18px}
+.dots{display:flex;flex-wrap:wrap;gap:4px}
+.dots i{width:12px;height:12px;border-radius:50%;background:#E6E1D5;transition:background .25s}
+.dots i.on{background:var(--r)}
+.dots i.ong{background:var(--g)}
+.cities{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.cities button{min-height:40px;padding:8px 12px;border-radius:8px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:14px;line-height:16px}
+.cities button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:#fff}
+.bars{display:flex;flex-direction:column;gap:8px;margin-top:20px}
+.bar{display:grid;grid-template-columns:120px minmax(0,1fr) 58px;gap:10px;align-items:center;font-size:14px;line-height:18px}
+.bar span:first-child{-webkit-text-stroke:.012em currentColor}
+.bar s{display:block;height:12px;background:var(--line);text-decoration:none;border-radius:2px}
+.bar s.r{background:var(--r)}.bar s.g{background:var(--g)}
+.bar em{font-style:normal;font-weight:800;text-align:right}
+
+/* район */
+.dist{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+.sel{position:relative}
+.sel select{width:100%;min-height:56px;padding:12px 48px 12px 16px;border-radius:10px;border:1.5px solid var(--ink);background:#fff;font-weight:800;font-size:18px;line-height:22px;-webkit-appearance:none;appearance:none}
+.sel::after{content:'';position:absolute;right:20px;top:50%;width:10px;height:10px;border-right:2.5px solid var(--ink);border-bottom:2.5px solid var(--ink);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.dcard{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.dcard.acc{background:var(--gl);border-color:var(--g)}
+.dcap{font-weight:800;font-size:13px;line-height:16px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.fromto{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px}
+.fromto .a{font-weight:800;font-size:32px;line-height:34px;color:var(--mut);text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:var(--r)}
+.fromto .arr{font-weight:800;font-size:24px;color:var(--mut)}
+.fromto .b{font-weight:800;font-size:44px;line-height:44px;color:var(--g)}
+.fromto .u{font-weight:800;font-size:16px;line-height:20px}
+.seats{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.seats i{width:14px;height:14px;border-radius:3px;background:var(--line)}
+.seats i.o{background:var(--ink)}
+.seats i.n{background:var(--g)}
+.money{display:flex;flex-direction:column;gap:6px;margin-top:6px}
+.mrow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:center;font-size:14px;line-height:18px}
+.mrow s{display:block;height:22px;text-decoration:none;border-radius:2px}
+.mrow .m1{background:var(--r);width:2.3%;min-width:4px}
+.mrow .m2{display:flex;height:22px;width:100%}
+.mrow .m2 i{display:block;height:22px}
+.mrow .m2 .x{background:var(--g);width:85.7%}
+.mrow .m2 .y{background:#7FBF95;width:14.3%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;line-height:18px;color:var(--mut)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:0}
+.steps{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;counter-reset:s}
+.step{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px 16px}
+.step::before{counter-increment:s;content:counter(s);flex:none;width:36px;height:36px;border-radius:50%;background:var(--g);color:#fff;font-weight:800;font-size:17px;line-height:36px;text-align:center}
+.cta-row{display:flex;flex-direction:column;gap:14px;background:var(--ink);color:#fff;border-radius:14px;padding:22px 20px}
+.cta-row b{font-weight:800;font-size:22px;line-height:26px}
+
+/* кто кого назначает */
+.links{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.link{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;animation:pop .28s ease both}
+.link .who,.link .whom{font-weight:800;font-size:17px;line-height:21px}
+.link .vb{font-weight:800;font-size:13px;line-height:16px;letter-spacing:.04em;text-transform:uppercase;color:var(--g)}
+.link.bad .vb{color:var(--r)}
+.link .nt{font-size:14px;line-height:19px;color:var(--mut);-webkit-text-stroke:.012em currentColor}
+
+/* барьеры */
+.bt{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.brow{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:16px}
+.brow .q{font-size:15px;line-height:20px;-webkit-text-stroke:.017em currentColor}
+.brow .v{font-weight:800;font-size:22px;line-height:26px;color:var(--r);animation:pop .28s ease both}
+.brow .v.g{color:var(--g)}
+.brow .d{font-size:14px;line-height:19px;color:var(--mut);-webkit-text-stroke:.012em currentColor}
+.zero{display:flex;gap:18px;align-items:center;background:var(--r);color:#fff;border-radius:14px;padding:20px;margin-top:16px}
+.zero b{font-weight:800;font-size:72px;line-height:64px}
+.zero p{font-size:16px;line-height:22px;-webkit-text-stroke:.017em currentColor}
+
+/* разделы */
+.secs{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.sec{background:#fff;border:1.5px solid var(--line);border-radius:14px;overflow:hidden}
+.sec>button{width:100%;display:flex;align-items:center;gap:14px;padding:16px 18px;min-height:64px}
+.sec>button .n{flex:none;font-weight:800;font-size:14px;line-height:16px;color:var(--g);width:24px}
+.sec>button .h{flex:1;font-weight:800;font-size:18px;line-height:22px}
+.sec>button .p{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px solid var(--ink);position:relative}
+.sec>button .p::before,.sec>button .p::after{content:'';position:absolute;left:50%;top:50%;width:12px;height:2px;background:var(--ink);margin:-1px 0 0 -6px;transition:transform .2s}
+.sec>button .p::after{transform:rotate(90deg)}
+.sec.open>button .p::after{transform:rotate(0)}
+.sec.open{border-color:var(--g)}
+.sec .body{display:none;padding:0 18px 18px 56px}
+.sec.open .body{display:block}
+.sec .body li{position:relative;padding-left:16px;margin-top:8px;font-size:16px;line-height:23px;-webkit-text-stroke:.012em currentColor}
+.sec .body li::before{content:'';position:absolute;left:0;top:9px;width:7px;height:7px;border-radius:50%;background:var(--g)}
+.sec .body .q{margin-top:12px;padding:12px 14px;background:var(--sand);border-radius:8px;font-size:14px;line-height:19px;color:var(--mut);-webkit-text-stroke:.012em currentColor}
+
+/* квиз */
+.quiz{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:22px 20px;display:flex;flex-direction:column;gap:18px}
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.qbar{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.qbar i{display:block;height:6px;background:var(--g);width:0;transition:width .3s}
+.qcount{font-weight:800;font-size:14px;line-height:16px;white-space:nowrap}
+.qcard{padding:22px 18px;background:var(--bg);border:1.5px solid var(--line);transform:rotate(-.6deg)}
+.qcard b{font-weight:800;font-size:24px;line-height:29px;text-wrap:balance}
+.qans{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qans button{min-height:56px;border-radius:10px;border:2px solid var(--ink);background:#fff;font-weight:800;font-size:18px;line-height:20px;text-align:center}
+.qans button.ok{background:var(--g);border-color:var(--g);color:#fff}
+.qans button.no{border-color:var(--r);color:var(--r)}
+.qans button.dim{border-color:var(--line);color:#9C9586}
+.qfb{padding:14px 16px;border-radius:10px;border:1.5px solid var(--g);background:var(--gl);display:flex;flex-direction:column;gap:6px;animation:pop .2s ease both}
+.qfb.no{border-color:var(--r);background:var(--rl)}
+.qfb b{font-weight:800;font-size:17px;line-height:21px;color:var(--gd)}
+.qfb.no b{color:var(--r)}
+.qfb p{font-size:16px;line-height:23px;-webkit-text-stroke:.012em currentColor}
+.qres{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.qres .big{color:var(--g)}
+
+/* финал */
+.final{background:var(--g);color:#fff;padding:64px 0 72px;border-top:0!important}
+.final .wrap{display:flex;flex-direction:column;gap:22px}
+.final img{height:32px;width:auto;align-self:flex-start}
+.final .h1{max-width:14em}
+.final .lead{max-width:34em}
+.final .kick{color:#fff;opacity:.9}
+.final .fs{display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.final .fs .strip{border:0}
+.final .note{color:#fff;opacity:.85}
+.foot{background:var(--hd);color:#BFC2C4;padding:22px 0 calc(22px + env(safe-area-inset-bottom));font-size:13px;line-height:18px}
+.foot .wrap{-webkit-text-stroke:.012em currentColor}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:10px;padding:12px 16px;font-weight:800;font-size:15px;z-index:60;display:none}
+.toast.on{display:block;animation:pop .2s ease both}
+
+/* появление */
+.js .rv{opacity:0;transform:translateY(14px);transition:opacity .28s ease,transform .28s ease}
+.js .rv.in{opacity:1;transform:none}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.decide-list .strip.tilt-a{animation-name:popa}.decide-list .strip.tilt-b{animation-name:popb}.decide-list .strip.tilt-c{animation-name:popc}
+@keyframes popa{from{opacity:0;transform:translateY(6px) rotate(-1.2deg)}to{opacity:1;transform:rotate(-1.2deg)}}
+@keyframes popb{from{opacity:0;transform:translateY(6px) rotate(.9deg)}to{opacity:1;transform:rotate(.9deg)}}
+@keyframes popc{from{opacity:0;transform:translateY(6px) rotate(-.5deg)}to{opacity:1;transform:rotate(-.5deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.js .rv{opacity:1;transform:none}}
+
+@media (min-width:720px){
+  .plist{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .secs{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .link{grid-template-columns:minmax(0,1fr) 190px minmax(0,1fr);align-items:center;gap:14px}
+  .link .vb{text-align:center}
+  .link .nt{grid-column:1/-1}
+  .brow{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:6px 20px}
+  .brow .d{grid-column:2}
+  .cta-row{flex-direction:row;align-items:center;justify-content:space-between}
+  .bar{grid-template-columns:150px minmax(0,1fr) 64px}
+}
+@media (min-width:1024px){
+  body{font-size:19px;line-height:28px}
+  .hd-in{height:72px;padding:0 40px}
+  .hd img{height:36px}
+  .wrap{padding:0 40px}
+  section{padding:88px 0}
+  .h1{font-size:72px;line-height:76px}
+  .h2{font-size:44px;line-height:48px}
+  .lead{font-size:21px;line-height:30px}
+  .kick{font-size:14px}
+  .note{font-size:14px;line-height:20px}
+  .decide{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:40px}
+  .rep{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:40px}
+  .dist{grid-template-columns:minmax(0,1fr)}
+  .dgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .plist{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .steps{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .big{font-size:96px;line-height:88px}
+  .qcard b{font-size:30px;line-height:36px}
+  .quiz{max-width:760px}
+  .final{padding:96px 0 104px}
+  .final img{height:40px}
+}
+</style>
+</head>
+<body>
+<header class="hd">
+  <div class="hd-in">
+    <a href="#top" aria-label="«Яблоко» — к началу"><img src="assets/yabloko-logo.png" alt="Яблоко" width="102" height="28"></a>
+    <span class="hd-t">Москва. Новый взгляд</span>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- 1. Обложка: объёмный двор с семью принципами -->
+<section class="hero">
+  <div class="wrap hero-g">
+    <div class="stage" id="stage">
+      <canvas id="c3d" role="img" aria-label="Объёмный московский двор: семь сцен показывают семь принципов программы"></canvas>
+      <div class="pins" id="pins"></div>
+      <p class="stage-load note">Загружаем двор…</p>
+      <div class="stage-fb" aria-hidden="true">
+        <span class="strip">Свобода</span><span class="strip r">Человекоцентричность</span><span class="strip">Вовлечённость</span><span class="strip r">Демонополизация</span><span class="strip">Жизнь без страха</span><span class="strip r">Медиация разногласий</span><span class="strip">Прозрачность</span>
+      </div>
+    </div>
+    <div class="cap" id="cap">
+      <div class="cap-top">
+        <span class="cap-n" id="capN">01 / 07</span>
+        <span class="cap-dots" id="capDots" aria-hidden="true"></span>
+        <span class="cap-nav"><button type="button" id="capPrev" aria-label="Предыдущий принцип">←</button><button type="button" id="capNext" aria-label="Следующий принцип">→</button></span>
+      </div>
+      <div aria-live="polite">
+        <p class="cap-t"><span class="strip g" id="capT">Свобода</span></p>
+        <p class="t cap-x" id="capX">Город помогает собираться, выходить на пикеты и говорить, а не запрещает. Никого не преследуют за взгляды и творчество.</p>
+      </div>
+    </div>
+    <div class="hero-t">
+      <p class="kick">Программа Московского «Яблока»</p>
+      <h1 class="h1">Москва. Новый взгляд</h1>
+      <p class="lead">Сейчас москвичи — пользователи городских услуг. Программа предлагает сделать их соавторами города: дать им власть, деньги и право решать.</p>
+      <div class="btns">
+        <a class="btn" href="#me">Что изменится для меня</a>
+        <a class="btn sec" href="#rayon">Мой район</a>
+      </div>
+      <p class="note">Около 10 минут. Все цифры и предложения взяты из текста программы.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Что решают москвичи -->
+<section>
+  <div class="wrap decide">
+    <div class="head rv">
+      <p class="kick">Право решать</p>
+      <h2 class="h2">Что москвичам разрешают решать сейчас</h2>
+      <p class="lead t">В приложении мэрии жители голосуют по мелочам. Программа предлагает дать им решения, от которых зависит жизнь района и города.</p>
+      <div class="seg" role="group" aria-label="Переключатель">
+        <button type="button" data-dec="now" aria-pressed="true">Сейчас</button>
+        <button type="button" data-dec="prog" aria-pressed="false">По программе</button>
+      </div>
+    </div>
+    <div class="decide-box rv" id="decBox" aria-live="polite">
+      <p class="decide-cap" id="decCap">Голосования в приложении мэрии</p>
+      <div class="decide-list" id="decList"></div>
+      <p class="note" id="decNote"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 3. Что изменится для меня -->
+<section id="me">
+  <div class="wrap">
+    <div class="head rv">
+      <p class="kick">Лично для вас</p>
+      <h2 class="h2">Что изменится для меня</h2>
+      <p class="lead t">Выберите, кто вы. Можно отметить несколько.</p>
+    </div>
+    <div class="chips rv" id="chips" role="group" aria-label="Кто вы"></div>
+    <div id="plist" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- 4. Депутаты -->
+<section>
+  <div class="wrap rep">
+    <div class="head rv">
+      <p class="kick">Мосгордума</p>
+      <h2 class="h2">Один депутат на 292 тысячи москвичей</h2>
+      <p class="lead t">В Мосгордуме 45 депутатов на 13,1 млн жителей. Это одно из самых слабых представительств среди европейских столиц и российских городов-миллионников.</p>
+      <p class="t">Программа предлагает 110 депутатов: половину избирают по округам, половину по партийным спискам. Тогда на одного депутата придётся 120 тысяч москвичей.</p>
+      <div class="rep-num">
+        <span class="big r" id="repBig">292</span>
+        <span class="ts" id="repCap">тысячи жителей на одного депутата — Москва сейчас</span>
+      </div>
+    </div>
+    <div class="rv">
+      <div class="dots-box">
+        <div class="dots" id="dots" aria-hidden="true"></div>
+        <p class="note" style="margin-top:12px">Каждая точка — 1000 жителей. Цветом — столько людей представляет один депутат городского совета.</p>
+        <div class="cities" id="cities" role="group" aria-label="Город для сравнения"></div>
+      </div>
+      <div class="bars" id="bars"></div>
+      <p class="note" style="margin-top:12px">Данные программы: на одного депутата городского совета или регионального парламента.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Мой район -->
+<section id="rayon">
+  <div class="wrap dist">
+    <div class="head rv">
+      <p class="kick">Местное самоуправление</p>
+      <h2 class="h2">Мой район: больше депутатов и денег</h2>
+      <p class="lead t">Сейчас районом фактически управляет управа — орган мэрии. Программа передаёт её полномочия совету депутатов, который избирают жители. Главу управы назначает совет, и отвечает он перед жителями.</p>
+    </div>
+    <div class="sel rv">
+      <label class="note" for="dSel" style="display:block;margin-bottom:8px">Выберите муниципальный округ</label>
+      <select id="dSel"></select>
+    </div>
+    <div class="dgrid rv" aria-live="polite">
+      <div class="dcard">
+        <p class="dcap">Депутатов в совете</p>
+        <div class="fromto"><span class="a" id="dNow">10</span><span class="arr">→</span><span class="b" id="dNew">20</span></div>
+        <div class="seats" id="dSeats" aria-hidden="true"></div>
+        <p class="note">Сейчас → минимум по программе</p>
+      </div>
+      <div class="dcard">
+        <p class="dcap">Жителей на одного депутата</p>
+        <div class="fromto"><span class="a" id="pNow">3 694</span><span class="arr">→</span><span class="b" id="pNew">1 847</span></div>
+        <p class="note">Чем меньше, тем ближе депутат к жителям</p>
+      </div>
+      <div class="dcard acc">
+        <p class="dcap">Деньги района в год</p>
+        <div class="fromto"><span class="a">35 млн</span><span class="arr">→</span><span class="b">1,5 млрд</span><span class="u">₽</span></div>
+        <div class="money" aria-hidden="true">
+          <div class="mrow"><span>Сейчас</span><s class="m1"></s></div>
+          <div class="mrow"><span>По программе</span><span class="m2"><i class="x"></i><i class="y"></i></span></div>
+        </div>
+        <div class="legend"><span><i style="background:var(--g)"></i>налоги района</span><span><i style="background:#7FBF95"></i>+250 млн — решают жители</span></div>
+        <p class="note">В среднем на муниципальный округ. Району — 5% НДФЛ (сейчас местным бюджетам идёт 0,17%), земельный налог и налог на имущество целиком.</p>
+      </div>
+    </div>
+    <div class="rv">
+      <div class="head" style="margin:12px 0 16px">
+        <h3 class="h2" style="font-size:24px;line-height:28px">Инициативный бюджет: 250 миллионов, которые делят жители</h3>
+        <p class="t">0,5% городского бюджета — в среднем около 250 млн ₽ на каждый район. Законы об инициативном бюджете приняли почти все регионы России, но не Москва.</p>
+      </div>
+      <div class="steps">
+        <div class="step"><p class="t">Активные жители собирают комиссию и учатся, как устроен бюджет.</p></div>
+        <div class="step"><p class="t">Любой житель предлагает проект — онлайн или на встрече.</p></div>
+        <div class="step"><p class="t">Публичные слушания: жители спорят, приглашают урбанистов и краеведов.</p></div>
+        <div class="step"><p class="t">Голосование. Победившие проекты дорабатывают эксперты, район их строит.</p></div>
+      </div>
+      <p class="note" style="margin-top:12px">Обычно на эти деньги строят детские и спортивные площадки, благоустраивают дворы и парки, ремонтируют дороги, делают велодорожки.</p>
+    </div>
+    <div class="cta-row rv">
+      <div><b>В сентябре 2027 года — выборы в советы депутатов</b><p class="t" style="margin-top:6px">Именно эти советы получат полномочия управ и деньги района.</p></div>
+      <a class="btn wh" href="https://t.me/Moscow_Yabloko2027bot" target="_blank" rel="noopener">Хочу стать кандидатом</a>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Кто кого назначает -->
+<section>
+  <div class="wrap">
+    <div class="head rv">
+      <p class="kick">Сдержки и противовесы</p>
+      <h2 class="h2">Кто кем управляет</h2>
+      <p class="lead t">Сейчас почти вся власть замкнута на мэрии. Программа перераспределяет её между Мосгордумой, районами и жителями.</p>
+      <div class="seg gr" role="group" aria-label="Переключатель">
+        <button type="button" data-pw="now" aria-pressed="true">Сейчас</button>
+        <button type="button" data-pw="prog" aria-pressed="false">По программе</button>
+      </div>
+    </div>
+    <div class="links" id="links" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- 7. Барьеры -->
+<section>
+  <div class="wrap">
+    <div class="head rv">
+      <p class="kick">Выборы и референдумы</p>
+      <h2 class="h2">Попробуйте пойти на выборы</h2>
+      <p class="lead t">Чтобы стать кандидатом или провести референдум, нужно пройти через барьеры. Сравните, какие они сейчас и какими их предлагает сделать программа.</p>
+      <div class="seg gr" role="group" aria-label="Переключатель">
+        <button type="button" data-br="now" aria-pressed="true">Сейчас</button>
+        <button type="button" data-br="prog" aria-pressed="false">По программе</button>
+      </div>
+    </div>
+    <div class="bt" id="bt" aria-live="polite"></div>
+    <div class="zero rv"><b>0</b><p>референдумов пока прошло в Москве. В Швейцарии с 1848 года прошло 676 только федеральных, в Калифорнии с 1948 года — больше 5000 городских.</p></div>
+  </div>
+</section>
+
+<!-- 8. Разделы -->
+<section>
+  <div class="wrap">
+    <div class="head rv">
+      <p class="kick">Вся программа</p>
+      <h2 class="h2">Программа по разделам</h2>
+      <p class="lead t">Главное из каждого раздела. Нажмите, чтобы раскрыть.</p>
+    </div>
+    <div class="secs" id="secs"></div>
+  </div>
+</section>
+
+<!-- 9. Квиз -->
+<section>
+  <div class="wrap">
+    <div class="head rv">
+      <p class="kick">Проверьте себя</p>
+      <h2 class="h2">Это есть в программе?</h2>
+      <p class="lead t">Восемь утверждений. Угадайте, что из этого предлагает «Яблоко», а что нет.</p>
+    </div>
+    <div class="quiz rv" id="quiz" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- 10. Финал -->
+<section class="final">
+  <div class="wrap">
+    <img src="assets/yabloko-logo-white.png" alt="Яблоко" width="146" height="40">
+    <p class="kick">Москва. Новый взгляд</p>
+    <h2 class="h1">Из пользователей — в соавторы города</h2>
+    <p class="lead">Москвичи хотят жить, любить и растить детей в городе, развитие которого определяют они сами. Начать можно с района: в 2027 году выбираем советы депутатов.</p>
+    <div class="fs">
+      <span class="strip tilt-a">Больше депутатов</span>
+      <span class="strip r tilt-b">Деньги — районам</span>
+      <span class="strip tilt-c">Честные выборы</span>
+    </div>
+    <div class="btns">
+      <a class="btn wh" href="https://t.me/Moscow_Yabloko2027bot" target="_blank" rel="noopener">Хочу стать кандидатом</a>
+      <a class="btn ow" href="https://t.me/yabloko_msk_volunteers_bot" target="_blank" rel="noopener">Хочу помогать</a>
+      <button type="button" class="btn ow" id="share">Поделиться</button>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="foot"><div class="wrap">Интерактив по программе Московского отделения партии «Яблоко» «Москва — новый взгляд».</div></footer>
+<div class="toast" id="toast" role="status">Ссылка скопирована</div>
+
+<script>
+(function () {
+  var D = [["Центральный","Арбат",10,3694,20,1847],["Центральный","Басманный",12,9360,25,4493],["Центральный","Замоскворечье",10,5623,20,2812],["Центральный","Красносельский",10,4634,20,2317],["Центральный","Мещанский",10,5567,20,2783],["Центральный","Пресненский",12,10753,25,5162],["Центральный","Таганский",10,13454,25,5381],["Центральный","Тверской",12,6407,20,3844],["Центральный","Хамовники",15,7201,25,4321],["Центральный","Якиманка",10,2742,15,1828],["Северный","Аэропорт",12,6900,20,4140],["Северный","Беговой",10,4366,20,2183],["Северный","Бескудниковский",10,8165,20,4082],["Северный","Войковский",10,7259,20,3629],["Северный","Восточное Дегунино",10,10113,25,4045],["Северный","Головинский",15,7293,25,4376],["Северный","Дмитровский",10,10485,25,4194],["Северный","Западное Дегунино",10,8545,20,4272],["Северный","Коптево",12,8731,25,4191],["Северный","Левобережный",10,5657,20,2829],["Северный","Молжаниновский",10,1491,15,994],["Северный","Савёловский",12,5096,20,3057],["Северный","Сокол",10,5822,20,2911],["Северный","Тимирязевский",12,7014,20,4208],["Северный","Ховрино",12,8504,25,4082],["Северный","Хорошёвский",10,7641,20,3820],["Северо-Восточный","Алексеевский",10,7938,20,3969],["Северо-Восточный","Алтуфьевский",10,5601,20,2800],["Северо-Восточный","Бабушкинский",10,9009,20,4504],["Северо-Восточный","Бибирево",12,13281,25,6375],["Северо-Восточный","Бутырский",10,7218,20,3609],["Северо-Восточный","Лианозово",12,6980,20,4188],["Северо-Восточный","Лосиноостровский",12,6982,20,4189],["Северо-Восточный","Марфино",10,3755,20,1877],["Северо-Восточный","Марьина Роща",10,6255,20,3128],["Северо-Восточный","Останкинский",12,5434,20,3261],["Северо-Восточный","Отрадное",16,11777,25,7537],["Северо-Восточный","Ростокино",10,5250,20,2625],["Северо-Восточный","Свиблово",10,6044,20,3022],["Северо-Восточный","Северное Медведково",12,10893,25,5229],["Северо-Восточный","Северный",10,5654,20,2827],["Северо-Восточный","Южное Медведково",10,8882,20,4441],["Северо-Восточный","Ярославский",12,8283,20,4970],["Восточный","Богородское",12,9076,25,4356],["Восточный","Вешняки",12,10091,25,4844],["Восточный","Восточное Измайлово",10,7420,20,3710],["Восточный","Восточный",10,1261,15,841],["Восточный","Гольяново",12,13692,25,6572],["Восточный","Ивановское",12,10434,25,5008],["Восточный","Измайлово",12,9194,25,4413],["Восточный","Косино-Ухтомский",10,9021,20,4510],["Восточный","Метрогородок",10,4080,20,2040],["Восточный","Новогиреево",12,8326,20,4995],["Восточный","Новокосино",12,9040,25,4339],["Восточный","Перово",12,11123,25,5339],["Восточный","Преображенское",10,8948,20,4474],["Восточный","Северное Измайлово",12,7121,20,4272],["Восточный","Соколиная Гора",12,7830,20,4698],["Восточный","Сокольники",10,6085,20,3043],["Юго-Восточный","Выхино-Жулебино",20,12119,25,9695],["Юго-Восточный","Капотня",10,3213,20,1606],["Юго-Восточный","Кузьминки",15,9383,25,5630],["Юго-Восточный","Лефортово",15,7544,25,4527],["Юго-Восточный","Люблино",20,9264,25,7411],["Юго-Восточный","Марьино",20,13673,25,10939],["Юго-Восточный","Некрасовка",12,9654,25,4634],["Юго-Восточный","Нижегородский",10,5211,20,2606],["Юго-Восточный","Печатники",15,6035,20,4526],["Юго-Восточный","Рязанский",10,10988,25,4395],["Юго-Восточный","Текстильщики",10,10203,25,4081],["Юго-Восточный","Южнопортовый",10,7332,20,3666],["Южный","Бирюлёво Восточное",10,15576,25,6230],["Южный","Бирюлёво Западное",10,8491,20,4246],["Южный","Братеево",10,10028,25,4011],["Южный","Даниловский",12,8727,25,4189],["Южный","Донской",12,4267,20,2560],["Южный","Зябликово",10,13365,25,5346],["Южный","Москворечье-Сабурово",10,8784,20,4392],["Южный","Нагатино-Садовники",10,8379,20,4190],["Южный","Нагатинский Затон",10,12141,25,4856],["Южный","Нагорный",10,7602,20,3801],["Южный","Орехово-Борисово Северное",10,12407,25,4963],["Южный","Орехово-Борисово Южное",10,14652,25,5861],["Южный","Царицыно",10,11797,25,4719],["Южный","Чертаново Северное",10,10963,25,4385],["Южный","Чертаново Центральное",10,11158,25,4463],["Южный","Чертаново Южное",10,15618,25,6247],["Юго-Западный","Академический",12,9578,25,4597],["Юго-Западный","Гагаринский",12,6684,20,4011],["Юго-Западный","Зюзино",15,8291,25,4975],["Юго-Западный","Коньково",15,10274,25,6164],["Юго-Западный","Котловка",10,6630,20,3315],["Юго-Западный","Ломоносовский",10,8687,20,4343],["Юго-Западный","Обручевский",10,9131,20,4565],["Юго-Западный","Северное Бутово",10,9738,20,4869],["Юго-Западный","Тёплый Стан",12,11117,25,5336],["Юго-Западный","Черёмушки",12,9052,25,4345],["Юго-Западный","Южное Бутово",12,15169,25,7281],["Юго-Западный","Ясенево",12,14719,25,7065],["Западный","Дорогомилово",12,6381,20,3829],["Западный","Крылатское",10,8347,20,4173],["Западный","Кунцево",10,15217,25,6087],["Западный","Можайский",10,14667,25,5867],["Западный","Ново-Переделкино",10,12174,25,4870],["Западный","Очаково-Матвеевское",10,12723,25,5089],["Западный","Проспект Вернадского",10,6591,20,3296],["Западный","Раменки",12,12857,25,6171],["Западный","Солнцево",10,13761,25,5504],["Западный","Тропарёво-Никулино",10,12927,25,5171],["Западный","Филёвский Парк",10,11240,25,4496],["Западный","Фили-Давыдково",10,11276,25,4510],["Северо-Западный","Куркино",10,3368,20,1684],["Северо-Западный","Митино",12,16576,25,7956],["Северо-Западный","Покровское-Стрешнево",12,5724,20,3434],["Северо-Западный","Северное Тушино",15,11511,25,6907],["Северо-Западный","Строгино",12,13574,25,6515],["Северо-Западный","Хорошёво-Мнёвники",15,12245,25,7347],["Северо-Западный","Щукино",15,7467,25,4480],["Северо-Западный","Южное Тушино",12,9500,25,4560],["Зеленоградский","Крюково",10,11066,25,4426],["Зеленоградский","Матушкино",10,4305,20,2152],["Зеленоградский","Савёлки",10,3695,20,1847],["Зеленоградский","Силино",10,4205,20,2102],["Зеленоградский","Старое Крюково",10,3782,20,1891],["Новомосковский","Внуково",15,8507,25,5104],["Новомосковский","Коммунарка",15,11173,25,6704],["Новомосковский","Филимонковский",15,6927,25,4156],["Новомосковский","Щербинка",15,9013,26,5200],["Троицкий","Бекасово",10,3390,20,1695],["Троицкий","Вороново",12,2225,15,1780],["Троицкий","Краснопахорский",12,2992,20,1795],["Троицкий","Троицк",15,8000,25,4800]];
+  document.documentElement.className += ' js';
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function fmt(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+  function setPressed(sel, val, attr) {
+    var bs = document.querySelectorAll(sel);
+    for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', bs[i].getAttribute(attr) === val ? 'true' : 'false');
+  }
+  var TILTS = ['tilt-a', 'tilt-b', 'tilt-c'];
+
+  /* ---------- Обложка: семь принципов ---------- */
+  var HP = [
+    { t: 'Свобода', x: 'Город помогает собираться, выходить на пикеты и говорить, а не запрещает. Никого не преследуют за взгляды и творчество.' },
+    { t: 'Человекоцентричность', x: 'Город для людей, а не для машин: 30 км/ч на улицах с пешеходами, приподнятые переходы, лифты и пандусы, поликлиника в 15 минутах пешком.' },
+    { t: 'Вовлечённость', x: 'Жители сами решают, на что потратить около 250 млн ₽ районного бюджета, и могут провести местный референдум.' },
+    { t: 'Демонополизация', x: 'Малый бизнес вместо монополий: льготная аренда в городских помещениях, меньше проверок, конкуренция поставщиков в ЖКХ.' },
+    { t: 'Жизнь без страха', x: 'Безопасный двор и психолог в каждой школе, кризисные центры для пострадавших от насилия. И никакого страха перед преследованием за мнение.' },
+    { t: 'Медиация разногласий', x: 'Спорные решения — за общим столом: публичные обсуждения всех крупных строек и Генплана с жителями и независимыми экспертами.' },
+    { t: 'Прозрачность', x: 'Власть как стеклянный дом: каждый расход больше 10 млрд ₽ расписан, отчёты о Генплане и ремонтах публикуются, управа отвечает перед жителями.' }
+  ];
+  window.HERO_PRINCIPLES = HP;
+  var REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var hi = 0, hAuto = !REDUCED, hTimer = 0;
+  var dh2 = '';
+  for (var i = 0; i < HP.length; i++) dh2 += '<i></i>';
+  $('capDots').innerHTML = dh2;
+  var capDots = $('capDots').getElementsByTagName('i');
+  function heroSet(i, user) {
+    hi = (i + HP.length) % HP.length;
+    $('capN').textContent = '0' + (hi + 1) + ' / 0' + HP.length;
+    var tEl = $('capT'); tEl.textContent = HP[hi].t; tEl.style.animation = 'none'; tEl.offsetWidth; tEl.style.animation = '';
+    $('capX').textContent = HP[hi].x;
+    for (var k = 0; k < capDots.length; k++) capDots[k].className = k <= hi ? 'on' : '';
+    if (window.HERO3D) window.HERO3D.focus(hi);
+    clearTimeout(hTimer);
+    if (user) hAuto = false;
+    if (hAuto) hTimer = setTimeout(function () { heroSet(hi + 1); }, 5600);
+  }
+  window.heroSetPrinciple = heroSet;
+  window.heroReady = function () { setTimeout(function () { heroSet(hi); }, 1200); };
+  $('capPrev').addEventListener('click', function () { heroSet(hi - 1, true); });
+  $('capNext').addEventListener('click', function () { heroSet(hi + 1, true); });
+  heroSet(0);
+  clearTimeout(hTimer);
+  setTimeout(function () { var st = $('stage'); if (st.className.indexOf('ready') < 0 && st.className.indexOf('nogl') < 0) st.className += ' nogl'; }, 9000);
+
+  /* ---------- Что решают ---------- */
+  var DEC = {
+    now: { cap: 'Голосования в приложении мэрии', box: false, note: 'Примеры из программы: так сейчас выглядит участие москвичей в управлении городом.',
+      items: ['Как назвать панд в зоопарке', 'Как назвать фонтан', 'В какой цвет покрасить лавочки во дворе', 'Какую начинку положить в блины на Масленицу'] },
+    prog: { cap: 'По программе жители решают', box: true, note: 'Через местные референдумы, инициативный бюджет и публичные обсуждения.',
+      items: ['Строить ли новый дом или торговый центр в районе', 'Как потратить около 250 млн ₽ районного бюджета', 'Где будут платные и бесплатные парковки', 'Повышать или снижать городские налоги', 'Что появится в парке и как благоустроить двор', 'Переименовывать ли улицу с советским названием'] }
+  };
+  function renderDec(k) {
+    var d = DEC[k];
+    setPressed('[data-dec]', k, 'data-dec');
+    $('decCap').textContent = d.cap;
+    $('decNote').textContent = d.note;
+    $('decBox').className = 'decide-box rv in' + (d.box ? ' on' : '');
+    var h = '';
+    for (var i = 0; i < d.items.length; i++) {
+      h += '<span class="strip ' + (i % 2 ? (k === 'prog' ? 'g ' : 'r ') : '') + TILTS[i % 3] + '" style="animation-delay:' + (i * 60) + 'ms">' + esc(d.items[i]) + '</span>';
+    }
+    $('decList').innerHTML = h;
+  }
+  var db = document.querySelectorAll('[data-dec]');
+  for (var i = 0; i < db.length; i++) db[i].addEventListener('click', function () { renderDec(this.getAttribute('data-dec')); });
+  renderDec('now');
+
+  /* ---------- Персоны ---------- */
+  var P = [
+    { id: 'study', t: 'Учусь', items: [
+      ['Бесплатный проезд', 'На всём городском транспорте, кроме такси, для школьников и студентов.', 'Образование'],
+      ['Стипендия 100 000 ₽ в год', 'Два платежа по 50 тысяч. Основанием может быть хорошая учёба, волонтёрство или студсовет. Студентам колледжей — столько же.', 'Образование'],
+      ['Бесплатное питание в школе', 'Завтраки и обеды для 1–11 классов, каждый день несколько блюд на выбор.', 'Образование'],
+      ['Свобода мнения', 'Никакой политической пропаганды в школах и вузах, никаких взысканий за своё мнение.', 'Образование'],
+      ['Психолог в каждой школе', 'Кабинет с детским и взрослым психологом — против буллинга и выгорания.', 'Здравоохранение'],
+      ['Служба помощи подросткам', 'Помогает найти работу и защищает трудовые права.', 'Образование'] ] },
+    { id: 'parent', t: 'Родитель', items: [
+      ['Бесплатно — еда и проезд', 'Бесплатное питание в 1–11 классах и бесплатный проезд для школьников.', 'Образование'],
+      ['Бесплатные секции в школе', 'Спорт, театр, музыка, иностранные языки — за счёт города.', 'Образование'],
+      ['Врачи в школе', 'Больше педиатров, а также логопед, стоматолог, ЛОР и диетолог в школьном медкабинете.', 'Здравоохранение'],
+      ['Выбор учебника', 'Отказ от единого учебника истории. Бумажный или электронный учебник — по решению школы.', 'Образование'],
+      ['Новые предметы', 'Обществознание с 6 класса, москвоведение и МХК, больше иностранных языков. Без начальной военной подготовки.', 'Образование'],
+      ['Многодетным и малоимущим', 'Больше выплат и путёвка в любой детский лагерь, а не в отдельные смены.', 'Социальная политика'] ] },
+    { id: 'senior', t: 'На пенсии', items: [
+      ['Поликлиника рядом', 'В каждом районе — поликлиника в 15 минутах пешком.', 'Здравоохранение'],
+      ['Досуг и соцтакси', 'Досуговые центры для людей самого старшего возраста и социальное такси, которое довезёт туда и обратно.', 'Социальная политика'],
+      ['Лекарства', 'Постепенный переход к бесплатным лекарствам при амбулаторном лечении, больше льготных препаратов.', 'Здравоохранение'],
+      ['Тарифы ЖКХ', 'Мораторий на рост тарифов до независимого аудита.', 'ЖКХ'],
+      ['Без лестниц', 'Наземные переходы со светофором рядом с подземными, лифты на всех станциях метро.', 'Городская среда'] ] },
+    { id: 'car', t: 'Езжу на машине', items: [
+      ['Перехватывающие парковки', 'Больше парковок у метро и тарифы в зависимости от загруженности улиц.', 'Транспорт'],
+      ['Места в центре', 'В первую очередь — местным жителям, малому бизнесу и электромобилям.', 'Транспорт'],
+      ['Электромобили', 'Сеть зарядных станций, налоговые льготы и бесплатные места в центре.', 'Транспорт'],
+      ['Безопасные улицы', 'Меньше нештрафуемый порог превышения скорости (сейчас 20 км/ч), 30 км/ч на улицах с потоком пешеходов.', 'Городская среда'] ] },
+    { id: 'walk', t: 'Метро, пешком, велосипед', items: [
+      ['Новые линии', 'Соединить Калининскую и Солнцевскую линии, вернуть МЦД-5, достроить Бирюлёвскую, Рублёво-Архангельскую и Троицкую.', 'Транспорт'],
+      ['Трамваи и выделенки', 'Новые трамвайные маршруты в спальные районы и больше выделенных полос.', 'Транспорт'],
+      ['Электробусы', 'Полный переход на низкопольные электробусы.', 'Транспорт'],
+      ['Велополосы', 'На проезжей части, а не на тротуаре. Велопарковки у метро и домов.', 'Транспорт'],
+      ['Лифты в метро', 'На всех станциях и во всех подземных переходах.', 'Транспорт'] ] },
+    { id: 'biz', t: 'Свой бизнес', items: [
+      ['Меньше проверок', 'Меньше рейдов и инспекций, больше проверок без визита к предпринимателю.', 'Экономика'],
+      ['Дешевле аренда', 'Льготная аренда в городских помещениях для малого и среднего бизнеса.', 'Экономика'],
+      ['Город — гарант', 'Город поручается по кредиту, если у бизнеса не хватает залога.', 'Экономика'],
+      ['Правила не меняются', 'Условия для инвестора не ухудшаются, пока идёт его проект.', 'Экономика'],
+      ['Выставки и патенты', 'Город оплачивает участие в международных выставках и оформление патентов.', 'Экономика'] ] },
+    { id: 'home', t: 'Живу в многоэтажке', items: [
+      ['Стоп росту тарифов', 'Мораторий на повышение тарифов ЖКХ до независимого аудита.', 'ЖКХ'],
+      ['Понятная квитанция', 'Единый формат без скрытых и завуалированных платежей.', 'ЖКХ'],
+      ['Сменить УК проще', 'Портал с бесплатными консультациями и шаблонами документов для смены управляющей компании.', 'ЖКХ'],
+      ['Реконструкция вместо сноса', 'Утепление, новые коммуникации и планировки, сохранение двора и соседей.', 'Строительство'],
+      ['Открытые ремонты', 'Публичный реестр: сколько стоит ремонт, кто подрядчик, когда сроки.', 'ЖКХ'] ] },
+    { id: 'access', t: 'Инвалидность в семье', items: [
+      ['Непрерывная реабилитация', 'Больница, поликлиника и соцслужбы работают как одна система. Санаторий — не реже раза в год.', 'Социальная политика'],
+      ['Сопровождающий', 'Помощник, который проводит до учёбы, работы или магазина, либо компенсация его услуг.', 'Социальная политика'],
+      ['Няня на 10 часов', 'Для семьи с ребёнком, который не может себя обслуживать, чтобы родители могли работать.', 'Социальная политика'],
+      ['Учиться очно', 'Тьюторы и ассистенты в школах и вузах.', 'Социальная политика'],
+      ['«Ничего о нас без нас»', 'Решения, которые касаются людей с инвалидностью, принимают только вместе с ними.', 'Социальная политика'] ] },
+    { id: 'old', t: 'Люблю старую Москву', items: [
+      ['Не сносить старое', 'Запрет сноса и искажения облика зданий, построенных до 1955 года.', 'Строительство'],
+      ['Без высоток в центре', 'Запрет высоток в исторических районах. Высотный регламент утверждает Мосгордума.', 'Строительство'],
+      ['Наказание за снос', 'Уголовная ответственность за сознательное уничтожение памятников.', 'Строительство'],
+      ['Защитить дом проще', 'Заявку на охрану здания можно подавать без экспертизы за свой счёт.', 'Строительство'],
+      ['Реставрация выгоднее', 'Льготы и гранты инвесторам, которые восстанавливают, а не сносят.', 'Строительство'] ] },
+    { id: 'eco', t: 'Природа и воздух', items: [
+      ['Вернуть защиту природы', 'Вернуть статус особо охраняемых природных территорий участкам, которые его потеряли.', 'Экология'],
+      ['Пять за одно', 'За каждое срубленное дерево — не меньше пяти новых.', 'Экология'],
+      ['Луга вместо газонов', 'Естественное разнотравье вместо постоянного покоса и полива.', 'Экология'],
+      ['Переработка, а не сжигание', 'Глубокая переработка мусора вместо новых мусоросжигательных заводов.', 'Экология'],
+      ['Тише и темнее ночью', 'Ночное ограничение скорости, шумозащитные экраны, меньше подсветки фасадов и рекламы.', 'Экология'] ] },
+    { id: 'civic', t: 'Хочу влиять на город', items: [
+      ['Референдум в районе', 'Нужен 1% подписей вместо 5%. Инициативная группа — 50 человек.', 'Управление городом'],
+      ['250 млн на идеи жителей', 'Инициативный бюджет в каждом районе.', 'Экономика и бюджет'],
+      ['Обсуждать каждую стройку', 'Публичные обсуждения всех крупных проектов и Генплана с независимыми экспертами.', 'Строительство'],
+      ['Управа под контролем', 'Главу управы назначает совет депутатов района, и отвечает он перед жителями.', 'Управление городом'],
+      ['Легче выдвинуться', 'Кандидату в Мосгордуму — около 700 подписей вместо 5000.', 'Управление городом'] ] }
+  ];
+  var picked = {};
+  var ch = '';
+  for (var p = 0; p < P.length; p++) ch += '<button type="button" class="chip" data-p="' + P[p].id + '" aria-pressed="false">' + esc(P[p].t) + '</button>';
+  $('chips').innerHTML = ch;
+  function renderP() {
+    var h = '', n = 0;
+    for (var p = 0; p < P.length; p++) {
+      if (!picked[P[p].id]) continue;
+      for (var j = 0; j < P[p].items.length; j++) {
+        var it = P[p].items[j];
+        h += '<div class="pcard" style="animation-delay:' + (n * 40) + 'ms"><span class="tag">' + esc(it[2]) + '</span><b>' + esc(it[0]) + '</b><p class="t">' + esc(it[1]) + '</p></div>';
+        n++;
+      }
+    }
+    $('plist').innerHTML = n ? '<div class="plist">' + h + '</div>' : '<p class="pempty t">Отметьте хотя бы один вариант выше — здесь появятся предложения программы, которые касаются вас.</p>';
+  }
+  var cb = document.querySelectorAll('[data-p]');
+  for (var i = 0; i < cb.length; i++) cb[i].addEventListener('click', function () {
+    var id = this.getAttribute('data-p');
+    picked[id] = !picked[id];
+    this.setAttribute('aria-pressed', picked[id] ? 'true' : 'false');
+    renderP();
+  });
+  renderP();
+
+  /* ---------- Депутаты ---------- */
+  var C = [
+    ['Москва сейчас', 292, 'r'], ['Москва по программе', 120, 'g'], ['Санкт-Петербург', 111], ['Астана', 45], ['Екатеринбург', 43],
+    ['Казань', 26], ['Тбилиси', 25], ['Берлин', 23], ['Париж', 12], ['Стокгольм', 10]
+  ];
+  var dh = '';
+  for (var k = 0; k < 292; k++) dh += '<i></i>';
+  $('dots').innerHTML = dh;
+  var dots = $('dots').getElementsByTagName('i');
+  var cityH = '', barH = '';
+  for (var c = 0; c < C.length; c++) {
+    cityH += '<button type="button" data-c="' + c + '" aria-pressed="false">' + esc(C[c][0]) + '</button>';
+    barH += '<div class="bar"><span>' + esc(C[c][0]) + '</span><s class="' + (C[c][2] || '') + '" style="width:' + (C[c][1] / 292 * 100).toFixed(1) + '%"></s><em>' + C[c][1] + ' тыс.</em></div>';
+  }
+  $('cities').innerHTML = cityH;
+  $('bars').innerHTML = barH;
+  function plural(n, a, b, c5) { var m = n % 100, l = n % 10; if (m > 10 && m < 20) return c5; if (l === 1) return a; if (l > 1 && l < 5) return b; return c5; }
+  function renderC(idx) {
+    var cc = C[idx];
+    setPressed('[data-c]', String(idx), 'data-c');
+    var cls = cc[2] === 'g' || idx > 1 ? 'ong' : 'on';
+    for (var k = 0; k < dots.length; k++) dots[k].className = k < cc[1] ? cls : '';
+    $('repBig').textContent = cc[1];
+    $('repBig').className = 'big ' + (idx === 0 ? 'r' : 'g');
+    $('repCap').textContent = plural(cc[1], 'тысяча', 'тысячи', 'тысяч') + ' жителей на одного депутата — ' + cc[0];
+  }
+  var cbt = document.querySelectorAll('[data-c]');
+  for (var i = 0; i < cbt.length; i++) cbt[i].addEventListener('click', function () { renderC(+this.getAttribute('data-c')); });
+  renderC(0);
+
+  /* ---------- Район ---------- */
+  var sel = $('dSel'), og = '', cur = '';
+  for (var i = 0; i < D.length; i++) {
+    if (D[i][0] !== cur) { if (cur) og += '</optgroup>'; cur = D[i][0]; og += '<optgroup label="' + esc(cur) + ' округ">'; }
+    og += '<option value="' + i + '">' + esc(D[i][1]) + '</option>';
+  }
+  sel.innerHTML = og + '</optgroup>';
+  function renderD() {
+    var d = D[+sel.value];
+    $('dNow').textContent = d[2]; $('dNew').textContent = d[4];
+    $('pNow').textContent = fmt(d[3]); $('pNew').textContent = fmt(d[5]);
+    var s = '';
+    for (var k = 0; k < d[4]; k++) s += '<i class="' + (k < d[2] ? 'o' : 'n') + '"></i>';
+    $('dSeats').innerHTML = s;
+  }
+  sel.addEventListener('change', renderD);
+  renderD();
+
+  /* ---------- Кто кем управляет ---------- */
+  var L = {
+    now: [
+      ['Жители', 'избирают', 'Мэра', ''],
+      ['Жители', 'избирают', 'Мосгордуму — 45 депутатов', 'Все по одномандатным округам. По оценке программы, голоса больше половины москвичей при такой системе просто теряются.'],
+      ['Мэр', 'назначает', 'Заместителей и около 30 департаментов', 'Многие департаменты дублируют друг друга.'],
+      ['Мэр', 'назначает', 'Префектов и глав управ', 'Они отвечают перед мэрией, а не перед жителями района.', 1],
+      ['Мосгордума', 'принимает', 'Законы, которые готовит мэрия', 'Отрешить мэра от должности можно только с согласия президента.', 1],
+      ['Жители', 'избирают', 'Советы депутатов районов', 'Полномочий мало, бюджет района — в среднем около 35 млн ₽ в год.', 1]
+    ],
+    prog: [
+      ['Жители', 'избирают', 'Мэра', 'Мэр по-прежнему избирается всеми москвичами.'],
+      ['Жители', 'избирают', 'Мосгордуму — 110 депутатов', 'Половина по округам, половина по партийным спискам с барьером 3%.'],
+      ['Мосгордума', 'утверждает и увольняет', 'Вице-мэра и министров', 'По представлению мэра. Вместо департаментов — 12 министерств. Дума может выразить недоверие любому министру.'],
+      ['Мэр', 'раз в квартал отчитывается', 'Перед Мосгордумой', 'Лично и очно. Министров Дума вызывает на заседание и ставит им оценку: «неуд» — основание для отставки.'],
+      ['Совет депутатов района', 'назначает', 'Главу управы', 'Управа становится администрацией муниципального округа. Возможен вариант, когда главу управы избирают жители напрямую.'],
+      ['Совет депутатов округа', 'назначает', 'Префекта', 'Префектура становится аппаратом окружного совета.'],
+      ['Жители', 'решают на референдуме', 'Местные вопросы и бюджет', 'Подписей нужно в 4–5 раз меньше, можно голосовать по финансам.']
+    ]
+  };
+  function renderL(k) {
+    setPressed('[data-pw]', k, 'data-pw');
+    var h = '', a = L[k];
+    for (var i = 0; i < a.length; i++) {
+      h += '<div class="link' + (a[i][4] ? ' bad' : '') + '" style="animation-delay:' + (i * 50) + 'ms"><span class="who">' + esc(a[i][0]) + '</span><span class="vb">→ ' + esc(a[i][1]) + ' →</span><span class="whom">' + esc(a[i][2]) + '</span>' + (a[i][3] ? '<span class="nt">' + esc(a[i][3]) + '</span>' : '') + '</div>';
+    }
+    $('links').innerHTML = h;
+  }
+  var pb = document.querySelectorAll('[data-pw]');
+  for (var i = 0; i < pb.length; i++) pb[i].addEventListener('click', function () { renderL(this.getAttribute('data-pw')); });
+  renderL('now');
+
+  /* ---------- Барьеры ---------- */
+  var B = [
+    ['Подписи за кандидата в Мосгордуму от непарламентской партии или самовыдвиженца', '≈ 5 000', '3% избирателей округа', '≈ 700', '0,5% избирателей'],
+    ['Брак в подписях, после которого откажут в регистрации', '5%', 'Принести новые подписи нельзя', '10%', 'Избирком сообщает о браке, подписи можно донести до последнего дня'],
+    ['Муниципальный фильтр для кандидатов в мэры', 'Есть', 'Подписи 6% муниципальных депутатов в ¾ районов', 'Отменён', ''],
+    ['Залог вместо подписей', 'Нельзя', '', 'Можно', '12% от лимита избирательного фонда для партий, 10% — для самовыдвиженцев. Возвращается при 1% голосов'],
+    ['Кто формирует избиркомы', 'Мэр и Дума', 'Половину Мосгоризбиркома назначает мэр, половину — Дума', 'Партии', 'По одному представителю от каждой партии, набравшей хотя бы 1%'],
+    ['Сколько дней длится голосование', '3 дня', '', '1 день', 'Наблюдателям проще проконтролировать выборы'],
+    ['Бумажный бюллетень', 'Не всегда', 'Ограничен заявлениями и электронными терминалами', 'Всегда', 'Электронное голосование — только без интернета, с бумажной лентой и ручным пересчётом'],
+    ['Подписи для общегородского референдума', '≈ 150 000', '2% избирателей, на сбор 30 дней', '≈ 40 000', '0,5% избирателей, на сбор 120 дней']
+  ];
+  function renderB(k) {
+    setPressed('[data-br]', k, 'data-br');
+    var h = '', pr = k === 'prog';
+    for (var i = 0; i < B.length; i++) {
+      var v = pr ? B[i][3] : B[i][1], d = pr ? B[i][4] : B[i][2];
+      h += '<div class="brow"><p class="q">' + esc(B[i][0]) + '</p><p class="v' + (pr ? ' g' : '') + '" style="animation-delay:' + (i * 40) + 'ms">' + esc(v) + '</p>' + (d ? '<p class="d">' + esc(d) + '</p>' : '') + '</div>';
+    }
+    $('bt').innerHTML = h;
+  }
+  var bb = document.querySelectorAll('[data-br]');
+  for (var i = 0; i < bb.length; i++) bb[i].addEventListener('click', function () { renderB(this.getAttribute('data-br')); });
+  renderB('now');
+
+  /* ---------- Разделы ---------- */
+  var S = [
+    ['Управление городом', ['Мосгордума назначает и увольняет вице-мэра и министров, может выразить им недоверие.', 'Мэр раз в квартал лично отчитывается перед Думой.', 'Вместо примерно 30 департаментов, комитетов и инспекций — 12 министерств. Экономия — десятки миллиардов рублей.', 'Префектуры и управы переходят в систему местного самоуправления: двухуровневое МСУ — районы и округа.', 'Город обязан содействовать свободе слова, собраний и вероисповедания. Региональная комиссия по помилованию становится независимой.']],
+    ['Выборы и референдумы', ['110 депутатов Мосгордумы вместо 45, смешанная система, барьер 3%.', 'Отмена муниципального фильтра, меньше подписей, избирательный залог, возвращение избирательных блоков.', 'Избиркомы формируют партии, а не мэрия.', 'Один день голосования, бумажный бюллетень. Электронное — только офлайн и с бумажным следом.', 'Референдумы по бюджету, в округах и между районами. Подписей — 0,5% по городу и 1% в районе.']],
+    ['Экономика и бюджет', ['Каждый расход больше 10 млрд ₽ расписывается и объясняется.', 'Меньше денег на перекладку плитки, пиар мэрии, праздники, хорды и развязки.', 'Местному уровню — 15% НДФЛ вместо 0,17%: по 5% районам и округам, ещё 5% — на районное ЖКХ и инициативный бюджет. Район получал бы в среднем около 1,5 млрд ₽ в год.', 'Инициативный бюджет — 0,5% городского, около 250 млн ₽ на район.', 'Поддержка малого бизнеса, науки и патентов. Права и интеграция трудовых мигрантов, русский язык для их детей за счёт города.'], 'Бюджет Москвы на 2027 год — 6,59 трлн ₽ расходов.'],
+    ['Здравоохранение', ['Поликлиника, женская консультация и травмпункт в 15 минутах пешком в каждом районе.', 'Отказ от «15-минутного конвейера» приёма, меньше бумаг для врача.', 'Больше специалистов, к которым можно попасть без терапевта.', 'Постепенно — бесплатные лекарства при амбулаторном лечении.', 'Педиатры и узкие специалисты в школах, психолог в каждой школе.']],
+    ['Образование', ['Бесплатный проезд для школьников и студентов, бесплатное питание в школах, стипендия 2 × 50 000 ₽ в год.', 'Запрет политической пропаганды и наказаний за мнение. Выбор учебников вместо единого учебника истории.', 'Обществознание с 6 класса, москвоведение, МХК, «Основы мировых религиозных культур». Без НВП.', 'Аудит бумажной нагрузки на учителей.', 'Школьное и студенческое самоуправление, бесплатные секции и мастерские, инклюзивное образование.']],
+    ['Социальная политика', ['Досуговые центры и соцтакси для людей самого старшего возраста.', 'Непрерывная реабилитация, сопровождающий и няня для людей с инвалидностью и их семей.', 'Единая система кризисной помощи пострадавшим от домашнего насилия.', 'Анонимная и бесплатная психологическая и психиатрическая помощь.', 'Приюты для бездомных в каждом округе, помощь без документов. Реабилитация вернувшихся участников СВО и поддержка их семей.', 'Деньги НКО — в первую очередь социальным организациям.']],
+    ['Культура', ['Прекратить запреты книг, спектаклей и выставок, не призывающих к ненависти и насилию.', 'Фонд искусств — гильдия профессионалов распределяет гранты вместо чиновников.', 'Худруков назначают попечительские советы: треть — от Фонда, треть — от спонсоров, треть — от коллектива.']],
+    ['СМИ', ['Упразднить Департамент СМИ и рекламы.', 'Городские СМИ становятся общественными, ими управляет Московский совет общественного вещания и печати.', 'В совете — равное число выдвиженцев от каждой фракции Мосгордумы, председатель — по жребию.', 'Отмена цензуры, отчёты о расходах — в открытом доступе.']],
+    ['Экология', ['Вернуть статус ООПТ природным территориям.', 'Не меньше пяти новых деревьев за каждое срубленное.', 'Строгие стандарты выбросов, зелёные полосы вдоль магистралей.', 'Луга вместо газонов, очистка рек и прудов.', 'Переработка мусора вместо мусоросжигания, меньше шума и ночной подсветки.'], 'В 2021 году, по данным в программе, в Москве срубили 160,2 тыс. деревьев, а посадили 19,9 тыс.'],
+    ['Строительная политика', ['Публичные обсуждения всех крупных проектов и Генплана, независимая экспертиза.', 'Стратегия развития Москвы — сейчас её у города нет.', 'Реновация через реконструкцию: утепление, новые сети и планировки вместо сноса.', 'Запрет сноса зданий до 1955 года и высоток в исторических районах.', 'Честный «город 15 минут»: несколько центров с работой, школами и поликлиниками рядом с домом.', 'Наземные переходы, лифты, надзор за доступной средой — у районов.']],
+    ['ЖКХ', ['Мораторий на рост тарифов до независимого аудита.', 'Единый формат квитанции без скрытых платежей.', 'Демонополизация поставщиков, решающий голос потребителей при утверждении тарифов.', 'Модернизация сетей за счёт инвестиций, а не тарифов; публичный реестр ремонтов.', 'Портал для жильцов: встречи с УК, консультации, шаблоны для смены УК.']],
+    ['Транспорт', ['Соединить Калининскую и Солнцевскую линии, вернуть МЦД-5, достроить Бирюлёвскую, Рублёво-Архангельскую и Троицкую.', 'Новые трамвайные маршруты и выделенные полосы, полный переход на электробусы.', 'Велополосы на проезжей части и велопарковки.', 'Перехватывающие парковки и тарифы по загруженности.', 'Лифты на всех станциях метро.']],
+    ['Преодоление сталинизма', ['Признать и осудить преступления советского режима, открыть архивы.', 'Перезахоронить Ленина, вынести органы власти из Кремля и сделать его открытым музеем.', 'Музей истории ГУЛАГа в центре Москвы.', 'Таблички «Последнего адреса» — под охрану государства.', 'Переименовать 11 станций метро и около 90 улиц, названных в честь организаторов террора. Ещё 3 станции и 32 улицы — на районные референдумы.'], 'Например: «Войковская» → «Балтийская», «Октябрьская» → «Якиманка», «Площадь Ильича» → «Рогожская».']
+  ];
+  var sh = '';
+  for (var s = 0; s < S.length; s++) {
+    var lis = '';
+    for (var j = 0; j < S[s][1].length; j++) lis += '<li>' + esc(S[s][1][j]) + '</li>';
+    sh += '<div class="sec rv"><button type="button" aria-expanded="false" aria-controls="sb' + s + '"><span class="n">' + (s < 9 ? '0' : '') + (s + 1) + '</span><span class="h">' + esc(S[s][0]) + '</span><span class="p" aria-hidden="true"></span></button><div class="body" id="sb' + s + '"><ul>' + lis + '</ul>' + (S[s][2] ? '<p class="q">' + esc(S[s][2]) + '</p>' : '') + '</div></div>';
+  }
+  $('secs').innerHTML = sh;
+  var sbs = document.querySelectorAll('.sec>button');
+  for (var i = 0; i < sbs.length; i++) sbs[i].addEventListener('click', function () {
+    var box = this.parentNode, o = box.className.indexOf(' open') < 0;
+    box.className = o ? box.className + ' open' : box.className.replace(' open', '');
+    this.setAttribute('aria-expanded', o ? 'true' : 'false');
+  });
+
+  /* ---------- Квиз ---------- */
+  var Q = [
+    ['Студентам — стипендия 100 000 ₽ в год', 1, 'Два платежа по 50 тысяч рублей. И такая же стипендия — студентам колледжей.'],
+    ['Мэра будет выбирать Мосгордума', 0, 'Мэра по-прежнему избирают все москвичи. Дума утверждает вице-мэра и министров и может их уволить.'],
+    ['Кремль станет открытым музеем', 1, 'Органы власти выезжают из Кремля, а его территория становится музеем для всех.'],
+    ['Тарифы ЖКХ поднимут, чтобы обновить сети', 0, 'Наоборот: мораторий на рост тарифов до независимого аудита. Модернизацию оплачивают инвестиции, а не жильцы.'],
+    ['Здания до 1955 года нельзя будет снести', 1, 'Программа предлагает законы, полностью запрещающие снос и искажение облика таких зданий.'],
+    ['Все пятиэтажки снесут быстрее', 0, 'Программа предлагает уходить от сноса к реконструкции: утеплять, менять сети и планировки.'],
+    ['Школьники будут ездить бесплатно', 1, 'Бесплатный проезд на всём городском транспорте, кроме такси, — для школьников и студентов.'],
+    ['Электросамокаты запретят', 0, 'Нет: для велосипедов и самокатов предлагают выделенные полосы на проезжей части и парковки.']
+  ];
+  var qi = 0, score = 0, answered = false;
+  function renderQ() {
+    var qz = $('quiz');
+    if (qi >= Q.length) {
+      var msg = score >= 7 ? 'Вы знаете программу лучше многих депутатов.' : score >= 4 ? 'Неплохо. Загляните в разделы выше — там всё подробно.' : 'Программа полна сюрпризов. Загляните в разделы выше.';
+      qz.innerHTML = '<div class="qres"><p class="kick">Ваш результат</p><span class="big">' + score + ' из ' + Q.length + '</span><p class="lead t">' + msg + '</p><div class="btns"><button type="button" class="btn" id="qShare">Поделиться</button><button type="button" class="btn sec" id="qAgain">Пройти ещё раз</button></div></div>';
+      $('qAgain').addEventListener('click', function () { qi = 0; score = 0; renderQ(); });
+      $('qShare').addEventListener('click', function () { share('Я прошёл квиз по программе «Яблока» для Москвы: ' + score + ' из ' + Q.length + '. А вы?'); });
+      return;
+    }
+    answered = false;
+    var q = Q[qi];
+    qz.innerHTML = '<div class="qtop"><div class="qbar"><i style="width:' + (qi / Q.length * 100) + '%"></i></div><span class="qcount">' + (qi + 1) + ' / ' + Q.length + '</span></div>' +
+      '<div class="qcard"><b>' + esc(q[0]) + '</b></div>' +
+      '<div class="qans"><button type="button" data-a="1">Есть</button><button type="button" data-a="0">Нет</button></div><div id="qfb"></div>';
+    var ab = qz.querySelectorAll('[data-a]');
+    for (var i = 0; i < ab.length; i++) ab[i].addEventListener('click', function () {
+      if (answered) return;
+      answered = true;
+      var a = +this.getAttribute('data-a'), ok = a === q[1];
+      if (ok) score++;
+      for (var j = 0; j < ab.length; j++) {
+        var v = +ab[j].getAttribute('data-a');
+        ab[j].className = v === q[1] ? 'ok' : (ab[j] === this ? 'no' : 'dim');
+      }
+      $('qfb').innerHTML = '<div class="qfb' + (ok ? '' : ' no') + '"><b>' + (ok ? 'Верно.' : 'Не совсем.') + ' ' + (q[1] ? 'Это есть в программе.' : 'Этого в программе нет.') + '</b><p>' + esc(q[2]) + '</p></div>' +
+        '<div style="margin-top:14px"><button type="button" class="btn" id="qNext">' + (qi + 1 < Q.length ? 'Дальше' : 'Результат') + '</button></div>';
+      $('qNext').addEventListener('click', function () { qi++; renderQ(); });
+    });
+  }
+  renderQ();
+
+  /* ---------- Поделиться ---------- */
+  var toastT;
+  function toast(t) { var el = $('toast'); el.textContent = t; el.className = 'toast on'; clearTimeout(toastT); toastT = setTimeout(function () { el.className = 'toast'; }, 2200); }
+  function share(text) {
+    var url = location.href.split('#')[0];
+    try { var su = new URLSearchParams(location.search).get('share'); if (su) url = su; } catch (e) {}
+    var data = { title: 'Москва. Новый взгляд', text: text || 'Программа «Яблока» для Москвы в одном интерактиве', url: url };
+    var full = data.text + ' ' + url;
+    function copy() {
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(full).then(function () { toast('Ссылка скопирована'); }, function () { toast(url); });
+      else toast(url);
+    }
+    if (navigator.share) { navigator.share(data).catch(function (e) { if (!e || e.name !== 'AbortError') copy(); }); return; }
+    copy();
+  }
+  $('share').addEventListener('click', function () { share(); });
+
+  /* ---------- Появление ---------- */
+  var rv = document.querySelectorAll('.rv');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) {
+      for (var i = 0; i < es.length; i++) if (es[i].isIntersecting) { es[i].target.className += ' in'; io.unobserve(es[i].target); }
+    }, { rootMargin: '0px 0px -8% 0px' });
+    for (var i = 0; i < rv.length; i++) io.observe(rv[i]);
+  } else {
+    for (var i = 0; i < rv.length; i++) rv[i].className += ' in';
+  }
+})();
+</script>
+<script src="hero.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Кремль для всех</title>
+<meta name="claude:search" content="Интерактивная 3D-история Московского Кремля: каким он был в 1913 и 1938 годах, какой он сейчас и каким может стать, если превратить его в открытый музей. Модель меняет эпохи шторкой, по ходу рассказа подсвечивает здания, а в конце можно собрать свой вариант Кремля из десяти идей и поделиться им. Ниже — некрополь у Кремлёвской стены, примеры из других стран и пункты программы.">
+<meta name="description" content="Каким был Кремль, какой он сейчас и каким может стать открытым музеем: 3D-модель в четырёх эпохах, идеи программы Московского «Яблока» и примеры из других стран. Соберите свой Кремль.">
+<meta name="robots" content="noindex, indexifembedded">
+<meta name="theme-color" content="#F6F4EE">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:site_name" content="Московское Яблоко">
+<meta property="og:title" content="Кремль для всех — каким может стать Кремль-музей">
+<meta property="og:description" content="3D-Кремль в четырёх эпохах: 1913, 1938, сегодня и проект открытого музея. Соберите свой вариант.">
+<meta property="og:image" content="https://doctortima.github.io/YABLOKO/kreml/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="artifact-thumbnail" href="og.jpg">
+<link rel="preload" href="fonts/gilroy/Gilroy-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/gilroy/Gilroy-Light.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="app.js" as="script">
+<style>
+@font-face{font-family:Gilroy;font-weight:300;font-display:swap;src:url(fonts/gilroy/Gilroy-Light.woff2) format("woff2")}
+@font-face{font-family:Gilroy;font-weight:800;font-display:swap;src:url(fonts/gilroy/Gilroy-ExtraBold.woff2) format("woff2")}
+:root{color-scheme:light;--bg:#F6F4EE;--ink:#18251E;--mut:#4E5751;--line:#DDD7C9;--g:#08803D;--gd:#066A32;--gl:#E3F1E7;--r:#8B1D3F;--rl:#F6E9EE;--sand:#EFEBE1;--hd:#202123;--w:#fff}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 17px/1.55 Gilroy,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,b,strong{font-weight:800}
+h2{font-size:clamp(32px,5vw,52px);line-height:1.05;margin:0 0 .4em;letter-spacing:-.01em}
+a{color:var(--g)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+/* Две раскладки:
+   «сбоку»  — от 900 px или любой экран шире, чем выше (квадрат, телефон боком): карточка слева, модель справа;
+   «снизу»  — вертикальные телефоны и планшеты: модель сверху, карточка снизу.
+   Те же условия — в src/main.js (SIDE). */
+.story{position:relative;display:grid;grid-template-columns:minmax(0,1fr);--pad:max(20px,4vw);--cw:min(440px,44vw);--bar:0px}
+/* сцена, шапка и карточки лежат в одной ячейке: шапка уходит вместе со сценой и не ложится на разделы ниже */
+.hud,#stage,.chs{grid-area:1/1;align-self:start}
+@supports (height:100svh){.story{--bar:calc(100vh - 100svh)}}
+#stage{position:-webkit-sticky;position:sticky;top:0;height:100vh;width:100%;overflow:hidden;background:linear-gradient(180deg,#e4e9e6 0%,#eef0ea 55%,#f6f4ee 100%);z-index:0}
+#poster{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;opacity:1;transition:opacity .7s}
+#stage.ready #poster{opacity:0}
+#cv{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:pan-y;opacity:0;transition:opacity .5s}
+#stage.ready #cv{opacity:1}
+@media (pointer:coarse){#cv{pointer-events:none}body.explore #cv{pointer-events:auto;touch-action:none}}
+.hud{position:-webkit-sticky;position:sticky;top:0;height:100vh;width:100%;z-index:5;pointer-events:none;overflow:hidden}
+.hud>*{pointer-events:auto}
+.hud::before{content:"";position:absolute;left:0;right:0;top:0;height:92px;background:linear-gradient(rgba(228,233,230,.98) 62%,rgba(228,233,230,0));pointer-events:none}
+.hud .top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;pointer-events:none}
+.top>*{pointer-events:auto}
+.logo{display:block;height:34px;width:auto;flex:none}
+#eras{display:flex;background:rgba(255,255,255,.94);border:1px solid var(--line);border-radius:999px;padding:4px;gap:2px}
+#eras button{border:0;background:none;border-radius:999px;padding:8px 14px;min-height:40px;font-weight:800;font-size:15px;line-height:1;color:var(--mut);white-space:nowrap}
+#eras button[aria-pressed=true]{background:var(--ink);color:#fff}
+#eras button[data-y="2030"][aria-pressed=true]{background:var(--g)}
+.tools{position:absolute;right:16px;bottom:calc(var(--bar) + 16px);display:flex;gap:8px;align-items:center;transition:opacity .2s}
+.tools.under{opacity:0;visibility:hidden;pointer-events:none}
+.tools button{background:#fff;border:1px solid var(--line);border-radius:999px;min-height:44px;padding:0 16px;font-weight:800;font-size:15px;white-space:nowrap}
+#zin,#zout{width:44px;padding:0;font-size:22px;line-height:1;display:none}
+body.explore #zin,body.explore #zout{display:block}
+#explore[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#labels{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;pointer-events:auto;border:0;background:#fff;color:var(--ink);font-weight:800;font-size:13px;line-height:1.2;padding:7px 11px;border-radius:10px;box-shadow:0 0 0 1.5px var(--g);white-space:nowrap}
+.lb::after{content:"";position:absolute;left:var(--sx,50%);top:calc(100% + 1px);width:2px;height:var(--st,7px);margin-left:-1px;background:var(--g);pointer-events:none}
+#ld{position:absolute;left:calc(50% + (var(--pad) + min(560px,46vw)) / 2);top:46%;transform:translate(-50%,-50%);width:min(300px,34vw);text-align:center;font-size:14px;line-height:1.35;color:var(--ink);background:rgba(255,255,255,.9);border-radius:14px;padding:14px 16px}
+#ld[hidden]{display:none}
+#ld i{display:block;height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:10px}
+#ldbar{display:block;height:100%;width:0;background:var(--g);transition:width .2s}
+html:not(.app) .card,html .ch.on .card{opacity:1}
+.nogl #ld i{display:none}
+.nogl .tools,.nogl #eras,.nogl .walk,.nogl .sw,.nogl .chips{display:none}
+.chs{position:relative;z-index:1;pointer-events:none}
+.ch{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:84px var(--pad) 32px}
+.card{pointer-events:auto;width:var(--cw);background:#fff;border-radius:18px;padding:24px 24px 22px;box-shadow:0 1px 0 var(--line),0 18px 40px rgba(24,37,30,.10);opacity:.55;transition:opacity .4s}
+.card h3{font-size:clamp(23px,2.9vw,32px);line-height:1.08;margin:.4em 0 .45em}
+.card p{margin:0 0 .75em;font-size:16px}
+.card>:last-child{margin-bottom:0}
+.tag{display:inline-block;font-weight:800;font-size:13px;line-height:1.25;padding:5px 10px;border-radius:999px;background:var(--sand);color:var(--mut)}
+.tag.prog{background:var(--g);color:#fff}
+.tag.idea{background:var(--rl);color:var(--r)}
+.card .q{border-left:3px solid var(--g);padding:2px 0 2px 12px;font-weight:800;font-size:16px;line-height:1.35;margin:0 0 .8em}
+.q small,.src{display:block;font-weight:300;font-size:13px;color:var(--mut);margin-top:4px}
+.src a{color:var(--mut)}
+.card .also{background:var(--gl);border-radius:12px;padding:10px 12px;font-size:15px}
+.hero .card{width:min(560px,46vw);padding:28px}
+.hero h1{font-size:clamp(34px,6vw,76px);line-height:.98;margin:.2em 0 .3em;letter-spacing:-.02em}
+.hero h1 span{color:var(--g)}
+.kick{font-weight:800;font-size:14px;line-height:1.35;color:var(--g)}
+.card .hint{font-size:14px;color:var(--mut)}
+.walk{display:block;width:100%;margin:0 0 14px;border:0;border-radius:999px;min-height:48px;padding:0 16px;background:var(--g);color:#fff;font-weight:800;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chips button{flex:1 1 40%;border:1px solid var(--line);background:#fff;border-radius:999px;min-height:42px;padding:0 13px;font-weight:800;font-size:14.5px}
+.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.sw{display:flex;background:var(--sand);border-radius:22px;padding:4px;margin:0 0 8px}
+.sw button{flex:1;border:0;background:none;border-radius:18px;min-height:42px;padding:4px 8px;font-weight:800;font-size:15px;line-height:1.15;color:var(--mut)}
+.sw button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(24,37,30,.18)}
+.sw button[data-top=eagle][aria-pressed=true]{background:var(--g);color:#fff}
+
+/* режимы: покрутить, прогулка по стене, музей */
+html.lock{overflow:hidden}
+body.explore .chs,body.walking .chs,body.touring .chs{visibility:hidden}
+body.explore .card{pointer-events:none}
+body.walking .tools,body.touring .tools,body.walking #eras,body.touring #eras{display:none}
+body.walking .hud::before,body.touring .hud::before{display:none}
+body.walking .logo,body.touring .logo{box-sizing:content-box;background:rgba(255,255,255,.94);border-radius:12px;padding:6px 10px}
+body.touring #cv{pointer-events:auto;touch-action:none;cursor:grab}
+#walkstop{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--bar) + 20px);width:min(440px,calc(100% - 24px));background:#fff;border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;box-shadow:0 10px 30px rgba(24,37,30,.2);font-weight:800;font-size:14px;line-height:1.25}
+#walkstop[hidden]{display:none}
+#walkstop i{grid-column:1;display:block;height:4px;background:var(--line);border-radius:4px;overflow:hidden}
+#walkbar{display:block;height:100%;width:0;background:var(--g)}
+#walkstop button{grid-row:1/3;grid-column:2;border:0;border-radius:999px;min-height:44px;padding:0 16px;background:var(--ink);color:#fff;font-weight:800}
+#tour{position:absolute;left:16px;bottom:calc(var(--bar) + 16px);width:var(--cw);max-height:calc(100% - var(--bar) - 32px);display:flex;flex-direction:column;background:#fff;border-radius:18px;padding:16px 18px 14px;box-shadow:0 14px 40px rgba(24,37,30,.28)}
+#tour[hidden]{display:none}
+.tourtop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;flex:none}
+#tourn{font-weight:800;font-size:13px;color:var(--g);font-variant-numeric:tabular-nums;white-space:nowrap}
+#tourx{border:0;background:var(--sand);border-radius:999px;min-height:40px;padding:0 14px;font-weight:800;font-size:13.5px;white-space:nowrap}
+#tour h3{margin:0 0 6px;font-size:23px;line-height:1.1;flex:none}
+#tour p{margin:0 0 12px;font-size:15.5px;line-height:1.45;min-height:5.8em;overflow-y:auto}
+.tournav{display:flex;align-items:center;gap:8px;flex:none}
+.tournav button{border:0;border-radius:999px;min-height:46px;padding:0 16px;font-weight:800;font-size:15px;background:var(--sand);white-space:nowrap}
+.tournav button:disabled{opacity:.35;cursor:default}
+#tournx{background:var(--g);color:#fff;margin-left:auto}
+#tourauto[aria-pressed=true]{background:var(--ink);color:#fff}
+#tourdots{display:flex;gap:4px;margin:0 0 12px;flex:none}
+#tourdots i{flex:1;height:4px;border-radius:4px;background:var(--line)}
+#tourdots i.on{background:var(--g)}
+#info{position:fixed;right:16px;bottom:76px;z-index:20;width:min(400px,46vw);max-height:calc(100vh - 170px);overflow-y:auto;background:#fff;border-radius:18px;padding:18px 20px 16px;box-shadow:0 20px 60px rgba(24,37,30,.25)}
+#info[hidden]{display:none}
+#info h3{margin:0 44px 4px 0;font-size:21px;line-height:1.15}
+#infod{font-size:14px;color:var(--mut);margin:0 0 8px}
+#infoh{margin:0;font-size:15.5px;line-height:1.5}
+#infox{position:absolute;right:10px;top:10px;width:44px;height:44px;border:0;background:var(--sand);border-radius:50%;font-size:22px;line-height:1}
+#info small{display:block;margin-top:10px;font-size:12.5px;line-height:1.4;color:var(--mut)}
+
+/* «снизу»: вертикальные телефоны и планшеты */
+@media (max-width:559.98px),(max-width:899.98px) and (max-aspect-ratio:999/1000){
+ .story{--pad:12px;--cw:100%}
+ .ch{align-items:flex-end;justify-content:center;padding:56vh 12px 16px;padding-top:56svh}
+ .ch.hero{padding-top:42vh;padding-top:42svh}
+ .card,.hero .card{width:min(600px,100%);padding:18px 18px 16px;border-radius:16px;opacity:0}
+ .card p{font-size:15.5px}
+ .hero h1{font-size:clamp(38px,11.5vw,72px)}
+ .hud::before{height:76px}
+ .hud .top{padding:10px 12px;gap:8px}
+ .logo{height:28px}
+ #eras button{padding:8px 10px;font-size:14px}
+ .tools{top:66px;bottom:auto;right:12px}
+ .tools button{min-height:42px;font-size:14px;padding:0 14px}
+ #zin,#zout{width:42px;padding:0}
+ .lb{font-size:12.5px;padding:6px 9px}
+ #ld{left:50%;top:25vh;top:25svh;width:min(280px,76vw)}
+ #tour{left:8px;right:8px;width:auto;max-width:600px;margin:0 auto;bottom:calc(var(--bar) + 8px);max-height:58%;padding:12px 14px}
+ #tour h3{font-size:20px}
+ #tour p{font-size:14.5px;min-height:7.3em}
+ .tournav button{padding:0 14px}
+ #info{left:12px;right:12px;bottom:12px;width:auto;max-width:600px;margin:0 auto;max-height:70vh}
+}
+@media (max-width:379.98px){
+ .logo{height:22px}
+ #eras{padding:3px;gap:0}
+ #eras button{padding:8px 7px;font-size:13px}
+ .hero h1{font-size:36px}
+ .chips button{padding:0 10px;font-size:13.5px}
+ .sw button{font-size:13.5px}
+}
+/* «сбоку» на узких экранах: квадрат, маленький планшет, телефон боком */
+@media (min-width:560px) and (max-width:1023.98px) and (min-aspect-ratio:1/1){
+ .story{--pad:16px}
+ .card,.hero .card{padding:18px 18px 16px;border-radius:16px}
+ .card p,.card .q{font-size:15px;line-height:1.45}
+ .card .also{font-size:14px}
+ .sw button,.chips button{font-size:13.5px}
+ .chips button{padding:0 10px}
+ .tournav{gap:6px}
+ .tournav button{padding:0 11px;font-size:13.5px}
+ #tour{padding:14px}
+ #tour p{font-size:14.5px}
+}
+/* низкие экраны: телефон боком */
+@media (min-width:560px) and (max-height:520px){
+ .hud::before{height:62px}
+ .hud .top{padding:8px 12px}
+ .logo{height:26px}
+ #eras{padding:3px}
+ #eras button{min-height:34px;padding:6px 11px;font-size:14px}
+ .ch{padding-top:60px;padding-bottom:12px}
+ .card,.hero .card{padding:14px 16px}
+ .card p,.card .q{font-size:14px;line-height:1.42}
+ .card h3{font-size:20px}
+ .hero h1{font-size:34px}
+ .kick{font-size:12.5px}
+ .tools{right:12px;bottom:calc(var(--bar) + 10px)}
+ .tools button{min-height:40px;font-size:14px;padding:0 13px}
+ #zin,#zout{width:40px;padding:0}
+ .lb{font-size:12px;padding:5px 9px}
+ #ld{width:min(230px,32vw);padding:10px 12px;font-size:13px}
+ #tour{left:10px;bottom:calc(var(--bar) + 10px);max-height:calc(100% - var(--bar) - 20px);padding:10px 14px}
+ #tour h3{font-size:18px}
+ #tour p{font-size:13.5px;line-height:1.38;margin-bottom:8px;min-height:3em}
+ .tourtop{margin-bottom:6px}
+ #tourdots{margin-bottom:8px}
+ .tournav button{min-height:40px;padding:0 12px;font-size:14px}
+ #tourx{min-height:34px}
+ body.touring .logo{display:none}
+ #walkstop{bottom:calc(var(--bar) + 10px)}
+ #info{bottom:10px;right:10px;max-height:calc(100vh - 76px);padding:14px 16px}
+}
+/* очень большие экраны */
+@media (min-width:2000px) and (min-height:1000px){
+ .story{--cw:520px}
+ .card p,.card .q{font-size:18px}
+ .card h3{font-size:38px}
+ .hero .card{width:680px}
+ .lb{font-size:15px}
+}
+</style>
+
+<div class="story">
+ <div class="hud">
+  <div class="top">
+   <img class="logo" src="assets/yabloko-logo-dark.png" alt="Яблоко" width="204" height="56">
+   <div id="eras" role="group" aria-label="Эпоха">
+    <button type="button" data-y="1913" aria-pressed="false">1913</button>
+    <button type="button" data-y="1938" aria-pressed="false">1938</button>
+    <button type="button" data-y="2026" aria-pressed="true">Сегодня</button>
+    <button type="button" data-y="2030" aria-pressed="false">Проект</button>
+   </div>
+  </div>
+  <div id="walkstop" hidden><span id="walkcap">Прогулка по стене · 2,2 км</span><i><b id="walkbar"></b></i><button type="button">Остановить</button></div>
+  <div id="tour" hidden role="region" aria-label="Прогулка по музею">
+   <div class="tourtop"><span id="tourn">1 / 10</span><button type="button" id="tourx">Выйти из музея</button></div>
+   <div id="tourdots"></div>
+   <h3 id="tourt"></h3>
+   <p id="tourd"></p>
+   <div class="tournav"><button type="button" id="tourp" aria-label="Назад">←</button><button type="button" id="tourauto" aria-pressed="false">Автопоказ</button><button type="button" id="tournx">Дальше →</button></div>
+  </div>
+  <div class="tools">
+   <button type="button" id="zout" aria-label="Отдалить">−</button>
+   <button type="button" id="zin" aria-label="Приблизить">+</button>
+   <button type="button" id="explore" aria-pressed="false">Покрутить модель</button>
+  </div>
+ </div>
+ <div id="stage">
+  <picture><source media="(max-width:559.98px),(max-width:899.98px) and (max-aspect-ratio:999/1000)" srcset="poster-m.webp"><img id="poster" src="poster.webp" alt="" aria-hidden="true"></picture>
+  <canvas id="cv" role="img" aria-label="3D-модель Московского Кремля"></canvas>
+  <div id="labels"></div>
+  <div id="ld" role="status"><i><b id="ldbar"></b></i><span id="ldtxt">Загружаем 3D-модель Кремля…</span></div>
+ </div>
+
+ <div class="chs">
+
+  <section class="ch hero on" data-epoch="2026" data-cam="hero">
+   <div class="card">
+    <div class="kick">Москва. Новый взгляд · программа Московского «Яблока»</div>
+    <h1>Кремль <span>для&nbsp;всех</span></h1>
+    <p>Главная крепость страны до сих пор живёт как закрытый город: внутри работают президент, его полк и охрана, а москвичей пускают по билетам и не везде.</p>
+    <p>Программа «Яблока» предлагает вывести из Кремля органы власти и сделать всю его территорию открытым музеем. Ниже — каким Кремль был, какой он сейчас и каким может стать.</p>
+    <p class="hint">Листайте вниз. Эпохи можно переключать вверху, любое здание — нажать.</p>
+   </div>
+  </section>
+
+  <section class="ch" data-epoch="1913" data-cam="east" data-hl="45,48,50,114" data-lb="45:Чудов монастырь;48:Вознесенский монастырь;50:Малый Николаевский дворец;114:Памятник Александру II">
+   <div class="card">
+    <span class="tag">История · 1913</span>
+    <h3>До революции Кремль был частью города</h3>
+    <p>За стенами стояли два монастыря, Чудов и Вознесенский, Малый Николаевский дворец, памятник Александру II, соборы, жилые и служебные корпуса. Сюда входили без пропусков.</p>
+    <p>До 1917 года в Кремле был 31 храм, после остались 14. Из 54 других построек новая власть снесла 26.</p>
+    <span class="src">Подсчёт — <a href="https://aif.ru/realty/city/1308152" target="_blank" rel="noopener">«Аргументы и факты»</a></span>
+   </div>
+  </section>
+
+  <section class="ch" data-epoch="1938" data-cam="east" data-hl="58,70" data-lb="58:14-й корпус;70:Мавзолей">
+   <div class="card">
+    <span class="tag">История · 1938</span>
+    <h3>Снести и закрыть</h3>
+    <p>В 1918 году в Кремль въехало советское правительство, и крепость закрылась для горожан. В 1929–1930 годах снесли оба монастыря и Малый Николаевский дворец, в 1932–1934 годах на их месте построили 14-й корпус.</p>
+    <p>В 1935 году с башен сняли двуглавых орлов и отправили на переплавку. Обычных посетителей пустили в Кремль только в 1955 году, тогда билеты были бесплатными.</p>
+    <span class="src">Источники: <a href="https://aif.ru/society/history/v_kremle_-_nakopali_v_glavnom_meste_rossii_prodolzhayutsya_raskopki" target="_blank" rel="noopener">АиФ</a>, <a href="https://www.mos.ru/news/item/76935073/" target="_blank" rel="noopener">mos.ru</a></span>
+   </div>
+  </section>
+
+  <section class="ch" data-epoch="2026" data-cam="senate" data-hl="41,40,108" data-lb="41:Сенат — кабинет президента;40:Арсенал — казармы полка;108:Археологические окна">
+   <div class="card">
+    <span class="tag">Сегодня</span>
+    <h3>Полуоткрытая крепость</h3>
+    <p>В Сенате — рабочий кабинет президента. В Арсенале стоит Президентский полк, вход туда закрыт. Туристы ходят по билетам и по отведённым маршрутам, а большая часть территории остаётся служебной.</p>
+    <p>14-й корпус разобрали в 2016 году. Археологи нашли под ним вещи XII–XIV веков, на месте корпуса разбили сквер с «археологическими окнами».</p>
+    <span class="src">Источники: <a href="https://lenta.ru/articles/2017/03/19/towers/" target="_blank" rel="noopener">«Лента.ру»</a>, <a href="https://www.rbc.ru/rbcfreenews/572d7e8a9a7947f08b9a1cce" target="_blank" rel="noopener">РБК</a></span>
+   </div>
+  </section>
+
+  <section class="ch" data-epoch="2030" data-cam="senate" data-ft="open" data-hl="41,40,38,42" data-lb="41:Сенат — музей;40:Арсенал — музей;38:Большой Кремлёвский дворец">
+   <div class="card">
+    <span class="tag prog">В программе «Яблока»</span>
+    <h3>Власть уезжает, Кремль остаётся городу</h3>
+    <p class="q">«Вывести резиденцию и администрацию президента из Кремля и сделать его открытым музеем»<small>Программа «Москва. Новый взгляд», раздел «Преодоление сталинизма»</small></p>
+    <p>Сенат, Арсенал и дворцы становятся залами одного музея. Вход на территорию — свободный, билеты — только в музейные здания, как в Нижегородском кремле.</p>
+    <p class="also">Так сделали в Праге: с 1990 года президент Вацлав Гавел открывал людям двор за двором Пражского Града, где сам и работал.</p>
+   </div>
+  </section>
+
+  <section class="ch" data-epoch="2030" data-cam="walls" data-ft="walls" data-hl="201,202,203" data-lb="201:Променад на стене">
+   <div class="card">
+    <span class="tag idea">Идея для обсуждения</span>
+    <h3>Променад на стене</h3>
+    <button type="button" class="walk" id="walkbtn">Пройти по стене</button>
+    <p>Кремлёвская стена тянется на 2,2 километра, и с неё видно реку, Красную площадь и Замоскворечье. Сделать часть стены пешеходной предлагал ещё комендант Кремля в 2014 году.</p>
+    <p>В проекте по боевому ходу идёт новый настил: он лежит поверх кладки и не крепится к ней. С внутренней стороны стоит стеклянное ограждение без стоек. Шесть стеклянных балконов служат точками для фото, четыре лифта поднимают наверх коляски.</p>
+    <p class="also">По стенам уже гуляют в Нижнем Новгороде, где открыты все 2 километра, а также в Туле, Пскове и Великом Новгороде.</p>
+    <span class="src">Источники: <a href="https://lenta.ru/news/2014/08/11/kremlin/" target="_blank" rel="noopener">«Лента.ру», 2014</a>, <a href="https://t-j.ru/nizhny-novgorod-kremlin-guide/" target="_blank" rel="noopener">«Т—Ж»</a></span>
+   </div>
+  </section>
+
+  <section class="ch" data-epoch="2030" data-cam="monast" data-ft="domes" data-hl="204,46,48" data-lb="204:Археологический павильон;46:Чудов собор;48:Вознесенский монастырь">
+   <div class="card">
+    <span class="tag idea">Идея для обсуждения</span>
+    <h3>Один стеклянный зал над раскопом</h3>
+    <p>В 2014 году восстановить Чудов и Вознесенский монастыри предлагал Владимир Путин, но от идеи отказались. Сейчас на месте 14-го корпуса строят подземный музей на фундаментах Чудова собора.</p>
+    <p>Предложение: накрыть весь раскоп одним стеклянным залом, 91 на 46 метров, на месте снесённого корпуса. Кровля тоже стеклянная, над фундаментами идут мостки, к Ивановской площади спускается лестница-амфитеатр. Рядом в панораму возвращаются объёмы двух соборов.</p>
+    <p class="also">В Вильнюсе дворец великих князей отстроили над подлинными фундаментами, а раскопанные стены стали частью экспозиции.</p>
+    <span class="src">Источники: <a href="https://ura.news/news/1052230789" target="_blank" rel="noopener">URA.RU</a>, <a href="https://realty.rbc.ru/news/5d6e68319a7947046f2926b0" target="_blank" rel="noopener">РБК</a>, <a href="https://www.valdovurumai.lt/en/palace-history/" target="_blank" rel="noopener">музей Вильнюса</a></span>
+   </div>
+  </section>
+
+  <section class="ch" data-epoch="2030" data-cam="arsenal" data-ft="memory" data-hl="95" data-lb="95:Музей истории ГУЛАГа">
+   <div class="card">
+    <span class="tag prog">В программе «Яблока»</span>
+    <h3>Музей истории ГУЛАГа в Арсенале</h3>
+    <button type="button" class="walk" id="tourbtn">Войти в музей</button>
+    <p class="q">«Музей истории ГУЛАГа в центре Москвы — например, на месте Мавзолея или в Кремле»<small>Программа «Москва. Новый взгляд»</small></p>
+    <p>В феврале 2026 года стало известно, что московский Музей истории ГУЛАГа превращают в Музей памяти жертв геноцида советского народа. Московское «Яблоко» требует сохранить самостоятельный музей.</p>
+    <p>В проекте музей «Право на имя» занимает двор Арсенала под стеклянной кровлей. Внутри шесть залов: «Имя», «Решение», «Этап», «Письмо», «Пересмотр» и «Поиск». За ними — галерея предметов, лекторий и читальня.</p>
+    <p class="also">Свой внутренний двор накрыл стеклом Британский музей в 2000 году. Так получился крытый зал для всех.</p>
+    <span class="src">Источники: <a href="https://www.yabloko.ru/regnews/Moscow/2026/02/20" target="_blank" rel="noopener">yabloko.ru</a>, <a href="https://bigenc.ru/c/bol-shoi-terror-2d5d21" target="_blank" rel="noopener">БРЭ, «Большой террор»</a>, <a href="https://www.consultant.ru/document/cons_doc_LAW_1619/" target="_blank" rel="noopener">закон о реабилитации 1991 года</a>, <a href="https://booksite.ru/varlam/main_01.htm" target="_blank" rel="noopener">биография Шаламова</a>, <a href="https://www.azbyka.ru/otechnik/Istorija_Tserkvi/gulag-glavnoe-upravlenie-lagerej-1918-1960/" target="_blank" rel="noopener">справочник «ГУЛАГ. 1917–1960»</a></span>
+   </div>
+  </section>
+
+  <section class="ch" data-epoch="2030" data-cam="red" data-ft="graves" data-hl="70,208" data-lb="70:Мавзолей — музей;208:Стелы на месте могил">
+   <div class="card">
+    <span class="tag prog">В программе «Яблока»</span>
+    <h3>Ленин похоронен, Мавзолей остаётся</h3>
+    <p class="q">«Перезахоронить Ленина, постепенно перенести некрополь у Кремлёвской стены на кладбища»<small>Программа «Москва. Новый взгляд»</small></p>
+    <p>По опросу ВЦИОМ в январе 2024 года 30% россиян хотят перезахоронить Ленина как можно скорее и ещё 27% — позже.</p>
+    <p>Здание Мавзолея никто не сносит: это памятник архитектуры Алексея Щусева, в нём открывается музей. На месте двенадцати могил за ним встают стеклянные стелы, где написано, кто здесь лежал и что сделал. <a href="#necro">Все двенадцать — ниже</a>.</p>
+    <p class="also">В Праге мавзолей Готвальда закрыли в 1962 году. Сам мемориал на Виткове стоит, в его подземных залах работает выставка о культе личности.</p>
+    <span class="src">Источники: <a href="https://ria.ru/20240119/lenin-1922302977.html" target="_blank" rel="noopener">РИА Новости</a>, <a href="https://www.visitczechia.com/ru-RU/Things-to-Do/Places/Culture/Museums-and-Galleries/c-prague-national-memorial-vitkov" target="_blank" rel="noopener">VisitCzechia</a></span>
+   </div>
+  </section>
+
+  <section class="ch" data-epoch="2030" data-cam="eagle" data-ft="eagles">
+   <div class="card">
+    <span class="tag prog">В программе «Яблока»</span>
+    <h3>Орлы вместо звёзд</h3>
+    <div class="sw" id="topsw" role="group" aria-label="Что на шпиле"><button type="button" data-top="star" aria-pressed="false">Сейчас: звезда</button><button type="button" data-top="eagle" aria-pressed="true">Проект: орёл</button></div>
+    <div class="chips" id="towers" role="group" aria-label="Башня"><button type="button" data-tower="13" aria-pressed="true">Спасская</button><button type="button" data-tower="15" aria-pressed="false">Никольская</button><button type="button" data-tower="18" aria-pressed="false">Троицкая</button><button type="button" data-tower="21" aria-pressed="false">Боровицкая</button></div>
+    <p class="q">«Снять советские символы с дореволюционных зданий и вернуть им историческую атрибутику»<small>Программа «Москва. Новый взгляд»</small></p>
+    <p>Двуглавые орлы стояли на четырёх башнях с XVII века. В октябре 1935 года их сняли и отправили на переплавку, а 24–27 октября на шпили подняли первые звёзды. Через два года их заменили нынешними, из рубинового стекла.</p>
+    <p>Орёл на модели — собирательный образ: две головы, три короны, скипетр и держава. Каким он был на каждой башне, нужно восстанавливать по фотографиям и архивам. С Водовзводной башни, где орла не было, звезда просто снимается.</p>
+    <span class="src">Источник: <a href="https://www.mos.ru/news/item/81659073/" target="_blank" rel="noopener">mos.ru</a></span>
+   </div>
+  </section>
+
+  <section class="ch" data-epoch="2030" data-cam="fair" data-ft="fair" data-hl="206,207" data-lb="206:Ёлка на Соборной;207:Каток и ярмарка">
+   <div class="card">
+    <span class="tag idea">Идея для обсуждения</span>
+    <h3>Ёлка на Соборной, каток на Ивановской</h3>
+    <p>Главную ёлку страны каждый декабрь ставят на Соборной площади Кремля. В проекте вокруг неё встаёт кольцо из восьми домиков, входы в соборы остаются свободными.</p>
+    <p>На Ивановской площади открывается каток со стеклянным бортом, по обе стороны от него — два ряда ярмарочных домиков, рядом стеклянный павильон-чайная. Всё сборное: весной площади снова свободны.</p>
+    <p class="also">Так живут рождественские рынки на Ратушной площади Вены и Староместской площади Праги.</p>
+    <span class="src">Источник: <a href="https://www.rbc.ru/life/news/694a68ac9a79475f7ea22cda" target="_blank" rel="noopener">РБК</a></span>
+   </div>
+  </section>
+
+  <section class="ch build" data-epoch="2030" data-cam="build" data-ft="user">
+   <div class="card">
+    <span class="tag prog">Ваш вариант</span>
+    <h3>Соберите свой Кремль</h3>
+    <p>Включайте и выключайте идеи — модель меняется сразу. Потом поделитесь своим вариантом.</p>
+    <div id="build">
+     <style>
+      #ideas{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+      #ideas label{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:9px 10px;border-radius:12px;background:var(--bg);cursor:pointer;font-size:15px;line-height:1.3}
+      #ideas input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--g)}
+      #ideas b{display:block;font-size:15px}
+      #ideas small{display:block;color:var(--mut);font-size:13px}
+      .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+      .btn{border:0;border-radius:999px;min-height:44px;padding:0 16px;font-weight:800;font-size:15px;background:var(--g);color:#fff}
+      .btn.l{background:var(--sand);color:var(--ink)}
+      #count{font-weight:800;font-size:15px;margin-right:auto}
+      #sharebox{width:100%;margin-top:8px;font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px}
+     </style>
+     <ul id="ideas">
+      <li><label><input type="checkbox" id="i-open" value="open" data-short="власть уезжает, весь Кремль — музей" checked><span><b>Власть уезжает, Кремль — музей</b><small>В программе</small></span></label></li>
+      <li><label><input type="checkbox" id="i-walls" value="walls" data-short="променад на стене со стеклянным ограждением" checked><span><b>Променад на стене</b><small>Идея для обсуждения · стекло, точки для фото, лифты</small></span></label></li>
+      <li><label><input type="checkbox" id="i-monast" value="monast" data-short="Чудов и Вознесенский монастыри" checked><span><b>Объёмы Чудова и Вознесенского монастырей</b><small>Идея для обсуждения</small></span></label></li>
+      <li><label><input type="checkbox" id="i-domes" value="domes" data-short="стеклянный павильон над раскопом" checked><span><b>Стеклянный павильон над раскопом</b><small>Идея для обсуждения</small></span></label></li>
+      <li><label><input type="checkbox" id="i-memory" value="memory" data-short="музей ГУЛАГа в Арсенале" checked><span><b>Музей ГУЛАГа в Арсенале</b><small>В программе</small></span></label></li>
+      <li><label><input type="checkbox" id="i-lenin" value="lenin" data-short="Ленин похоронен, в Мавзолее — музей" checked><span><b>Перезахоронить Ленина</b><small>В программе · здание Мавзолея остаётся музеем</small></span></label></li>
+      <li><label><input type="checkbox" id="i-graves" value="graves" data-short="некрополь — на кладбища, у стены — честная экспозиция" checked><span><b>Некрополь — на кладбища</b><small>В программе · на месте могил — стелы</small></span></label></li>
+      <li><label><input type="checkbox" id="i-eagles" value="eagles" data-short="орлы вместо звёзд" checked><span><b>Орлы вместо звёзд</b><small>В программе</small></span></label></li>
+      <li><label><input type="checkbox" id="i-fair" value="fair" data-short="ёлка на Соборной, каток и ярмарка на Ивановской" checked><span><b>Ёлка на Соборной, каток на Ивановской</b><small>Идея для обсуждения</small></span></label></li>
+      <li><label><input type="checkbox" id="i-alex" value="alex" data-short="памятник Александру II" checked><span><b>Вернуть памятник Александру II</b><small>Идея для обсуждения · открыт в 1898, разобран к 1928</small></span></label></li>
+     </ul>
+     <div class="row"><span id="count">10 из 10</span><button type="button" class="btn l" id="all">Все</button><button type="button" class="btn l" id="none">Ничего</button></div>
+     <div class="row" style="margin-top:10px">
+      <button type="button" class="btn" id="tg">Отправить в Telegram</button>
+      <button type="button" class="btn" id="vk">ВКонтакте</button>
+      <button type="button" class="btn l" id="copy">Скопировать текст и ссылку</button>
+     </div>
+     <textarea id="sharebox" rows="5" hidden aria-label="Текст для отправки"></textarea>
+    </div>
+   </div>
+  </section>
+
+ </div>
+</div>
+
+<div id="info" hidden role="dialog" aria-labelledby="infot">
+ <button type="button" id="infox" aria-label="Закрыть">×</button>
+ <h3 id="infot"></h3>
+ <p id="infod"></p>
+ <p id="infoh"></p>
+ <small>Исторические справки — из атласа DGC.Interactive «Кремль и Зарядье». Утраченные и проектные здания показаны приблизительно.</small>
+</div>
+
+<style>
+.band{padding:72px max(20px,4vw);max-width:1240px;margin:0 auto}
+.lead{font-size:19px;max-width:760px;margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:14px}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:14px;margin:0 0 32px}
+.nums div{background:var(--w);border-radius:16px;padding:18px}
+.nums b{display:block;font-size:44px;line-height:1;color:var(--r)}
+.nums span{font-size:15px;color:var(--mut)}
+.pc{background:var(--w);border-radius:16px;padding:18px 18px 16px}
+.pc h3{margin:0;font-size:20px;line-height:1.15}
+.pc .y{font-size:14px;color:var(--mut);margin:2px 0 8px}
+.pc p{margin:0;font-size:15.5px}
+.dark{background:var(--hd);color:#f3f1ea}
+.dark .band{padding-top:80px;padding-bottom:80px}
+.dark .pc{background:#2c2e30}
+.dark .pc .y{color:#b9b6ad}
+.dark .pc .take{color:#9fd8b2}
+.take{display:block;margin-top:8px;font-weight:800;font-size:14px;color:var(--g)}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.tl li{display:grid;grid-template-columns:88px minmax(0,1fr);gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.tl li b:first-child{font-size:26px;line-height:1;color:var(--g)}
+.tl p{margin:0}
+.prog{background:var(--g);color:#fff}
+.prog .band{padding-top:80px;padding-bottom:80px}
+.prog blockquote{margin:0;background:rgba(255,255,255,.1);border-radius:16px;padding:18px 20px;font-weight:800;font-size:19px;line-height:1.3}
+.prog blockquote small{display:block;font-weight:300;font-size:14px;margin-top:6px;opacity:.85}
+.prog a{color:#fff}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.cta a{display:inline-flex;align-items:center;min-height:48px;padding:10px 20px;border-radius:26px;line-height:1.25;background:#fff;color:var(--gd);font-weight:800;text-decoration:none}
+.cta a.o{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+footer{font-size:13px;color:var(--mut);padding:24px max(20px,4vw) 48px;max-width:1240px;margin:0 auto}
+</style>
+
+<section id="necro">
+ <div class="band">
+  <h2>Кто лежит у Кремлёвской стены</h2>
+  <p class="lead">Некрополь появился в ноябре 1917 года, когда на Красной площади в братских могилах похоронили красногвардейцев и солдат, погибших в октябрьских боях в Москве. Последним здесь похоронили Константина Черненко в марте 1985 года. Программа предлагает постепенно перенести захоронения на кладбища. В проекте на их месте стоят стелы с рассказом, кто здесь лежал и что сделал, а здание Мавзолея остаётся и становится музеем.</p>
+  <div class="nums">
+   <div><b>115</b><span>урн с прахом в нишах стены</span></div>
+   <div><b>12</b><span>отдельных могил за Мавзолеем</span></div>
+   <div><b>1924</b><span>год, с которого тело Ленина лежит в Мавзолее</span></div>
+   <div><b>57%</b><span>россиян за перезахоронение Ленина сейчас или позже, ВЦИОМ, 2024</span></div>
+  </div>
+  <div class="grid" id="graves"></div>
+  <p class="lead" style="margin-top:28px">В нишах стены лежат очень разные люди. Здесь урна Юрия Гагарина. Здесь урна Сергея Королёва, которого в 1938 году арестовали и осудили. Здесь же урна Андрея Вышинского, прокурора показательных процессов 1936–1938 годов.</p>
+  <p class="src">Источники: <a href="https://www.rbc.ru/life/news/67cac3759a7947fc05e586a8" target="_blank" rel="noopener">РБК</a>, <a href="https://wciom.ru/analytical-reviews/analiticheskii-obzor/sto-let-bez-lenina" target="_blank" rel="noopener">ВЦИОМ</a>, Большая российская энциклопедия. Цифра 681 692 — по данным энциклопедии о Большом терроре.</p>
+ </div>
+</section>
+
+<section class="dark" id="world">
+ <div class="band">
+  <h2>Как это сделали другие</h2>
+  <p class="lead">Дворцы власти становились музеями, крепости открывали свои стены, а мавзолеи закрывали и находили им новую роль. Вот что можно взять для Москвы.</p>
+  <div class="grid" id="cases"></div>
+ </div>
+</section>
+
+<section id="history">
+ <div class="band">
+  <h2>Кто уже предлагал открыть Кремль</h2>
+  <p class="lead">Идея не новая. Её не раз поднимали власти, градозащитники и журналисты, но каждый раз доводили до половины.</p>
+  <ol class="tl" id="tl"></ol>
+ </div>
+</section>
+
+<section class="prog" id="program">
+ <div class="band">
+  <h2>Что об этом в программе</h2>
+  <p class="lead">Раздел «Преодоление сталинизма» программы Московского «Яблока» «Москва. Новый взгляд». Цитаты дословные.</p>
+  <div class="grid">
+   <blockquote>Вывести резиденцию и администрацию президента из Кремля и сделать его открытым музеем.<small>Кремль и Красная площадь</small></blockquote>
+   <blockquote>Перезахоронить Ленина, постепенно перенести некрополь у Кремлёвской стены на кладбища.<small>Кремль и Красная площадь</small></blockquote>
+   <blockquote>Памятники Ленину и другим вождям — в «Музеон» или другой парк-музей.<small>Кремль и Красная площадь</small></blockquote>
+   <blockquote>Снять советские символы с дореволюционных зданий и вернуть им историческую атрибутику.<small>Кремль и Красная площадь</small></blockquote>
+   <blockquote>Музей истории ГУЛАГа в центре Москвы — например, на месте Мавзолея или в Кремле.<small>Память</small></blockquote>
+   <blockquote>«На главной площади нашей страны не должны находиться тела палачей народов России».<small>Заявление председателя партии «Яблоко», <a href="https://www.yabloko.ru/news/2011/01/21" target="_blank" rel="noopener">21 января 2011</a></small></blockquote>
+  </div>
+  <div class="cta">
+   <a href="https://doctortima.github.io/YABLOKO/moskva/" target="_blank" rel="noopener">Вся программа «Москва. Новый взгляд»</a>
+   <a class="o" href="https://t.me/yabloko_msk_volunteers_bot" target="_blank" rel="noopener">Стать волонтёром</a>
+   <a class="o" href="https://www.yabloko.ru/socialmedia" target="_blank" rel="noopener">Подписаться на «Яблоко»</a>
+  </div>
+ </div>
+</section>
+
+<footer>
+ 3D-модель — атлас DGC.Interactive «Кремль и Зарядье»: картографическая основа © участники OpenStreetMap, архивные планы и фотографии. Утраченные и проектные здания показаны приблизительно, проект — эскиз для обсуждения, а не рабочая документация. Интерактив Московского «Яблока», 2026.
+</footer>
+
+<script>
+{
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const graves = [
+ ['Яков Свердлов', '1885–1919', 'Председатель ВЦИК, формальный глава Советской России. 2 сентября 1918 года ВЦИК под его подписью объявил «массовый красный террор».'],
+ ['Михаил Фрунзе', '1885–1925', 'Командовал фронтами Гражданской войны, в 1920 году — Южным фронтом против армии Врангеля в Крыму. С 1925 года — нарком по военным и морским делам.'],
+ ['Феликс Дзержинский', '1877–1926', 'Создатель и глава ВЧК, затем ГПУ — ОГПУ. ВЧК арестовывала и расстреливала без суда и проводила «красный террор».'],
+ ['Михаил Калинин', '1875–1946', 'Формальный глава Советского государства в 1919–1946 годах. Подписал закон 1932 года «о трёх колосках»: за кражу колхозного зерна — расстрел или 10 лет. Его жену арестовали в 1938 году.'],
+ ['Андрей Жданов', '1896–1948', 'Секретарь ЦК. В годы Большого террора подписывал расстрельные списки. Инициатор постановления 1946 года о журналах «Звезда» и «Ленинград», после которого травили Ахматову и Зощенко.'],
+ ['Иосиф Сталин', '1878–1953', 'Руководитель СССР. Коллективизация и голод 1932–1933 годов, Большой террор (в 1937–1938 годах расстреляны 681 692 человека), депортации целых народов. Тело лежало в Мавзолее до 1961 года.'],
+ ['Климент Ворошилов', '1881–1969', 'Глава военного ведомства в 1925–1940 годах. Санкционировал аресты командиров Красной армии и подписывал расстрельные списки 1937–1938 годов.'],
+ ['Семён Будённый', '1883–1973', 'Командовал Первой конной армией. В июне 1937 года был членом суда, приговорившего маршала Тухачевского и других командиров к расстрелу. В 1957 году их реабилитировали.'],
+ ['Михаил Суслов', '1902–1982', 'Секретарь ЦК по идеологии с 1947 по 1982 год. Отвечал за цензуру и борьбу с инакомыслием.'],
+ ['Леонид Брежнев', '1906–1982', 'Глава партии в 1964–1982 годах. Ввод войск в Чехословакию (1968) и Афганистан (1979). Решение об Афганистане в 1989 году осудил Съезд народных депутатов СССР. Суды над диссидентами.'],
+ ['Юрий Андропов', '1914–1984', 'Председатель КГБ в 1967–1982 годах: преследование диссидентов, принудительная психиатрия, высылка Солженицына (1974), ссылка Сахарова в Горький (1980). Затем — глава партии.'],
+ ['Константин Черненко', '1911–1985', 'Глава партии в 1984–1985 годах. Последний, кого похоронили на Красной площади, 13 марта 1985 года.']
+];
+document.getElementById('graves').innerHTML = graves.map(([n, y, t]) => `<article class="pc"><h3>${esc(n)}</h3><p class="y">${esc(y)}</p><p>${esc(t)}</p></article>`).join('');
+
+const cases = [
+ ['Пражский Град', 'Прага · с 1990', 'Резиденция президента. При прежнем режиме публика видела лишь около трети комплекса. Вацлав Гавел начал открывать дворы, сады и залы, его преемники продолжили.', 'Президент и музей уживаются в одной крепости'],
+ ['Лувр', 'Париж · 1793', 'Королевский дворец стал публичным музеем во время революции.', 'Дворец власти — музей для всех'],
+ ['Запретный город', 'Пекин · 1925', 'Дворец императоров, куда веками не пускали подданных, стал Музеем Гугун.', 'Самое закрытое место страны можно открыть'],
+ ['Топкапы', 'Стамбул · 1924', 'Дворец султанов превратили в музей вскоре после провозглашения республики.', 'Смена эпохи — смена назначения'],
+ ['Дворец великих князей', 'Вильнюс · 2013–2018', 'Дворец снесли в начале XIX века. Его отстроили над подлинными фундаментами, раскопки и находки стали частью экспозиции.', 'Раскоп — сердце музея'],
+ ['Большой двор Британского музея', 'Лондон · 2000', 'Внутренний двор накрыли стеклянной кровлей и превратили в крытую площадь, открытую для всех.', 'Двор Арсенала под светлой кровлей'],
+ ['Купол Рейхстага', 'Берлин · 1999', 'Над залом парламента — стеклянный купол, по которому может подняться любой посетитель и посмотреть на работу депутатов сверху.', 'Власть на виду, а не за стеной'],
+ ['Нижегородский кремль', 'Нижний Новгород', 'Вход на территорию бесплатный, по всем 2 км стен проложен прогулочный маршрут со смотровыми площадками.', 'Стены — для прогулок'],
+ ['Казанский кремль', 'Казань', 'Здесь работает глава Татарстана, а территория открыта как музей-заповедник.', 'Открытость не мешает работе власти'],
+ ['Мемориал на Виткове', 'Прага · 1962', 'Здесь девять лет лежало забальзамированное тело Клемента Готвальда. В 1962 году мавзолей закрыли, само здание осталось. Сейчас в его подземных залах работает выставка о культе личности и пропаганде.', 'Здание остаётся, меняется содержание'],
+ ['Мавзолей Димитрова', 'София · 1999', 'Тело Георгия Димитрова похоронили на кладбище в 1990 году, а пустой мавзолей после долгого спора снесли.', 'Похоронить, а потом решить судьбу здания'],
+ ['Мавзолей Сухэ-Батора', 'Улан-Батор · 2005', 'Мавзолей, похожий на ленинский, разобрали, останки перезахоронили.', 'Главная площадь — без гробниц']
+];
+document.getElementById('cases').innerHTML = cases.map(([n, y, t, k]) => `<article class="pc"><h3>${esc(n)}</h3><p class="y">${esc(y)}</p><p>${esc(t)}</p><span class="take">${esc(k)}</span></article>`).join('');
+
+const tl = [
+ ['1955', 'Кремль впервые открывают для посетителей. Билеты бесплатные, летом приходят 20–22 тысячи человек в день.'],
+ ['2014', 'Владимир Путин предлагает восстановить Чудов и Вознесенский монастыри. Открыт сквозной проход через Спасскую башню. Комендант Кремля предлагает сделать часть стены пешеходной.'],
+ ['2016', 'Поручения открыть проход через Боровицкую и Спасскую башни и сделать музейные «окна» на месте 14-го корпуса. Корпус разбирают.'],
+ ['2018', 'Урбанисты предлагают открыть Кремль для свободного посещения. Журналисты спрашивают: если открыт пекинский Запретный город, почему закрыт Кремль?'],
+ ['2019', 'Главгосэкспертиза одобряет подземный археологический музей на фундаментах Чудова собора.'],
+ ['2024', 'ВЦИОМ: 30% россиян хотят перезахоронить Ленина как можно скорее, ещё 27% — позже.'],
+ ['2026', 'Музей истории ГУЛАГа превращают в музей другой темы. Московское «Яблоко» требует сохранить его и включает в программу «Москва. Новый взгляд» открытый Кремль-музей.']
+];
+document.getElementById('tl').innerHTML = tl.map(([y, t]) => `<li><b>${esc(y)}</b><p>${esc(t)}</p></li>`).join('');
+}
+</script>
+<script src="app.js"></script>
+</body>
+</html>

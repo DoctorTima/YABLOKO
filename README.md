@@ -250,9 +250,9 @@ https://doctortima.github.io/YABLOKO/kreml/
 
 - `kreml/index.html` — тексты, разметка, стили. Подписи залов музея — в `kreml/src/main.js` (массивы `HALLS` и `TOUR`).
 - `kreml/app.js` — 3D-сцена (three.js r160), собранная из `kreml/src/main.js` скриптом `kreml/build.sh`. После правки `src/main.js` нужно пересобрать.
-- `kreml/models/` — модели четырёх эпох, сжатые gzip (`.glb.gz`, 2–3 МБ каждая): страница распаковывает их сама. В `kreml/models/lite/` — облегчённые для телефонов.
+- `kreml/models/` — модели четырёх эпох, сжатые gzip (`.glb.gz`, 2–3,3 МБ каждая): страница распаковывает их сама. В `kreml/models/lite/` — облегчённые для телефонов.
 - `kreml/poster.webp`, `kreml/poster-m.webp` — размытый кадр, который виден, пока грузится модель.
-- `kreml/tools/` — скрипты, которыми модели выгружены из атласа DGC.Interactive и собраны: `dump5.mjs` (выгрузка), `river.py` и `quay.py` (линия берега, гранитная набережная, вода), `ground.py` (газоны, дорожки и улицы по сетке рельефа), `extras.py` (архитектура проекта), `convert5.mjs` (сборка GLB). Деревья лежат в модели списком, рисует их страница; `check-layout.mjs` проверяет раскладку на 30 размерах экрана.
+- `kreml/tools/` — скрипты, которыми модели выгружены из атласа DGC.Interactive и собраны: `dump5.mjs` (выгрузка), `river.py` и `quay.py` (линия берега, гранитная набережная, вода), `ground.py` (газоны и дорожки по сетке рельефа), `streets.py` (улицы, тротуары, разметка и фонари по данным OpenStreetMap, © участники OpenStreetMap, ODbL), `extras.py` (архитектура проекта), `convert5.mjs` (сборка GLB). Деревья лежат в модели списком, рисует их страница; `check-layout.mjs` проверяет раскладку на 30 размерах экрана.
 - `kreml/tilda-embed.html`, `kreml/tilda-head.html` — код для Tilda.
 
 ### Устройства

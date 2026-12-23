@@ -69,13 +69,31 @@ rep(" for(let a of rings){let up=a.map(([x,z])=>P(x,fn(x,z),z));arr.push(...up)\
  let up=a.map(([x,z])=>P(x,fn(x,z),z));arr.push(...up)
  if(wl){let iu=wl.map(([x,z])=>P(x,fn(x,z),z));for(let i=0;i<a.length;i++){let j=(i+1)%a.length;quad(up[i],up[j],iu[j],iu[i],sd)}}
 `);
+// улицы 1938, 2026 и 2030 годов собирает streets.py по данным OpenStreetMap: здесь их не рисуем, оставляем только дороги внутри Кремля
+const LINE=JSON.parse(fs.readFileSync('raw/wall_line.json','utf8')).line;
+rep("function inside6(x,z,poly){",`function inK(q){let P=window.KR,x=0,z=0;for(let [a,b]of q){x+=a/q.length;z+=b/q.length}return inside6(x,z,P)}
+function inside6(x,z,poly){`);
+rep("if(Y>=2026)for(let q of M.roads)drape(q,.245,asphalt)","if(Y>=2026)for(let q of M.roads)if(inK(q[0][0]))drape(q,.245,asphalt)");
+rep("obj(k,()=>linePath(q,w,.27,asphalt))","if(inK(q))obj(k,()=>linePath(q,w,.27,asphalt))");
+rep(" if(t===9)continue\n obj(k,()=>{"," if(t===9||modern&&![3,4,5].includes(t))continue\n obj(k,()=>{");
+rep("   if(n==='Кремлёвская набережная')continue\n","   continue\n");
+rep("obj('tver',()=>{linePath(p,Y<1938?17","if(!modern)obj('tver',()=>{linePath(p,Y<1938?17");
+rep("if(k!=='okhot'||!has('okhot'))obj(k,()=>linePath(p,w,Y<1860","if(k!=='okhot'||!has('okhot'))if(!modern&&Y!==1913||inK(p)||k==='garden')obj(k,()=>linePath(p,w,Y<1860");
+rep("for(let [p,w]of A.streets)linePath(p,w,.28,asphalt,h)","");
+rep(" for(let [p,w]of A.street)linePath(p,w,.53,asphalt)\n","");
+rep("function land7(x0,z0,x1,z1){","function land7(x0,z0,x1,z1){id=250;entries[250]??=[1e6,1e6,1e6,-1e6,-1e6,-1e6];");
+rep(" for(let j=0;j<m;j++)for(let i of [0,n])quad(f(i,j),f(i,j+1),f(i,j+1,true),f(i,j,true),base)\n}"," for(let j=0;j<m;j++)for(let i of [0,n])quad(f(i,j),f(i,j+1),f(i,j+1,true),f(i,j,true),base);id=0\n}");
+rep("let x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*j/m;return P(x,out?-5:level(x,z),z)","let x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*j/m;return P(x,out?-5:level(x,z)-.1,z)");
+rep("facade(poly,0,h,max(1,round(h/4.7)),4.27,white,'simple',7)","facade(poly,0,h,max(1,round(h/4.7)),4.27,white,'simple',4.2)");
+// обычные дома: окна и на торцах, а не только на двух длинных сторонах
+rep("face(-q,i*3.1+.97,-edge,1.35,1.81,win)}\n box(0,h-.43","face(-q,i*3.1+.97,-edge,1.35,1.81,win)}\n at(0,0,0,H,()=>{let N=Math.max(1,round(b/4.3)),E=w/2+.026;for(let i=0;i<m;i++)for(let j=0;j<N;j++){let q=((j+.5)/N-.5)*b;face(q,i*3.1+.97,E,1.35,1.81,win);face(-q,i*3.1+.97,-E,1.35,1.81,win)}})\n box(0,h-.43");
 const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);if(u==='/studio.html'){r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html);return}
  fs.readFile(path.join(root,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':'application/octet-stream'});r.end(d)})}).listen(8765);
 const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
 const pg=await b.newPage({viewport:{width:1200,height:800}});
 pg.on('pageerror',e=>console.log('ERR',String(e.stack||e).split('\n').slice(0,4).join(' | ')));
 await pg.route(/^(?!http:\/\/127\.0\.0\.1).*/, r=>r.abort());
-await pg.addInitScript(({g,QL,WL,park})=>{const s=atob(g.b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);window.PARK5=park;window.RIV5={...g,D:new Int16Array(u.buffer),QL,WL};window.TREES=[]},{g:RIV.grid,QL:RIV.QL,WL:RIV.WL,park:PARK});
+await pg.addInitScript(({g,QL,WL,park,kr})=>{const s=atob(g.b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);window.PARK5=park;window.KR=kr;window.RIV5={...g,D:new Int16Array(u.buffer),QL,WL};window.TREES=[]},{g:RIV.grid,QL:RIV.QL,WL:RIV.WL,park:PARK,kr:LINE});
 await pg.goto('http://127.0.0.1:8765/studio.html?zone=project',{waitUntil:'load',timeout:120000});
 await pg.waitForTimeout(1500);
 fs.mkdirSync('raw5',{recursive:true});

@@ -24,7 +24,7 @@ for j in range(NZ):
     for i in range(NX):
         a,b,c,d=(gx[i],gz[j]),(gx[i],gz[j+1]),(gx[i+1],gz[j+1]),(gx[i+1],gz[j]); _c+=[(a,b,c,a),(a,c,d,a)]
 CELLS=shapely.polygons(np.array(_c)); TREE=shapely.STRtree(CELLS)
-def rebuild(P,ids,cols,up,allowed):
+def rebuild(P,ids,cols,up,allowed,mask=None):
     "P: [n,3,3] в метрах. Возвращает (маска убранных, новые треугольники [(p,q,r,цвет,id)], покрытие)"
     x,y,z=P[:,:,0],P[:,:,1],P[:,:,2]; off=y-levelv(x,z)
     kind=cols>>24
@@ -43,8 +43,11 @@ def rebuild(P,ids,cols,up,allowed):
         U=shapely.union_all(shapely.set_precision(shapely.make_valid(pol),.01),grid_size=.01); U=U.buffer(.03,join_style='mitre').buffer(-.03,join_style='mitre')
         U=shapely.simplify(U,.04)
         if road is not None and ids[s[0]]==105 and rgb[s[0]]==KERB: U=U.difference(road)      # бортик одной улицы не лежит поверх проезжей части другой
+        if mask is not None and not U.is_empty: U=U.difference(mask)                          # под проезжей частью ничего не лежит
         parts=np.array([g for g in shapely.get_parts(U) if g.geom_type=='Polygon' and g.area>.2]); 
-        if not len(parts): continue
+        if not len(parts):
+            if mask is not None and shapely.union_all(pol).difference(mask).area<1: drop[s]=True
+            continue
         drop[s]=True; cover.append(shapely.multipolygons(parts)); shapely.prepare(parts)
         pi,ci=TREE.query(parts,predicate='intersects'); full=shapely.contains(parts[pi],CELLS[ci])
         c=int(cols[s[0]]); i=int(ids[s[0]])

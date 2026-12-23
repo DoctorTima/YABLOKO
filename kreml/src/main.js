@@ -17,10 +17,10 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Модели лежат сжатыми (gzip): GitHub Pages сам .glb не сжимает, а так они в 2,5 раза легче.
 // mb — вес файла в мегабайтах: [полная модель, облегчённая для телефонов].
 const EPOCHS = {
-  1913: { mb: [2.1, 1.9], name: '1913' },
-  1938: { mb: [1.8, 1.5], name: '1938' },
-  2026: { mb: [2.5, 2.0], name: 'Сегодня' },
-  2030: { mb: [2.8, 2.3], name: 'Проект' }
+  1913: { mb: [2.3, 2.2], name: '1913' },
+  1938: { mb: [2.0, 1.9], name: '1938' },
+  2026: { mb: [3.1, 2.8], name: 'Сегодня' },
+  2030: { mb: [3.3, 3.1], name: 'Проект' }
 };
 // Если модели лежат не рядом со страницей, их адреса задаёт window.KREML_MODELS = {2026: '…', lite: {2026: '…'}}
 const URLS = window.KREML_MODELS ? (lite && window.KREML_MODELS.lite) || window.KREML_MODELS : null;
@@ -229,7 +229,7 @@ const GLSL_COLOR = `
  if(uCut[0].x<900.&&length(vRel.xz)<1.5&&abs(vRel.y)<.8&&kC.g>kC.r)kC=vec3(.70,.30,.235);
  #endif
  #ifdef KTREE
- { // листва: мягкие «шапки» света, вблизи — мелкая рябь листьев
+ if(kKind==19.){ // листва: мягкие «шапки» света, вблизи — мелкая рябь листьев
   float f=length(fwidth(vRel)),l=mix(.5,kNoise3(kP*7.),kSee(f*7.))-.5,q=mix(.5,kNoise3(kP*19.),kSee(f*19.))-.5,w=mix(.5,kNoise3(kP*58.),kSee(f*58.))-.5;
   kC*=1.+.26*l+.2*q+.2*w;
   kWn=normalize(kWn+.5*vec3(l+q,.6*(l-q),q-l));
@@ -295,7 +295,7 @@ function glassMaterial() {
 // Дерево в списке: [x, y, z, радиус, высота, хвойное, тон] в дециметрах. Рисуются одним вызовом на вид.
 const LEAF = [0x7f9c5e, 0x6d8e55, 0x779656, 0x92a766, 0x7c9553, 0x67895a, 0x5e8152, 0x86a062].map((c) => new THREE.Color(c));
 const FIR = [0x416b56, 0x4a7560].map((c) => new THREE.Color(c));
-function lathe(profile, seg, shade) { // профиль [[радиус, высота], …] снизу вверх; излом — точка, повторённая дважды
+function lathe(profile, seg, shade, kind = 19) { // профиль [[радиус, высота], …] снизу вверх; излом — точка, повторённая дважды
   const pos = [], nor = [], col = [], idx = [], n = profile.length;
   const sl = (i, j) => { const a = profile[i], b = profile[j], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return l < 1e-6 ? null : [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; };
   for (let i = 0; i < n; i++) {
@@ -305,7 +305,7 @@ function lathe(profile, seg, shade) { // профиль [[радиус, высо
       const a = (k / seg) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
       pos.push(profile[i][0] * c, profile[i][1], profile[i][0] * s);
       nor.push(m[0] * c, m[1], m[0] * s);
-      const v = shade(profile[i][1]); col.push(v, v, v, 19 / 255);
+      const v = shade(profile[i][1]); col.push(v, v, v, kind / 255);
     }
   }
   for (let i = 0; i < n - 1; i++) {
@@ -362,6 +362,32 @@ function plant(list, mat) {
   return out;
 }
 
+// Фонари: места из OpenStreetMap, [x, y, z] в дециметрах. Стойка с двумя светильниками — как на набережной.
+let lampGeo = null;
+function lampShapes() {
+  if (lampGeo) return lampGeo;
+  const m = 1 / 8, seg = lite ? 4 : 6, move = (g, x) => { g.translate(x * m, 0, 0); return g; };
+  const pr = (a) => a.map(([r, y]) => [r * m, y * m]);
+  const join = (list) => { const g = new THREE.BufferGeometry(); let n = 0; const idx = []; for (const q of list) { const c = q.attributes.position.count; for (const i of q.index.array) idx.push(i + n); n += c; }
+    for (const k of ['position', 'normal', 'color']) { const it = list[0].attributes[k].itemSize, A = new Float32Array(n * it); let o = 0; for (const q of list) { A.set(q.attributes[k].array, o); o += q.attributes[k].array.length; } g.setAttribute(k, new THREE.BufferAttribute(A, it)); } g.setIndex(idx); return g; };
+  const one = () => 1, arm = new THREE.BoxGeometry(2 * m, 0.09 * m, 0.09 * m); arm.translate(0, 5.75 * m, 0);
+  arm.setAttribute('color', new THREE.Float32BufferAttribute(new Array(24).fill([1, 1, 1, 0]).flat(), 4)); arm.deleteAttribute('uv');
+  const post = [lathe(pr([[0.26, 0], [0.26, 0.7], [0.13, 0.75], [0.07, 6.3], [0, 6.5]]), seg, one, 0), arm];
+  const glass = [];
+  for (const s of [-1, 1]) { post.push(move(lathe(pr([[0.33, 6.12], [0, 6.5]]), seg, one, 0), s)); glass.push(move(lathe(pr([[0.13, 5.5], [0.28, 6.12]]), seg, one, 18), s)); }
+  lampGeo = { post: join(post), glass: join(glass) };
+  return lampGeo;
+}
+function light(list, mat) {
+  const g = lampShapes(), n = list.length / 3, M = new THREE.Matrix4(), R = new THREE.Matrix4(), c = new THREE.Color();
+  return ['post', 'glass'].map((name) => {
+    const mesh = new THREE.InstancedMesh(g[name], mat, n);
+    for (let i = 0; i < n; i++) { M.makeTranslation(list[i * 3] / 80, list[i * 3 + 1] / 80, list[i * 3 + 2] / 80).multiply(R.makeRotationY((i * 37 % 8) * 0.785)); mesh.setMatrixAt(i, M); mesh.setColorAt(i, c.set(name === 'post' ? 0x39474a : 0xfff0cf)); }
+    mesh.name = 'lamps_' + name; mesh.castShadow = name === 'post'; mesh.receiveShadow = true; mesh.userData.tree = true; mesh.raycast = () => {};
+    return mesh;
+  });
+}
+
 function prepare(year, gltf) {
   const root = gltf.scene;
   const nodes = new Map();
@@ -379,7 +405,7 @@ function prepare(year, gltf) {
     }
   });
   ALWAYS_HIDDEN.forEach((n) => { const o = nodes.get(n); if (o) o.visible = false; });
-  if (root.userData.trees) { mat.tree = atlasMaterial(true); plant(root.userData.trees, mat.tree).forEach((o) => root.add(o)); }
+  if (root.userData.trees) { mat.tree = atlasMaterial(true); plant(root.userData.trees, mat.tree).forEach((o) => root.add(o)); if ((root.userData.lamps || []).length) light(root.userData.lamps, mat.tree).forEach((o) => root.add(o)); }
   const model = { year, root, nodes, mat };
   models[year] = model;
   return model;

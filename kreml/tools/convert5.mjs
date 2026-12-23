@@ -16,7 +16,10 @@ const A=load(`raw5/${year}.fin.bin`);
 const project=+year>2026;
 const core=new Set([...Array(72).keys()].slice(1).concat([91,92,93,94,95,96,103,104,106,107,108,109,114,115,116,117,118,132],[...Array(12).keys()].map(i=>119+i)));
 const mid=new Set([72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,97,98,99,100,101,102]);
-const errFor=id=>id>=200||id===95||id===117?0:SOFT.has(id)?(mode==='lite'?0.012:0.006):core.has(id)?(mode==='lite'?0.004:0):mid.has(id)?(mode==='lite'?0.04:0.012):id===105?(mode==='lite'?0.22:0.1):(mode==='lite'?0.07:0.03);
+// Полная модель не упрощается вовсе: упрощение съедало окна, балконы и перила (у «Националя» терялось 94 % деталей).
+// Для телефонов: Кремль чуть упрощаем, а в городе выбрасываем целиком мелочь (детали меньше LITE_MIN) — стены и окна остаются все.
+const errFor=id=>mode==='full'||id>=200||id===95||id===117?0:SOFT.has(id)?0.012:core.has(id)?0.004:0;
+const LITE_MIN={def:+(process.env.LM||1.2),big:+(process.env.LB||2.2)}; // м; big — для домов вне Кремля
 // у этих объектов горизонтальные слои (мостовая, газоны, вода) лежат в тысячных долях друг от друга — их не упрощаем
 const GROUND=new Set([0,34,59,72,76,77,80,81,82,83,84,100,103]);
 const SOFT=new Set([63,64,65,66]); // торговые ряды и ГУМ — за стеной, можно чуть упростить
@@ -65,8 +68,11 @@ function feed(D,filter){
   }
 }
 feed(A,(id,b,F)=>{
+  if(mode==='lite'&&id===0&&(A.U[b+6]&0xffffff)===0x9aa5aa)return null;
   if(DROP.has(id))return null;
   if(TOW.includes(id)&&minY(b,F)>tA[id]-TOPCUT&&!(+year===1913&&id===3))return null;
+  // город и земля — плитками 245 м: то, что за кадром, видеокарта не рисует
+  if(id===0||id===105)return {node:(names[id]||'ctx')+'~'+Math.floor(((F[b]+F[b+8]+F[b+16])/3+70)/30.6)+'_'+Math.floor(((F[b+2]+F[b+10]+F[b+18])/3+112)/30.6)};
   return {node:names[id]||'ctx'};
 });
 { // подробные навершия
@@ -85,7 +91,7 @@ if(project){
 }
 const doc=new Document();const bufG=doc.createBuffer();const scene=doc.createScene(String(year));
 { // деревья: список лежит в самой модели, рисует их страница
-  const T=JSON.parse(fs.readFileSync(`raw5/${year}.t.json`,'utf8'));scene.setExtras({trees:T.flatMap(t=>t.slice(0,7))});
+  const T=JSON.parse(fs.readFileSync(`raw5/${year}.t.json`,'utf8'));const L=JSON.parse(fs.readFileSync(`raw5/${year}.l.json`,'utf8'));scene.setExtras({trees:T.flatMap(t=>t.slice(0,7)),lamps:L.flat()});
 }
 const mStd=doc.createMaterial('std').setRoughnessFactor(1).setMetallicFactor(0);
 const mGlass=doc.createMaterial('glass').setRoughnessFactor(.1).setMetallicFactor(0).setAlphaMode('BLEND');
@@ -98,7 +104,17 @@ for(const [key,g] of groups){
     let i=map.get(k);if(i===undefined){i=pos.length/3;map.set(k,i);pos.push(x,y,z);colr.push(g.col[v*4],g.col[v*4+1],g.col[v*4+2],g.col[v*4+3])}idx.push(i)}
   triIn+=idx.length/3;
   let P=new Float32Array(pos),I=new Uint32Array(idx);
+  if(mode==='lite'&&!node.startsWith('top_')&&id<200&&!core.has(id)&&!GROUND.has(id)&&I.length>240){ // связные детали: меньше порога — долой
+    const N=P.length/3,par=new Int32Array(N).map((_,k)=>k),f=a=>{while(par[a]!==a){par[a]=par[par[a]];a=par[a]}return a};
+    const pk=new Map();for(let v=0;v<N;v++){const k=Math.round(P[v*3]*4000)+','+Math.round(P[v*3+1]*4000)+','+Math.round(P[v*3+2]*4000);const o=pk.get(k);if(o===undefined)pk.set(k,v);else par[f(v)]=f(o)}
+    for(let t=0;t<I.length;t+=3){const a=f(I[t]),b=f(I[t+1]),c=f(I[t+2]);par[b]=a;par[f(c)]=a}
+    const bb=new Map();for(let v=0;v<N;v++){const r=f(v);let b=bb.get(r);if(!b){b=[1e9,1e9,1e9,-1e9,-1e9,-1e9];bb.set(r,b)}for(let k=0;k<3;k++){const q=P[v*3+k];if(q<b[k])b[k]=q;if(q>b[k+3])b[k+3]=q}}
+    const lim=(id===105||id>=60&&id<=70||mid.has(id)?LITE_MIN.big:LITE_MIN.def)/8,keep=[];
+    for(let t=0;t<I.length;t+=3){const wv=I[t]*4,win=(colr[wv]===0x43&&colr[wv+1]===0x53)||(colr[wv]===0x50&&colr[wv+1]===0x59),L=win?Math.min(lim,.9/8):lim;const b=bb.get(f(I[t])),d=[b[3]-b[0],b[4]-b[1],b[5]-b[2]].sort((x,y)=>y-x);if(d[0]>=L&&d[1]>=L*.3)keep.push(I[t],I[t+1],I[t+2])}
+    I=new Uint32Array(keep);
+  }
   const err=node.startsWith('top_')||cls==='glass'||flat==='f'?0:errFor(id);
+  if(!I.length)continue;
   if(err>0&&I.length>240){const [si]=MeshoptSimplifier.simplify(I,P,3,0,err,['ErrorAbsolute']);if(si.length>=3)I=si}
   const remap=new Int32Array(P.length/3).fill(-1);let n=0;const P2=[],C2=[];const I2=new Uint32Array(I.length);
   for(let j=0;j<I.length;j++){const v=I[j];if(remap[v]<0){remap[v]=n++;P2.push(P[v*3],P[v*3+1],P[v*3+2]);C2.push(colr[v*4],colr[v*4+1],colr[v*4+2],colr[v*4+3])}I2[j]=remap[v]}

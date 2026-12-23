@@ -87,13 +87,57 @@ rep("let x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*j/m;return P(x,out?-5:level(x,z),z)","let
 rep("facade(poly,0,h,max(1,round(h/4.7)),4.27,white,'simple',7)","facade(poly,0,h,max(1,round(h/4.7)),4.27,white,'simple',4.2)");
 // обычные дома: окна и на торцах, а не только на двух длинных сторонах
 rep("face(-q,i*3.1+.97,-edge,1.35,1.81,win)}\n box(0,h-.43","face(-q,i*3.1+.97,-edge,1.35,1.81,win)}\n at(0,0,0,H,()=>{let N=Math.max(1,round(b/4.3)),E=w/2+.026;for(let i=0;i<m;i++)for(let j=0;j<N;j++){let q=((j+.5)/N-.5)*b;face(q,i*3.1+.97,E,1.35,1.81,win);face(-q,i*3.1+.97,-E,1.35,1.81,win)}})\n box(0,h-.43");
+// v7: дома — по полным контурам; пропущенные дома добавлены; старые домики не лезут в настоящие
+const CITY5=JSON.parse(fs.readFileSync('raw/city5.json','utf8'));
+rep("for(let [i,[q,L,h,k,dt,addr,title]]of CITY7.b.entries()){",`const CB=CITY7.b.map(r=>window.CITY5.fix[r[3]]&&Y>=1975?[window.CITY5.fix[r[3]],...r.slice(1)]:r).filter(r=>!(Y<1975&&r[3]==='w52495096')).concat(window.CITY5.add,Y<1975?window.CITY5.old:[])
+ for(let [i,[q,L,h,k,dt,addr,title]]of CB.entries()){const holy=/^(Собор|Храм)/.test(title||'');if(holy)h=k==='w51014903'?15:9;`);
+rep("wall=build?brick:st?","wall=holy?(k==='w51014903'?pink:mat(0xb46248)):k==='gostiny'||k==='w52495096'?mat(0xe2d3ae):build?brick:st?");
+rep("strata(q,()=>y+.91,lo-.42,stonegray,null)\n","strata(q,()=>y+.91,lo-.42,stonegray,null)\n   if(holy){let R=q[0][0],cx=0,cz=0;for(let [a,b]of R){cx+=a/R.length;cz+=b/R.length}let big=k==='w51014903';cy(cx,y+h-.3,cz,big?4.6:2.4,big?6:3.4,white,10);head(cx,y+h+(big?5.4:2.9),cz,big?4.2:2.3,big?gold:slate,1.35)}\n");
+rep("for(let [idx7,[x,z,w,b,a,t,h,l]]of scene.houses.entries()){if(CITY7.skip[Y]?.includes(idx7))continue;","for(let [idx7,[x,z,w,b,a,t,h,l]]of scene.houses.entries()){if(CITY7.skip[Y]?.includes(idx7)||window.TAKEN(x,z,w,b,a,Y))continue;");
+rep(" for(let poly of F(k)){\n let [x,z]=poly[2],range=M.relief[k],y=range?range[1]+.31:level(x,z)+.35"," for(let poly of window.CITY5.aux[k]||F(k)){\n let [x,z]=poly[2],range=M.relief[k],y=range?range[1]+.31:level(x,z)+.35");
+// Боровицкая башня: проезд — через отводную стрельницу с северного бока, как на самом деле, а не сквозь саму башню
+rep(" passage(w,b,T,[0],W,H0,m,mat(0xb77a58,11),isolated?0:-3.66)\n mould(0,.01,b/2+.024,W+.51,H0+.25,.244,oldtop?rust:marble,20)",
+    " let px=k==='bor'?-5.45:0;if(k==='bor')W=4.5\n passage(w,b,T,[px],W,H0,m,mat(0xb77a58,11),isolated?0:-3.66)\n mould(px,.01,b/2+.024,W+.51,H0+.25,.244,oldtop?rust:marble,20);if(k==='bor')at(0,0,0,PI,()=>mould(-px,.01,b/2+.024,W+.51,H0+.25,.244,oldtop?rust:marble,20))");
+// стена у Боровицкой башни: там, где дорога из стрельницы выходит в Кремль, — арка, а не глухая кладка
+rep(" let c=wooden?wood:key==='white'?lime:walltone(key)\n"," let c=wooden?wood:key==='white'?lime:walltone(key),gateAt=-1\n if(key==='walls'&&heights===M.heightwall){let k=A.findIndex(p=>hypot(p[0]+313.5,p[1]-289.4)<1);if(k>0){let [x,z]=A[k-1],[X,Z]=A[k],l=hypot(X-x,Z-z),f=1-14.05/l;A=[...A.slice(0,k),[x+(X-x)*f,z+(Z-z)*f],...A.slice(k)];heights=[...heights.slice(0,k),heights[k-1]*(1-f)+heights[k]*f,...heights.slice(k)];gateAt=k+1}}\n");
+rep(" box(0,-.8,0,l/m+.13,h-.65,width,c);let n="," if(i===gateAt){let H1=min(7.05,h-2.7);passage(l/m+.13,width,h-1.45,[0],6.3,H1,c,mat(0xb77a58,11),-.8);for(let r of [0,PI])at(0,0,0,r,()=>mould(0,.01,width/2+.024,6.8,H1+.25,.244,old?rust:marble,20))}else box(0,-.8,0,l/m+.13,h-.65,width,c);let n=");
+// дорожки-обводки вокруг башен больше не нужны: мостовая доходит до ворот
+rep("if(Y>=1499)for(let [x,z,k]of [[-185,-86,'tro'],[-312,288,'bor'],[242,-114,'spas']])","if(Y>=1499&&Y<1900)for(let [x,z,k]of [[-185,-86,'tro'],[-312,288,'bor'],[242,-114,'spas']])");
+// Место памяти Бориса Немцова: на тротуаре моста у парапета со стороны Кремля (точка — из OpenStreetMap), по уклону настила
+{const i=html.indexOf("site('nem',412.33"),e=html.indexOf("level(412.33,148.32)))",i);if(i<0||e<0)throw new Error('nem');html=html.slice(0,i)+html.slice(e+"level(412.33,148.32)))".length)}
+rep(" }\n })\n}\n\n\n\n// DEM samples around the perimeter",` }
+ if(mos&&Y>=2015)obj('nem',()=>{
+ const T0=-122.6,B=19.42,green=mat(0x5d7748,9),dark=mat(0x2b2826),pap=mat(0xf3efe6),grey=mat(0x9a9690),glow=mat(0xffd9a0,18),red=mat(0xb3202a),wh=mat(0xf6f1ea),yel=mat(0xe9b83c),ros=mat(0xd9808e),tin=mat(0x8f9a9b)
+ const y=(u,b)=>height(T0+u,b)+.175,rnd=q=>{let v=Math.sin(q*91.7+3.1)*43758.5;return v-Math.floor(v)}
+ // охапки и ведёрки с цветами вдоль парапета
+ for(let j=0;j<22;j++){
+  let u=-4.6+j*.438+(rnd(j)-.5)*.16,b=B-(j%2?.26:.0)-rnd(j+40)*.1,Y0=y(u,b),c=[red,wh,red,ros,yel,wh,red][Math.floor(rnd(j+7)*7)],pot=j%3===0
+  if(Math.abs(u)<.26||Math.abs(Math.abs(u)-2.05)<.24)b=B-.42-rnd(j)*.08
+  if(pot)cy(T0+u,Y0,b,.13,.27,tin,8,.16)
+  cy(T0+u,Y0+(pot?.2:.02),b,.05,.34,green,6,.17)
+  for(let q=0;q<7;q++){let a=q*2.4+j,r=.05+.115*rnd(j*7+q);let X=T0+u+r*cos(a),Z=b+r*sin(a)*.8,H=Y0+(pot?.5:.33)+.13*rnd(j*3+q*5);cy(X,H,Z,.035,.05,c,6,.062);cy(X,H+.05,Z,.062,.035,c,6,.02)}
+ }
+ // лежащие вдоль бордюра гвоздики
+ for(let j=0;j<16;j++){let u=-4.2+j*.56+(rnd(j+90)-.5)*.2,b=B-.62-rnd(j+3)*.12,Y0=y(u,b)+.03;at(T0+u,Y0,b,(rnd(j+60)-.5)*1.1+PI/2,()=>{box(0,0,0,.44,.022,.022,green);cy(.25,-.02,0,.045,.07,j%4===1?wh:red,6,.055)})}
+ // портреты в чёрных рамках (без лица) и лампады
+ for(let [u,w,h]of [[-2.05,.5,.66],[0,.62,.84],[2.05,.5,.66]]){let Y0=y(u,B)
+  box(T0+u,Y0+.1,B+.16,w,h,.05,dark);let f=(x0,y0,ww,hh,m,d)=>quad(P(T0+u+x0-ww/2,Y0+.1+y0,B+.16-d),P(T0+u+x0+ww/2,Y0+.1+y0,B+.16-d),P(T0+u+x0+ww/2,Y0+.1+y0+hh,B+.16-d),P(T0+u+x0-ww/2,Y0+.1+y0+hh,B+.16-d),m)
+  f(0,.05,w-.1,h-.1,pap,.032);f(0,.13,w-.24,h-.27,grey,.04);box(T0+u-w*.4,Y0+.1,B+.16,.045,.2,.075,red)}
+ for(let j=0;j<13;j++){let u=-3.9+j*.65,b=B-.88-(j%3)*.07,Y0=y(u,b);cy(T0+u,Y0,b,.05,.13,j%2?red:mat(0xc7452f),7,.055);cy(T0+u,Y0+.13,b,.03,.035,glow,6,.012)}
+ })
+ })
+}
+
+
+
+// DEM samples around the perimeter`);
 const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);if(u==='/studio.html'){r.writeHead(200,{'content-type':'text/html; charset=utf-8'});r.end(html);return}
  fs.readFile(path.join(root,u),(e,d)=>{if(e){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':'application/octet-stream'});r.end(d)})}).listen(8765);
 const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
 const pg=await b.newPage({viewport:{width:1200,height:800}});
 pg.on('pageerror',e=>console.log('ERR',String(e.stack||e).split('\n').slice(0,4).join(' | ')));
 await pg.route(/^(?!http:\/\/127\.0\.0\.1).*/, r=>r.abort());
-await pg.addInitScript(({g,QL,WL,park,kr})=>{const s=atob(g.b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);window.PARK5=park;window.KR=kr;window.RIV5={...g,D:new Int16Array(u.buffer),QL,WL};window.TREES=[]},{g:RIV.grid,QL:RIV.QL,WL:RIV.WL,park:PARK,kr:LINE});
+await pg.addInitScript(({g,QL,WL,park,kr,city})=>{window.CITY5=city;window.TAKEN=(x,z,w,b,a,Y)=>{const L=[...city.old,...city.add.filter(r=>r[4]<=Y)],c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180),IN=(X,Z,q)=>{let o=false;for(let i=0,j=q.length-1;i<q.length;j=i++){const [A,B]=q[i],[C,D]=q[j];if((B>Z)!==(D>Z)&&X<(C-A)*(Z-B)/(D-B)+A)o=!o}return o};for(const r of L)for(const [u,v]of [[0,0],[1,1],[1,-1],[-1,1],[-1,-1],[0,1],[0,-1],[1,0],[-1,0]])if(IN(x+(c*u*w-s*v*b)/2,z+(s*u*w+c*v*b)/2,r[0][0][0]))return true;return false};const s=atob(g.b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);window.PARK5=park;window.KR=kr;window.RIV5={...g,D:new Int16Array(u.buffer),QL,WL};window.TREES=[]},{g:RIV.grid,QL:RIV.QL,WL:RIV.WL,park:PARK,kr:LINE,city:CITY5});
 await pg.goto('http://127.0.0.1:8765/studio.html?zone=project',{waitUntil:'load',timeout:120000});
 await pg.waitForTimeout(1500);
 fs.mkdirSync('raw5',{recursive:true});

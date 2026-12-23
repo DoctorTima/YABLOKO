@@ -91,7 +91,7 @@ if(project){
 }
 const doc=new Document();const bufG=doc.createBuffer();const scene=doc.createScene(String(year));
 { // деревья: список лежит в самой модели, рисует их страница
-  const T=JSON.parse(fs.readFileSync(`raw5/${year}.t.json`,'utf8'));const L=JSON.parse(fs.readFileSync(`raw5/${year}.l.json`,'utf8'));scene.setExtras({trees:T.flatMap(t=>t.slice(0,7)),lamps:L.flat()});
+  const T=JSON.parse(fs.readFileSync(`raw5/${year}.t.json`,'utf8'));const L=JSON.parse(fs.readFileSync(`raw5/${year}.l.json`,'utf8'));const TT=mode==='lite'&&T.length>2000?T.filter((t,i)=>t[7]<3||i%2):T;scene.setExtras({trees:TT.flatMap(t=>t.slice(0,7)),lamps:L.flat()});
 }
 const mStd=doc.createMaterial('std').setRoughnessFactor(1).setMetallicFactor(0);
 const mGlass=doc.createMaterial('glass').setRoughnessFactor(.1).setMetallicFactor(0).setAlphaMode('BLEND');

@@ -17,10 +17,10 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Модели лежат сжатыми (gzip): GitHub Pages сам .glb не сжимает, а так они в 2,5 раза легче.
 // mb — вес файла в мегабайтах: [полная модель, облегчённая для телефонов].
 const EPOCHS = {
-  1913: { mb: [2.3, 2.2], name: '1913' },
-  1938: { mb: [2.0, 1.9], name: '1938' },
-  2026: { mb: [3.1, 2.8], name: 'Сегодня' },
-  2030: { mb: [3.3, 3.1], name: 'Проект' }
+  1913: { mb: [2.5, 2.5], name: '1913' },
+  1938: { mb: [2.4, 2.3], name: '1938' },
+  2026: { mb: [3.6, 3.4], name: 'Сегодня' },
+  2030: { mb: [3.9, 3.7], name: 'Проект' }
 };
 // Если модели лежат не рядом со страницей, их адреса задаёт window.KREML_MODELS = {2026: '…', lite: {2026: '…'}}
 const URLS = window.KREML_MODELS ? (lite && window.KREML_MODELS.lite) || window.KREML_MODELS : null;
@@ -164,7 +164,7 @@ const GLSL_COLOR = `
  if(uCut[0].x<900.)for(int i=0;i<6;i++){
   vec3 a=uCut[i],d=uCut[i+1]-a;float t=clamp(dot(vWPos.xz-a.xz,d.xz)/max(1e-5,dot(d.xz,d.xz)),0.,1.);
   vec2 q=vec2(length(vWPos.xz-a.xz-d.xz*t),vWPos.y-a.y-d.y*t);
-  if(q.y>-.003&&(q.y<.24?q.x:length(vec2(q.x,q.y-.24)))<.19)discard;
+  if(q.y>-.022&&(q.y<.24?q.x:length(vec2(q.x,q.y-.24)))<.19)discard;
  }
  #endif
  float kKind=floor(vColor.a*255.+.5);
@@ -1135,6 +1135,8 @@ cv.addEventListener('pointerup', (e) => {
   if (!hit) return;
   let id = 0;
   for (let p = hit.object; p && !id; p = p.parent) id = p.userData && p.userData.id;
+  // место памяти на мосту маленькое: пальцем попадают рядом, на тротуар — открываем его карточку
+  for (const k of [109]) { const n = meta[k] && m.nodes.get(meta[k].k), c = meta[k] && meta[k].c[state.epoch]; if (n && n.visible && c && Math.hypot(hit.point.x - c[0], hit.point.y - c[1], hit.point.z - c[2]) < 1.1) id = k; }
   if (id && meta[id]) openInfo(id);
 });
 

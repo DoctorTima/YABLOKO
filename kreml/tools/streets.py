@@ -14,7 +14,7 @@ OLD13={'Моховая улица':13,'Большая Никитская ули�
 ROAD,TOP=.27,.42                            # проезжая часть и тротуар над рельефом
 OSM=json.load(open('osm/roads.json')); LINE=json.load(open('raw/wall_line.json'))['line']
 KREM=Polygon(LINE).buffer(4.5)
-DECK={'bmos':(441.41,269.26,86.45,-209,250,20,91.32),'bkam':(-366.37,447.54,65.13,-125,350,20,102.5)}
+DECK={'bmos':(441.41,269.26,86.45,-209,250,3,91.32),'bkam':(-366.37,447.54,65.13,-125,350,74,102.5)}
 def rect(k,t0,t1,b):
     x,z,a,*_=DECK[k]; c,s=math.cos(math.radians(a)),math.sin(math.radians(a))
     return Polygon([(x+t*c-w*s,z+t*s+w*c) for t,w in ((t0,-b),(t1,-b),(t1,b),(t0,b))])
@@ -54,7 +54,16 @@ def ways(Y):
             w.ped=False; w.w=OLD13[w.name]; w.n=1; w.big=False
         out.append(w)
     return out
-def polys(g): return [p for p in shapely.get_parts(shapely.make_valid(g)) if p.geom_type=='Polygon' and p.area>1] if g is not None and not g.is_empty else []
+def polys(g,least=1):
+    "все многоугольники, в том числе вложенные в сборные фигуры"
+    if g is None or g.is_empty: return []
+    st=[g if g.is_valid else shapely.make_valid(g)]; out=[]
+    while st:
+        q=st.pop()
+        if q.geom_type=='Polygon':
+            if q.area>least: out.append(q)
+        elif q.geom_type in('MultiPolygon','GeometryCollection'): st.extend(shapely.get_parts(q))
+    return out
 def obstacles(P,ids,skip,ground):
     "пятна зданий: всё, что выше земли на 2 м и шире метра"
     S=2; x0,z0=-560,-900; W,H=int(1470*S),int(1720*S); im=np.zeros((H,W),np.uint8)
@@ -82,7 +91,7 @@ class Cells:
             r[o[pi]]=s.pl[ci,0]*x[o[pi]]+s.pl[ci,1]*z[o[pi]]+s.pl[ci,2]
         return r
     def emit(s,g,off,c,i,out):
-        ps=np.array(polys(g)); 
+        ps=np.array(polys(g,.02)); 
         if not len(ps): return
         shapely.prepare(ps); pi,ci=s.tree.query(ps,predicate='intersects'); full=shapely.contains(ps[pi],s.P[ci])
         def put(v,t,w):
@@ -91,8 +100,7 @@ class Cells:
         for w in ci[full]: put(s.T[w][:,[0,2]],[(0,1,2)],w)
         I=shapely.intersection(ps[pi[~full]],s.P[ci[~full]])
         for g_,w in zip(I,ci[~full]):
-            for h in shapely.get_parts(g_):
-                if h.geom_type!='Polygon' or h.area<2e-3: continue
+            for h in polys(g_,2e-3):
                 rs=[np.array(h.exterior.coords)[:-1]]+[np.array(r.coords)[:-1] for r in h.interiors]; v=np.concatenate(rs)
                 put(v,earcut.triangulate_float64(v,np.cumsum([len(r) for r in rs]).astype(np.uint32)).reshape(-1,3),w)
 def build(Y,P,ids,cells,plaza,lawn,river,skip,flat13=None):
@@ -258,7 +266,7 @@ def marks(veh,U,ground,road,out):
         if w.psv and w.one and C.length>30:                              # буква «А» на полосе автобусов
             for s in np.arange(18,C.length-8,55):
                 p=C.interpolate(s); 
-                if cut.distance(p)<3: continue
+                if cut.distance(p)<3 or not UU.contains(p.buffer(1.7)): continue
                 d=dirs(C,p); nr=np.array([-d[1],d[0]]); o=np.array([p.x,p.y])+nr*(n*lw/2-lw/2); G=lambda u,v:tuple(o+nr*u+d*v)
                 strip(G(-.8,-1.6),G(0,1.6),.22); strip(G(.8,-1.6),G(0,1.6),.22); strip(G(-.5,-.4),G(.5,-.4),.3)
         if w.turn and len(w.turn)==(n if w.one else n-w.b):              # стрелки перед перекрёстком

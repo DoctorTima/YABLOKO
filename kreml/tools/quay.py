@@ -14,7 +14,11 @@ river,canal=Polygon(Q['river']),Polygon(Q['canal']); water=shapely.union_all([ri
 MOD=Y>=1936
 CUT=shapely.union_all([river.buffer(6.2 if MOD else 11.9,join_style='mitre'),canal.buffer(4.4 if MOD else 7.9,join_style='mitre')])
 F=np.fromfile(f'raw5/{Y}.bin',dtype=np.float32).reshape(-1,3,8); U=F.view(np.uint32)
-ids=F[:,0,7].astype(int); X=F[:,:,0]/S; H=F[:,:,1]/S; Z=F[:,:,2]/S
+ids=F[:,0,7].astype(int)
+if 'bek' in book:                            # окна верхнего яруса Беклемишевской башни висели в 60 см от стены — ставим на стену
+    i_=np.nonzero(ids==book['bek']['i'])[0]; r_=np.hypot(F[i_,:,0]/S-358.1,F[i_,:,2]/S-197.55); y_=F[i_,:,1]/S; w_=i_[(r_.min(1)>4.4)&(r_.max(1)<4.85)&(y_.min(1)>24)&(y_.max(1)<26.3)]
+    k_=1-.56*S/np.hypot(F[w_,:,0]-358.1*S,F[w_,:,2]-197.55*S); F[w_,:,0]=358.1*S+(F[w_,:,0]-358.1*S)*k_; F[w_,:,2]=197.55*S+(F[w_,:,2]-197.55*S)*k_; print('окон башни прижато к стене',len(w_)//2)
+X=F[:,:,0]/S; H=F[:,:,1]/S; Z=F[:,:,2]/S
 a=np.stack([X,H,Z],-1); n=np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0]); ln=np.linalg.norm(n,axis=1)+1e-12; up=np.abs(n[:,1])/ln
 box=shapely.box(-560,180,900,810)
 low=H.max(1)<QL+1.6
@@ -94,7 +98,7 @@ def along(line,side,step,start=0):
     L=LineString(line); s=start
     while s<L.length:
         p,q=L.interpolate(max(0,s-1)),L.interpolate(min(L.length,s+1)); t=np.array([q.x-p.x,q.y-p.y]); t/=np.hypot(*t); c=L.interpolate(s)
-        if shapely.contains_xy(LIM,[c.x-3,c.x+3],[c.y,c.y+3]).all(): yield np.array([c.x,c.y]),t,np.array([t[1],-t[0]])*side
+        if shapely.contains_xy(LIM,[c.x-3,c.x+3],[c.y,c.y+3]).all() and -537<c.x<888: yield np.array([c.x,c.y]),t,np.array([t[1],-t[0]])*side
         s+=step
 def bx(c,t,m,u0,u1,o0,o1,y0,y1,col):
     P=lambda u,o,y:(c[0]+t[0]*u+m[0]*o,y,c[1]+t[1]*u+m[1]*o)
@@ -127,30 +131,36 @@ for line,side,k in banks:
         ribbon(line,side,[(1.02,T+.55,IRON),(1.08,T+.55,IRON),(1.08,T+.6,IRON),(1.02,T+.6,IRON),(1.02,T+.55,None)])
         for c,t,m in along(line,side,3.2 if big else 6.4,2): bx(c,t,m,-.05,.05,1.0,1.1,T+.1,T+1.02,IRON)
         for c,t,m in along(line,side,25.6,2): bx(c,t,m,-.45,.45,.62,1.48,T+.1,T+1.25,SANDL)
-# покрытия — заново, по сетке рельефа
-from ground import rebuild
-allowed=[0]+[book[k]['i'] for k in ('garden','sq','red','manezh','okhot','east','neg','ditch','vas','ivsq','emb','context') if k in book]
+# покрытия — заново и сплошь, по сетке рельефа (cover.py)
+import streets, cover as COV
+allowed=[0]+[book[k]['i'] for k in ('garden','sq','red','manezh','okhot','east','neg','ditch','vas','ivsq','emb','context','univ','tver') if k in book]
 V0=len(add); P=np.concatenate([a[keep],np.array([t for t,_,_ in add]).reshape(-1,3,3)]); pid=np.concatenate([ids[keep],[0 if i==250 else i for _,_,i in add]]).astype(int); pc=np.concatenate([U[keep][:,0,6],np.array([c for _,c,_ in add],dtype=np.uint32)]).astype(np.int64)
-nn=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]); pu=np.abs(nn[:,1])/(np.linalg.norm(nn,axis=1)+1e-12)
-nk=int(keep.sum()); extra=[]; UR=None; lamps=[]
-if Y>=1913:
-    import streets
-    bi=lambda *k:[book[q]['i'] for q in k if q in book]
-    out_g=(pid==250)&(pu>.05); c0=P.mean(1); far=(c0[:,0]<-545)|(c0[:,0]>578)|(c0[:,2]<-788)|(c0[:,2]>552); cells=streets.Cells(P[out_g&far])
-    def flatpoly(sel):
-        q=P[sel][:,:,[0,2]]; g=shapely.make_valid(shapely.polygons(np.concatenate([q,q[:,:1]],1))); return shapely.union_all(shapely.set_precision(g,.01),grid_size=.01).buffer(.05).buffer(-.05) if len(g) else Polygon()
-    off=P[:,:,1].mean(1)-cells.h(c0[:,0],c0[:,2]); lowf=(pu>.9)&(off>.05)&(off<.75)
-    plaza=flatpoly(lowf&np.isin(pid,bi('red','manezh','okhot','sq','hotel'))); GREEN=[0x9faa78,0xa6b979,0x98ac70,0x9bad71,0x90a665,0xa0ad73,0xaeb980,0x92ad76]; grn=np.array([mat(g) for g in GREEN])
-    lawn=flatpoly(lowf&np.isin(pc&0xffffff,grn&0xffffff))
-    f13=flatpoly((pu>.7)&(off>.05)&(off<3)&(np.isin(pid,bi('bkam','bmos','btro','tver','okhot','red','vas'))|(pc>>24==8)&(pid==0))).buffer(.3) if Y==1913 else None
-    extra,UR,SR,lamps=streets.build(Y,P,pid,cells,plaza,lawn,CUT,[250]+bi('river','emb','bkam','bmos','btro'),f13); UR=UR.buffer(.36)
-drop,new,cover=rebuild(P,pid,pc,pu,allowed,shapely.union_all([UR,SR]) if UR is not None else None)
-# рельеф, целиком закрытый покрытиями, не нужен
-if cover is not None:
-    solid=cover.buffer(-.05); shapely.prepare(solid); gi=np.nonzero((pid==250)&(pu>.05))[0]; hid=shapely.contains(solid,shapely.polygons(np.concatenate([P[gi][:,:,[0,2]],P[gi][:,:1,[0,2]]],1))); drop[gi[hid]]=True
-    print('покрытия: было',int(drop.sum()),'стало',len(new),'рельефа скрыто',int(hid.sum()))
+isT=np.concatenate([ids[keep]==250,[i==250 for _,_,i in add]]).astype(bool)
+nn=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]); pu=np.abs(nn[:,1])/(np.linalg.norm(nn,axis=1)+1e-12); par=np.abs(nn[:,1])/2
+nk=int(keep.sum())
+bi=lambda *k:[book[q]['i'] for q in k if q in book]
+c0=P.mean(1); far=(c0[:,0]<-545)|(c0[:,0]>578)|(c0[:,2]<-788)|(c0[:,2]>552); cells=streets.Cells(P[isT&(pu>.05)&far])
+def flatpoly(sel):
+    q=P[sel][:,:,[0,2]]; g=shapely.make_valid(shapely.polygons(np.concatenate([q,q[:,:1]],1))); return shapely.union_all(shapely.set_precision(g,.01),grid_size=.01).buffer(.05).buffer(-.05) if len(g) else Polygon()
+hx=cells.h(P[:,:,0].ravel(),P[:,:,2].ravel()).reshape(-1,3); offv=P[:,:,1]-hx; off=offv.mean(1); lowf=(pu>.9)&(off>.05)&(off<.75)
+atlas={k:flatpoly(lowf&np.isin(pid,bi(k))) for k in('red','vas','garden','sq','ivsq','manezh','okhot')} if Y<2000 else {}
+if Y<2000:                                   # дороги внутри Кремля: асфальт 1938 года и булыжник 1913-го — из атласа
+    cc=lambda *h:np.isin(pc&0xffffff,[mat(k)&0xffffff for k in h]); ins=shapely.contains_xy(Polygon(LINE).buffer(-2),c0[:,0],c0[:,2])
+    atlas['roads']=flatpoly(lowf&ins&cc(0x938e88,0xb9aa93,0xada08e,0x686563)&np.isin(pid,allowed))
+f13=flatpoly((pu>.7)&(off>.05)&(off<3)&(np.isin(pid,bi('bkam','bmos','btro')))).buffer(.3) if Y==1913 else None
+R=COV.build(Y,P,pid,cells,atlas,CUT,[250]+bi('river','emb','bkam','bmos','btro','nem','voices'),bi('bor','spas','nik','gates','kut','walls','kit','life','fair'),f13)
+lamps=R['lamps']; UR=R['U'].buffer(.36); extra=R['tri']
+# старые накладки атласа (улицы, газоны, дорожки) убираем целыми слоями: одинаковые номер, цвет и высота над землёй
+key=pid.astype(np.int64)<<40|(pc&0xffffffff)<<8|np.clip(np.floor(off*10+.25),0,255).astype(np.int64)
+kind=pc>>24; keepz=unary=shapely.union_all([COV.ramps,COV.south.buffer(7)]) if Y>1920 else f13
+m=np.isin(pid,allowed)&(pu>.85)&(off>.05)&(off<.82)&(np.ptp(offv,axis=1)<.16)&(kind!=17)&((kind!=3)|(P[:,:,0].min(1)>560))&~isT
+shapely.prepare(keepz); m&=~shapely.contains_xy(keepz,c0[:,0],c0[:,2])
+uq,inv=np.unique(key[m],return_inverse=True); tot=np.zeros(len(uq)); np.add.at(tot,inv,par[m]); drop=np.zeros(len(P),bool); drop[np.nonzero(m)[0][tot[inv]>=(120 if Y<2000 else 90)]]=True
+solid=R['cover'].buffer(-.05); shapely.prepare(solid); gi=np.nonzero((pid==250)&(pu>.05))[0]; hid=shapely.contains(solid,shapely.polygons(np.concatenate([P[gi][:,:,[0,2]],P[gi][:,:1,[0,2]]],1))); drop[gi[hid]]=True
+gi=np.nonzero(isT&(pid==0)&(pu>.05))[0]; hid2=shapely.contains(solid,shapely.polygons(np.concatenate([P[gi][:,:,[0,2]],P[gi][:,:1,[0,2]]],1))); drop[gi[hid2]]=True
+print('накладок убрано',int(drop.sum()),'новое покрытие',len(extra),'рельефа скрыто',int(hid.sum()+hid2.sum()))
 kk=np.nonzero(keep)[0]; keep[kk[drop[:nk]]]=False
-V=[v for i,v in enumerate(V[:V0]) if not drop[nk+i]]+V[V0:]+new+extra
+V=[v for i,v in enumerate(V[:V0]) if not drop[nk+i]]+V[V0:]+extra
 if 1936<Y<1960: keep&=~(np.isin(ids,list(BR))&((U[:,0,6]&0xffffff)==(mat(0xf6ebd6)&0xffffff))&(up>.9))    # на мостах 1938 года нет нынешней разметки
 K=np.nonzero(keep)[0]; O=F[K].copy(); o=O[:,:,7]; o[o==250]=0
 N=np.zeros((len(V),3,8),np.float32); NU=N.view(np.uint32)
@@ -160,23 +170,47 @@ for i,(p,q,r,c,k) in enumerate(V):
     NU[i,:,6]=c if isinstance(c,int) else list(c)
 np.concatenate([O,N]).tofile(f'raw5/{Y}.fin.bin')
 print('добавлено треугольников',len(V),'всего',len(O)+len(N))
-# ---- деревья: не в воде, не на тротуаре, не в стене и не в павильоне
-wall=LineString(LINE)
-if UR is not None: UR=UR.buffer(.9); shapely.prepare(UR)
-T0=json.load(open(f'raw5/{Y}.trees.json')); out=[]; moved=cutn=0
+# ---- деревья: не в воде, не на дороге и не на дорожке, не в стене, не в доме и не в павильоне
+from cover import A as OA
+wall=LineString(LINE); T0=json.load(open(f'raw5/{Y}.trees.json')); moved=cutn=0
 ex=json.load(open('raw/extra.json')).get('clip') if Y>2026 else None
 walk=6.6 if MOD else 4
-for x,y,z,r,h,fir,tone,k in T0:
-    d=bank_dist(x,z)
-    if d<walk+.6 or UR is not None and UR.contains(Point(x,z)): cutn+=1; continue
+UB=UR.buffer(.9); HB=R['H'].buffer(1.1); shapely.prepare(UB); shapely.prepare(HB); GL=R['lay'].get('lawn',Polygon()); GLB=GL.buffer(.7); shapely.prepare(GLB); SQ=shapely.union_all([R['lay'][k] for k in('sett','serv','cath','pond') if k in R['lay']] or [Polygon()]).buffer(.5); shapely.prepare(SQ); REG=R['region'].buffer(-1.5); shapely.prepare(REG)
+cand=[]
+if Y>=2026:                                  # настоящие деревья из OpenStreetMap (в парке «Зарядье», на площадях, вдоль улиц)
+    import random; rnd=random.Random(7)
+    for e in OA:
+        t=e.get('t',{})
+        if 'p' in e and t.get('n'):
+            x,z=e['p'][0]/10,e['p'][1]/10; young=x>480 and -130<z<240
+            r=rnd.uniform(1.3,1.9) if young else rnd.uniform(1.9,2.7); cand.append([x,0,z,r,r*(3.4 if young else 3.1),1 if t.get('l')=='n' else 0,rnd.randrange(8),3])
+osmn=len(cand); cand+=[t for t in T0 if not(Y>=2026 and t[0]>578)]
+if Y>=2026:                                  # роща без отдельных деревьев на карте — заполняем редкой сеткой
+    WD=COV.osm(lambda t:t.get('natural') in('wood','scrub')).intersection(GL)
+    for g in shapely.get_parts(WD):
+        if g.geom_type!='Polygon' or g.area<30: continue
+        x0,z0,x1,z1=g.bounds
+        for i in range(int((x1-x0)/8)+1):
+            for j in range(int((z1-z0)/8)+1):
+                x,z=x0+i*8+rnd.uniform(-2,6),z0+j*8+rnd.uniform(-2,6)
+                if g.contains(Point(x,z)): cand.append([x,0,z,rnd.uniform(1.8,2.7),rnd.uniform(6.2,8.6),1 if rnd.random()<.07 else 0,rnd.randrange(8),4])
+out=[]; grid={}
+def near(x,z,d):
+    i,j=int(x//6),int(z//6)
+    return any(math.hypot(x-p,z-q)<d for a_ in(-1,0,1) for b_ in(-1,0,1) for p,q in grid.get((i+a_,j+b_),()))
+for x,y,z,r,h,fir,tone,k in cand:
+    p=Point(x,z)
+    if bank_dist(x,z)<walk+.6 or not REG.contains(p) or UB.contains(p) or HB.contains(p) or SQ.contains(p) and k!=3 or Y>=2026 and k!=3 and not GLB.contains(p): cutn+=1; continue
     if ex:
         dx,dz=x*S-ex['c'][0],z*S-ex['c'][1]; cs,sn=math.cos(ex['yaw']),math.sin(ex['yaw']); lx,lz=dx*cs+dz*sn,-dx*sn+dz*cs
         if ex['x0']-.15<lx<ex['x1']+.15 and abs(lz)<ex['hz']+.15: cutn+=1; continue
-    p=Point(x,z); w=wall.distance(p); need=3.6+r*(.75 if fir else 1.0)
+    w=wall.distance(p); need=3.6+r*(.75 if fir else 1.0)
     if w<need:
         c=wall.interpolate(wall.project(p)); vx,vz=x-c.x,z-c.y; l=math.hypot(vx,vz)
         if l<.4: cutn+=1; continue
-        x,z=c.x+vx/l*need,c.y+vz/l*need; moved+=1; y=level(x,z)
-        if wall.distance(Point(x,z))<need-.3: cutn+=1; continue
-    out.append([round(x*10),round((level(x,z) if z<=552 and x<578 else y)*10),round(z*10),round(r*10),round(h*10),fir,tone,k])
-json.dump(lamps,open(f'raw5/{Y}.l.json','w'),separators=(',',':')); json.dump(out,open(f'raw5/{Y}.t.json','w'),separators=(',',':')); print('деревьев',len(out),'отодвинуто от стены',moved,'убрано',cutn)
+        x,z=c.x+vx/l*need,c.y+vz/l*need; moved+=1
+        if wall.distance(Point(x,z))<need-.3 or UB.contains(Point(x,z)): cutn+=1; continue
+    if near(x,z,2.2 if k==3 else 3.6 if Y>=2026 else 1.5): cutn+=1; continue
+    grid.setdefault((int(x//6),int(z//6)),[]).append((x,z)); out.append([round(x*10),round(float(cells.h(x,z)[0])*10),round(z*10),round(r*10),round(h*10),fir,tone,k])
+json.dump(lamps,open(f'raw5/{Y}.l.json','w'),separators=(',',':')); json.dump(out,open(f'raw5/{Y}.t.json','w'),separators=(',',':')); print('деревьев',len(out),'из карты',sum(o[7]==3 for o in out),'из',osmn,'; отодвинуто от стены',moved,'убрано',cutn)
+import pickle; pickle.dump({k:R[k] for k in('U','cover','lay','H','region')},open(f'raw5/{Y}.cover.pkl','wb'))

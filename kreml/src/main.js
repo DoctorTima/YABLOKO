@@ -20,7 +20,7 @@ const EPOCHS = {
   1913: { mb: [2.5, 2.5], name: '1913' },
   1938: { mb: [2.4, 2.3], name: '1938' },
   2026: { mb: [3.6, 3.4], name: 'Сегодня' },
-  2030: { mb: [3.9, 3.7], name: 'Проект' }
+  2030: { mb: [4.0, 3.8], name: 'Проект' }
 };
 // Если модели лежат не рядом со страницей, их адреса задаёт window.KREML_MODELS = {2026: '…', lite: {2026: '…'}}
 const URLS = window.KREML_MODELS ? (lite && window.KREML_MODELS.lite) || window.KREML_MODELS : null;
@@ -141,9 +141,6 @@ varying vec3 vRel;
 #ifdef KTREE
 varying vec3 vTn;
 #endif
-#ifdef KCUT
-uniform vec3 uCut[7];
-#endif
 uniform float uPx;
 uniform float uHi;
 uniform vec3 uSun;
@@ -160,13 +157,6 @@ float kSee(float f){return 1.-smoothstep(.22,.62,f);}
 float kLine(float x,float w,float f){float d=1.-abs(fract(x)*2.-1.),g=clamp(w,f,.5);return mix(smoothstep(g+f*1.5,g-f*1.5,d)*min(1.,w/g),w,clamp(f*2.-1.,0.,1.));}
 `;
 const GLSL_COLOR = `
- #ifdef KCUT
- if(uCut[0].x<900.)for(int i=0;i<6;i++){
-  vec3 a=uCut[i],d=uCut[i+1]-a;float t=clamp(dot(vWPos.xz-a.xz,d.xz)/max(1e-5,dot(d.xz,d.xz)),0.,1.);
-  vec2 q=vec2(length(vWPos.xz-a.xz-d.xz*t),vWPos.y-a.y-d.y*t);
-  if(q.y>-.022&&(q.y<.24?q.x:length(vec2(q.x,q.y-.24)))<.19)discard;
- }
- #endif
  float kKind=floor(vColor.a*255.+.5);
  vec3 kP=vWPos;
  vec3 kEye=normalize(cameraPosition-kP);
@@ -224,10 +214,6 @@ const GLSL_COLOR = `
   kC=mix(kC,vec3(.80,.865,.875),.12+.5*pow(1.-clamp(kEye.y,0.,1.),3.));
  }
  if(kKind==4.){kC+=.07*vec3(.8,1.,1.)*sin(kP.y*1.8+1.7*kNoise(kP.xz*1.61));}
- #ifdef KCUT
- // камера внутри башни: своды и стены вокруг — кирпичные, а не цвета кровли
- if(uCut[0].x<900.&&length(vRel.xz)<1.5&&abs(vRel.y)<.8&&kC.g>kC.r)kC=vec3(.70,.30,.235);
- #endif
  #ifdef KTREE
  if(kKind==19.){ // листва: мягкие «шапки» света, вблизи — мелкая рябь листьев
   float f=length(fwidth(vRel)),l=mix(.5,kNoise3(kP*7.),kSee(f*7.))-.5,q=mix(.5,kNoise3(kP*19.),kSee(f*19.))-.5,w=mix(.5,kNoise3(kP*58.),kSee(f*58.))-.5;
@@ -263,14 +249,12 @@ const GLSL_LIGHT = `
  vec3 outgoingLight=clamp(kRgb,0.,1.);
 `;
 const LIGHT_LINE = 'vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;';
-const CUT = Array.from({ length: 7 }, () => new THREE.Vector3(999, 0, 0));
-function atlasMaterial(tree, cut) {
+function atlasMaterial(tree) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: !tree, side: tree ? THREE.FrontSide : THREE.DoubleSide });
   if (tree) m.defines = { KTREE: '' };
-  if (cut) m.defines = { KCUT: '' };
   m.userData.uHi = { value: 0 };
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uPx = SHARED.uPx; sh.uniforms.uSun = SHARED.uSun; sh.uniforms.uHi = m.userData.uHi; if (cut) sh.uniforms.uCut = { value: CUT };
+    sh.uniforms.uPx = SHARED.uPx; sh.uniforms.uSun = SHARED.uSun; sh.uniforms.uHi = m.userData.uHi;
     // В моделях нет нормалей (грани плоские, нормаль берём из производных). Штатный расчёт координат тени
     // нормализует нулевую нормаль и получает NaN — тени пропадают. Считаем координаты сами.
     sh.vertexShader = 'varying vec3 vWPos;\nvarying vec3 vRel;\nuniform vec3 uSun;\n' + (tree ? 'varying vec3 vTn;\n' : '') + sh.vertexShader
@@ -282,7 +266,7 @@ function atlasMaterial(tree, cut) {
     if (!sh.fragmentShader.includes(LIGHT_LINE)) console.warn('Шейдер three.js изменился: освещение атласа не подключено');
     sh.fragmentShader = GLSL_FN + sh.fragmentShader.replace('#include <color_fragment>', GLSL_COLOR).replace(LIGHT_LINE, GLSL_LIGHT);
   };
-  m.customProgramCacheKey = () => 'atlas6' + (tree ? 't' : cut ? 'c' : '');
+  m.customProgramCacheKey = () => 'atlas7' + (tree ? 't' : '');
   return m;
 }
 // Стекло: настоящая прозрачность вместо «сеточки» атласа. Прозрачность записана в альфе вершины.
@@ -392,7 +376,6 @@ function prepare(year, gltf) {
   const root = gltf.scene;
   const nodes = new Map();
   const mat = { std: atlasMaterial(), hl: atlasMaterial(), glass: glassMaterial() };
-  if (year === 2030) mat.cut = atlasMaterial(false, true);
   root.traverse((o) => {
     if (o.name && !nodes.has(o.name)) nodes.set(o.name, o);
     if (o.isMesh) {
@@ -592,7 +575,8 @@ function applyFeatures() {
   for (const key of FEATURE_ORDER) {
     const F = FEATURES[key];
     const active = f.has(key);
-    (F.show || []).forEach((n) => { const o = m.nodes.get(n); if (o) o.visible = active; });
+    // в 1913 году Чудов и Вознесенский монастыри и памятник Александру II стоят на самом деле: слои проекта их не выключают
+    (F.show || []).forEach((n) => { const o = m.nodes.get(n); if (o) o.visible = active || !on; });
     (F.hide || []).forEach((n) => { const o = m.nodes.get(n); if (o) o.visible = !active; });
     if (F.eagles) {
       m.nodes.forEach((o, n) => {
@@ -620,7 +604,6 @@ function applyHighlight() {
     while (p && !id) { id = p.userData && p.userData.id; p = p.parent; }
     o.material = id && hlIds.has(id) ? m.mat.hl : m.mat.std;
   });
-  if (walk) towersCut(true);
   invalidate(true);
 }
 
@@ -730,25 +713,13 @@ function stepFly(now) {
 let walk = null;
 let spots = [];
 const ahead = new THREE.Vector3();
-const CUTSTEP = 0.0026; // шаг арки по маршруту: 0,0026 от 2,2 км ≈ 5,7 м
-// На время прогулки башни переходят на материал с аркой
-function towersCut(on) {
-  if (!on) CUT.forEach((v) => v.set(999, 0, 0));
-  const m = models[2030];
-  if (!m || !m.mat.cut) return;
-  for (let id = 3; id <= 21; id++) {
-    const o = meta[id] && m.nodes.get(meta[id].k);
-    if (o) o.traverse((q) => { if (q.isMesh && !q.userData.glass) { q.material = on ? m.mat.cut : m.mat.std; q.receiveShadow = true; } });
-  }
-}
 function startWalk() {
   if (!wallCurve) return;
   fly = null;
   state.features.add('walls');
   if (state.epoch !== 2030) setEpoch(2030); else applyFeatures();
-  walk = { s: performance.now(), dur: 300000, u0: 0.009 };
+  walk = { s: performance.now(), u0: 0.009 };
   hlIds = new Set(); applyHighlight(); // подсветка главы на прогулке не нужна
-  towersCut(true);
   if (wallLine) wallLine.visible = false;
   document.documentElement.classList.add('lock');
   document.body.classList.add('walking');
@@ -761,7 +732,6 @@ function stopWalk(back) {
   if (!walk) return;
   walk = null;
   if (state.chapter) { hlIds = new Set((state.chapter.dataset.hl || '').split(',').filter(Boolean).map(Number)); applyHighlight(); }
-  towersCut(false);
   applyFeatures();
   document.documentElement.classList.remove('lock');
   document.body.classList.remove('walking');
@@ -771,17 +741,35 @@ function stopWalk(back) {
   resize(true);
   if (back !== false && state.chapter) aim();
 }
+// План прогулки: взгляд — по сглаженному направлению пути, в поворотах башен шаг медленнее, без рывков
+let plan = null;
+function makePlan() {
+  const N = 6600, len = wallCurve.getLength() * 8, ds = len / N, P = [], raw = new Float64Array(N), rp = new Float64Array(N);
+  for (let i = 0; i <= N; i++) P.push(wallCurve.getPointAt(Math.min(1, i / N)));
+  for (let i = 0; i < N; i++) { const a = P[i], c = P[i + 1]; raw[i] = Math.atan2(c.x - a.x, c.z - a.z); if (i) raw[i] = raw[i - 1] + Math.atan2(Math.sin(raw[i] - raw[i - 1]), Math.cos(raw[i] - raw[i - 1])); rp[i] = (c.y - a.y) / Math.max(1e-6, Math.hypot(c.x - a.x, c.z - a.z)); }
+  const loop = Math.round((raw[N - 1] - raw[0]) / (2 * Math.PI)) * 2 * Math.PI; // за круг направление набирает полный оборот
+  const at = (v, i, per) => { const k = Math.floor(i / N); return v[i - k * N] + k * per; };
+  const soft = (v, sig, shift, per) => { const n = Math.ceil(sig * 3 / ds), o = new Float64Array(N); for (let i = 0; i < N; i++) { let s = 0, w = 0; for (let j = -n; j <= n; j++) { const q = Math.exp(-0.5 * (j * ds / sig) ** 2); s += q * at(v, i + j + Math.round(shift / ds), per); w += q; } o[i] = s / w; } return o; };
+  const yaw = soft(soft(raw, 2.4, 2.2, loop), 2.4, 0, loop), pit = soft(rp, 6, 3, 0);
+  const v = new Float64Array(N), T = new Float64Array(N + 1);
+  for (let i = 0; i < N; i++) v[i] = Math.min(7.6, 0.62 / Math.max(1e-4, Math.abs(at(yaw, i + 1, loop) - yaw[i]) / ds)); // не быстрее 7,6 м/с и 35° в секунду
+  for (let r = 0; r < 2; r++) { for (let i = 1; i < 2 * N; i++) v[i % N] = Math.min(v[i % N], Math.sqrt(v[(i - 1) % N] ** 2 + 5 * ds)); for (let i = 2 * N - 2; i >= 0; i--) v[i % N] = Math.min(v[i % N], Math.sqrt(v[(i + 1) % N] ** 2 + 5 * ds)); }
+  const sv = soft(soft(v, 1.4, 0, 0), 1.4, 0, 0);
+  for (let i = 0; i < N; i++) T[i + 1] = T[i] + ds / sv[i];
+  return { N, yaw, pit, T, loop };
+}
 function stepWalk(now) {
   if (!walk) return;
-  const u = (walk.u0 + Math.max(0, now - walk.s) / walk.dur) % 1;
-  const p = wallCurve.getPointAt(u);
-  wallCurve.getPointAt((u + 0.006) % 1, ahead);
+  if (!plan) plan = makePlan();
+  const { N, yaw, pit, T, loop } = plan, t0 = walk.u0 * N, i0 = Math.floor(t0), all = T[N];
+  const t = (T[i0] + (T[i0 + 1] - T[i0]) * (t0 - i0) + Math.max(0, now - walk.s) / 1000) % all;
+  let a = 0, b = N; while (b - a > 1) { const m = (a + b) >> 1; if (T[m] <= t) a = m; else b = m; }
+  const f = (t - T[a]) / (T[a + 1] - T[a]), u = (a + f) / N, p = wallCurve.getPointAt(Math.min(1, u));
+  const y1 = a + 1 < N ? yaw[a + 1] : yaw[0] + loop, h = yaw[a] + (y1 - yaw[a]) * f, k = pit[a] + (pit[(a + 1) % N] - pit[a]) * f;
   camera.position.set(p.x, p.y + 0.165, p.z); // глаза — в 1,7 м над настилом
-  ahead.y += 0.14;
+  ahead.set(p.x + Math.sin(h) * 1.6, p.y + 0.145 + k * 1.6, p.z + Math.cos(h) * 1.6);
   controls.target.copy(ahead);
   camera.lookAt(ahead);
-  // Маршрут проходит сквозь башни: вдоль него в кладке вырезается арка — девять метров назад и вперёд от камеры
-  for (let i = 0; i < 7; i++) wallCurve.getPointAt((u + (i - 2) * CUTSTEP + 1) % 1, CUT[i]).y -= 0.05;
   $('walkbar').style.width = (u * 100).toFixed(1) + '%';
   const near = spots.find((sp) => sp.p.distanceTo(p) < 1.6);
   const cap = near ? 'Точка для фото: ' + near.t : 'Прогулка по стене · 2,2 км';
@@ -1315,6 +1303,8 @@ async function start() {
     renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); renderer.render(scene, camera);
   };
   if (debug) window.__hold = (h) => { visible = !h; };
+  if (debug) window.__walkAt2 = (sec) => { walk.u0 = 0; walk.s = performance.now() - sec * 1000; stepWalk(performance.now()); };
+  if (debug) window.__planTotal = () => plan.T[plan.N];
   if (debug) window.__walkAt = (u) => { walk.u0 = u; walk.s = Infinity; stepWalk(performance.now()); placeLabels(); if (shadowDirty) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; } renderer.render(scene, camera); };
   if (debug) window.__k = { camera, controls, flyTo, setEpoch, state, CAMS, invalidate, startWalk, stopWalk, models, applyFeatures, resize, scene, renderer, sun, THREE, startTour, stopTour, tourGo, focusTower, getTour: () => tour };
   // Остальные эпохи — когда первая уже на экране и браузер свободен

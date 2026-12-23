@@ -55,6 +55,24 @@ function outside(tri){
   let poly=tri;const res=[];
   for(const g of gs){const o=clipHalf(poly,g,true);for(let i=2;i<o.length;i++)res.push([o[0],o[i-1],o[i]]);poly=clipHalf(poly,g,false);if(poly.length<3)break}
   return res}
+// проёмы в башнях для прогулки по стене: вычитаем из треугольников башен и стены объём прохода (raw/tunnels.json)
+const TUN=project?JSON.parse(fs.readFileSync('raw/tunnels.json','utf8')):[];
+const VOL=TUN.map(t=>{const n=t.seg.length,b=[1e9,1e9,1e9,-1e9,-1e9,-1e9];const segs=t.seg.map(([x,z,y,dx,dz,len,k],j)=>{
+    const a=j?.4:1.1,e=j<n-1?.4:1.1,w=t.w,P=[];                       // каждая плоскость: g(p)>0 — снаружи
+    const U=p=>(p[0]*8-x)*dx+(p[2]*8-z)*dz,W=p=>-(p[0]*8-x)*dz+(p[2]*8-z)*dx,Y=p=>p[1]*8-y-k*U(p);
+    P.push(p=>-a-U(p),p=>U(p)-len-e,p=>-w-W(p),p=>W(p)-w,p=>-.05-Y(p));
+    for(let q=1;q<10;q++){const c=Math.cos(Math.PI*q/10),s=Math.sin(Math.PI*q/10);P.push(p=>W(p)*c+(Y(p)-t.h)*s-w*.99)}
+    for(const u of[-a-.1,len+e+.1])for(const v of[-w,w]){const X=(x+dx*u-dz*v)/8,Z=(z+dz*u+dx*v)/8;b[0]=Math.min(b[0],X);b[2]=Math.min(b[2],Z);b[3]=Math.max(b[3],X);b[5]=Math.max(b[5],Z)}
+    b[1]=Math.min(b[1],(y-.4)/8);b[4]=Math.max(b[4],(y+k*len+t.h+w+.4)/8);return P});return {id:t.id,segs,b}});
+let bored=0;
+function bore(tris,id){
+  for(const V of VOL){ if(V.id!==id&&id!==2&&!(id===105&&V.id===18))continue;
+    for(const P of V.segs){const next=[];for(const t of tris){
+      if(Math.max(t[0][0],t[1][0],t[2][0])<V.b[0]||Math.min(t[0][0],t[1][0],t[2][0])>V.b[3]||Math.max(t[0][1],t[1][1],t[2][1])<V.b[1]||Math.min(t[0][1],t[1][1],t[2][1])>V.b[4]||Math.max(t[0][2],t[1][2],t[2][2])<V.b[2]||Math.min(t[0][2],t[1][2],t[2][2])>V.b[5]||P.some(g=>t.every(p=>g(p)>=0))){next.push(t);continue}
+      let poly=t;const res=[];for(const g of P){const o=clipHalf(poly,g,true);for(let i=2;i<o.length;i++)res.push([o[0],o[i-1],o[i]]);poly=clipHalf(poly,g,false);if(poly.length<3)break}
+      if(poly.length<3)next.push(t);else{bored++;next.push(...res)}}
+     tris=next}}
+  return tris}
 let cut=0;
 function feed(D,filter){
   const {F,U}=D,N=F.length/8;
@@ -63,7 +81,8 @@ function feed(D,filter){
     const r=filter(id,b,F); if(!r)continue;
     const col=U[b+6],kind=col>>>24;
     const tri=[[F[b],F[b+1],F[b+2]],[F[b+8],F[b+9],F[b+10]],[F[b+16],F[b+17],F[b+18]]];
-    if(CL&&id<200&&id!==46&&id!==48&&!r.noclip){const parts=outside(tri);if(parts.length!==1||parts[0]!==tri)cut++;for(const p of parts)push(r.node,id,kind,p,p===tri?[col,U[b+14],U[b+22]]:col,r.dy||0)}
+    if(CL&&id<200&&id!==46&&id!==48&&id!==105&&!(id>=2&&id<22)&&!r.noclip){const parts=outside(tri);if(parts.length!==1||parts[0]!==tri)cut++;for(const p of parts)push(r.node,id,kind,p,p===tri?[col,U[b+14],U[b+22]]:col,r.dy||0)}
+    else if(VOL.length&&(id>=2&&id<22||id===105)&&!r.noclip){const q=bore([tri],id);if(q.length===1&&q[0]===tri)push(r.node,id,kind,tri,[col,U[b+14],U[b+22]],0);else for(const p of q)push(r.node,id,kind,p,col,0)}
     else push(r.node,id,kind,tri,[col,U[b+14],U[b+22]],r.dy||0);
   }
 }
@@ -143,4 +162,4 @@ doc.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({
 doc.createExtension(KHRMeshQuantization).setRequired(true);
 const io=new NodeIO().registerExtensions([EXTMeshoptCompression,KHRMeshQuantization]).registerDependencies({'meshopt.encoder':MeshoptEncoder});
 await io.write(out,doc);
-console.log(year,mode,'tris',triIn,'->',triOut,'nodes',nodes.size,'clipped',cut,'size',(fs.statSync(out).size/1e6).toFixed(2)+'MB');
+console.log(year,mode,'tris',triIn,'->',triOut,'nodes',nodes.size,'clipped',cut,'проёмы',bored,'size',(fs.statSync(out).size/1e6).toFixed(2)+'MB');

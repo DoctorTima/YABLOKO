@@ -65,7 +65,7 @@ def cyl(f, cx, cz, r0, r1, y0, y1, col, i, n=14, a0=0, a1=2 * math.pi, cap=True)
         quad(f.P(cx + r0 * c0, y0, cz + r0 * s0), f.P(cx + r0 * c1, y0, cz + r0 * s1), f.P(cx + r1 * c1, y1, cz + r1 * s1), f.P(cx + r1 * c0, y1, cz + r1 * s0), col, i)
     if cap and r1 > 0.01: disc(f, cx, cz, r1, y1, col, i, a0, a1, n)
 
-IDS = dict(walkdeck=201, photo=202, lift=203, pavilion=204, dig=205, fairsob=206, fairiv=207, steles=208)
+IDS = dict(walkdeck=201, photo=202, lift=203, pavilion=204, dig=205, fairsob=206, fairiv=207, steles=208, walkarch=212)
 META = {}
 SPOTS = []
 
@@ -133,38 +133,166 @@ def rib(o0, y0, o1, y1, col, sel=lambda k: True, down=False):
         yk, yq = (low(k) - .02 - .07,) * 2 if down and not nodes[k][4] else (yn[k] + y1, yn[q] + y1)
         if down and nodes[k][4]: yk, yq = yn[k] - .35, yn[q] - .35
         quad(P(k, o0, yn[k] + y0), P(q, o0, yn[q] + y0), P(q, o1, yq), P(k, o1, yk), col, WD)
-rib(ZI, .07, ZI + .12, .07, C['deck']); rib(ZI + .3, .07, -.52, .07, C['deck']); rib(-.38, .07, ZO, .07, C['deck']); rib(-.52, .07, -.38, .07, C['bronze'])   # настил и бронзовая направляющая
-rib(ZI + .12, .07, ZI + .3, .07, C['lamp'])                                                                            # световая линия у стекла
 rib(ZI, .07, ZI, 0, C['shoe'], down=True); rib(ZO, .07, ZO, 0, C['deck2'], down=True)                                  # подшивка до кладки
 gate = lambda k: nodes[k][4]
 def turn(k): u, w = dv[k - 1], dv[k % NN]; return abs(math.atan2(u[0] * w[1] - u[1] * w[0], u @ w))
 # в угловых башнях лента резко поворачивает: перила там не нужны, стены и так вокруг
 corner = lambda k: in_tower(*((XZ[k] + XZ[(k + 1) % NN]) / 2)) and not gate(k) and max(turn(k), turn((k + 1) % NN)) > .3
-for z_, sel in ((ZI, lambda k: not corner(k)), (ZO, gate)):
-    rib(z_ - .06, .18, z_ + .06, .18, C['shoe'], sel); rib(z_ - .06, .07, z_ - .06, .18, C['shoe'], sel); rib(z_ + .06, .07, z_ + .06, .18, C['shoe'], sel)
-    rib(z_, .18, z_, 1.2, C['glass'], sel)
-    for o0, y0, o1, y1 in ((-.05, 1.2, -.05, 1.26), (-.05, 1.26, .05, 1.26), (.05, 1.26, .05, 1.2), (.05, 1.2, -.05, 1.2)): rib(z_ + o0, y0, z_ + o1, y1, C['steel'], sel)
 rib(ZI, -.35, ZO, -.35, C['deck2'], gate)                                                                             # низ мостика над воротами
 def deck_h(i):                                                  # высота ленты над серединой ступени i, в терминах «h»
     k = [q for q in range(NN) if nodes[q][3] == i][0]; f, L, h, *_ = pieces[i]
     return (yn[k] + yn[k - 1]) / 2 - f.y + 1.2
 live = [(f, L, max(h, deck_h(i)), mid, a) for i, (f, L, h, mid, a) in enumerate(pieces) if not in_tower(*mid)]
 # маршрут прогулки: ось ленты, сглаженная на поворотах; начало — там же, где раньше
-pts = []
+AX = XZ + mv * ZP
+def corner_arc(k):
+    "вершина оси → точки дуги: в угловых башнях поворот по радиусу 3,4 м, на мелких изломах — по большому"
+    p, a_, b_ = AX[k], AX[k - 1], AX[(k + 1) % NN]; u, w = p - a_, b_ - p; lu, lw = np.hypot(*u), np.hypot(*w); u, w = u / lu, w / lw
+    th = math.atan2(u[0] * w[1] - u[1] * w[0], float(u @ w)); t = abs(math.tan(th / 2))
+    if t < .02: return [(p, 0.)]
+    tw = min(((abs(p[0] - (g[0] + g[3]) / 2) + abs(p[1] - (g[2] + g[5]) / 2)), i + 3) for i, g in enumerate(towers))[1]
+    R = min({3: 3., 9: 2.4, 16: 4.6}.get(tw, 3.4) if abs(th) > .9 else 9., .46 * min(lu, lw) / t); q = R * t; n = max(2, int(abs(th) / .16)); sg = 1 if th > 0 else -1
+    c = p - u * q + np.array([-u[1], u[0]]) * R * sg; r0 = p - u * q - c; out = []
+    for i in range(n + 1):
+        f = th * i / n; out.append((c + np.array([r0[0] * math.cos(f) - r0[1] * math.sin(f), r0[0] * math.sin(f) + r0[1] * math.cos(f)]), (i / n * 2 - 1) * q))
+    return out
+line = []                                                         # (точка, высота)
 for k in range(NN):
-    q = (k + 1) % NN; A_ = XZ[k] + mv[k] * ZP; B_ = XZ[q] + mv[q] * ZP; m_ = max(1, int(round(np.hypot(*(B_ - A_)) / 1.0)))
-    for t in range(m_): pts.append([*(A_ + (B_ - A_) * t / m_), yn[k] + (yn[q] - yn[k]) * t / m_ + .07])
-pts = np.array(pts)
+    q0, q1 = (k - 1) % NN, (k + 1) % NN; l0, l1 = np.hypot(*(AX[k] - AX[q0])), np.hypot(*(AX[q1] - AX[k]))
+    for p, o in corner_arc(k): line.append((*p, yn[k] + ((yn[q1] - yn[k]) * o / l1 if o > 0 else (yn[k] - yn[q0]) * o / l0) + .07))
+line = np.array(line); dl = np.hypot(*(np.roll(line[:, :2], -1, 0) - line[:, :2]).T); cu = np.r_[0, np.cumsum(dl)]; n_ = int(cu[-1]); sm = np.linspace(0, cu[-1], n_, endpoint=False); ring = np.vstack([line, line[:1]])
+pts = np.c_[[np.interp(sm, cu, ring[:, i]) for i in range(3)]].T
+pts = np.array(pts); rawy = pts[:, 2].copy()
 def smooth_ring(v, sig):
     n = int(sig * 3); w = np.exp(-.5 * (np.arange(-n, n + 1) / sig) ** 2); w /= w.sum()
     return sum(np.roll(v, r, 0) * w[r + n] for r in range(-n, n + 1))
-pts[:, :2] = smooth_ring(pts[:, :2], 2.2); pts[:, 2] = np.maximum(smooth_ring(pts[:, 2], 5), pts[:, 2] - .12)
+pts[:, :2] = smooth_ring(pts[:, :2], .8); pts[:, 2] = np.maximum(smooth_ring(pts[:, 2], 5), pts[:, 2] - .12)
 old = json.load(open('/home/claude/work/raw/wallpath.v4.json'))
-s0 = np.argmin(np.hypot(pts[:, 0] - old[0][0] * 8, pts[:, 1] - old[0][2] * 8)); pts = np.roll(pts, -s0, 0)
+s0 = np.argmin(np.hypot(pts[:, 0] - old[0][0] * 8, pts[:, 1] - old[0][2] * 8)); pts = np.roll(pts, -s0, 0); rawy = np.roll(rawy, -s0)
 s1 = np.argmin(np.hypot(pts[:, 0] - old[20][0] * 8, pts[:, 1] - old[20][2] * 8))
-if s1 > len(pts) / 2: pts = np.roll(pts[::-1], 1, 0)
+if s1 > len(pts) / 2: pts = np.roll(pts[::-1], 1, 0); rawy = np.roll(rawy[::-1], 1)
 print('маршрут', len(pts), 'точек; наибольший уклон', round(float(np.abs(np.diff(pts[:, 2])).max()), 3))
 json.dump([[round(x * S, 3), round(y * S, 3), round(z * S, 3)] for x, z, y in pts[::2]], open('/home/claude/work/raw/wallpath.json', 'w'), separators=(',', ':'))
+
+# ---------------------------------------------------------------- проходы сквозь башни
+# Настоящие неподвижные арки: белокаменный портал, кирпичные стены, белёный свод, фонари. По ним же convert5.mjs
+# вырезает проём в самой башне (raw/tunnels.json), поэтому из прохода не видно изнанки.
+from shapely.geometry import MultiPoint, Point as _Pt
+from shapely import contains_xy as _in
+WA = IDS['walkarch']
+TW, TH, TR = 1.5, 1.72, .34                                       # полуширина, высота до пяты свода, толщина обделки
+BR = mat(0xb34a36); PL = mat(0xffe8c2); ST = mat(0xe6dcc6, 11); STW = mat(0xfff0d4)
+_F = np.fromfile('/home/claude/work/raw5/2030.fin.bin', dtype=np.float32).reshape(-1, 3, 8); _id = _F[:, 0, 7].astype(int)
+PX, PZ, PY = pts[:, 0], pts[:, 1], pts[:, 2]; NPT = len(pts); FL = np.maximum(PY, rawy) + .012
+def hull(tid, y0, sel=None):
+    q = _F[_id == tid if sel is None else sel][:, :, :3].astype(float) * 8; out = []
+    for h in (.35, 1.2, 2.2, 3.1):
+        y = y0 + h; m = (q[:, :, 1].min(1) < y) & (q[:, :, 1].max(1) > y)
+        for t in q[m]:
+            for i in range(3):
+                a, b = t[i], t[(i + 1) % 3]
+                if (a[1] - y) * (b[1] - y) < 0: k = (y - a[1]) / (b[1] - a[1]); out.append((a[0] + (b[0] - a[0]) * k, a[2] + (b[2] - a[2]) * k))
+    return MultiPoint(out).convex_hull if len(out) > 3 else None
+tan = np.roll(pts[:, :2], -2, 0) - np.roll(pts[:, :2], 2, 0); tan /= np.hypot(*tan.T)[:, None]; nor = np.c_[-tan[:, 1], tan[:, 0]]
+TUN = []
+def arc(w, h, n=14): return [(-w, h)] + [(-w * math.cos(math.pi * k / n), h + w * math.sin(math.pi * k / n)) for k in range(1, n)] + [(w, h)]
+for tid in range(3, 22):
+    if tid == 12: continue                                        # Царская башенка стоит на столбах, проходить сквозь стену там не нужно
+    bx = towers[tid - 3]; near = [i for i in range(NPT) if bx[0] - 3 < PX[i] < bx[3] + 3 and bx[2] - 3 < PZ[i] < bx[5] + 3]
+    if not near: continue
+    hl = hull(tid, float(np.median(FL[near])))
+    if hl is None or hl.geom_type != 'Polygon': continue
+    hs = [hl]
+    if tid == 18:
+        c_ = _F[:, :, [0, 2]].mean(1) * 8; w_ = (_id == 105) & (np.hypot(c_[:, 0] + 180, c_[:, 1] + 112) < 24); h2 = hull(tid, float(np.median(FL[near])), w_)
+        if h2 is not None and h2.geom_type == 'Polygon': hs.append(h2)
+    inn = np.zeros((3, NPT), bool)
+    for r, o in enumerate((-TW - TR, 0, TW + TR)): inn[r] = np.any([_in(g, PX + nor[:, 0] * o, PZ + nor[:, 1] * o) for g in hs], 0)
+    k = np.nonzero(inn[1])[0]
+    if len(k) < 2: continue
+    # непрерывный участок вокруг середины
+    any_ = inn.any(0); all_ = inn.all(0); c = int(k[len(k) // 2]); i0 = c
+    if k[-1] - k[0] > NPT / 2: c = int(k[0]); i0 = c
+    while any_[(i0 - 1) % NPT]: i0 -= 1
+    i1 = c
+    while any_[(i1 + 1) % NPT]: i1 += 1
+    f0 = i0
+    while not all_[f0 % NPT] and f0 < c: f0 += 1
+    f1 = i1
+    while not all_[f1 % NPT] and f1 > c: f1 -= 1
+    i0 -= 1; i1 += 1                                              # портал выступает из стены
+    idx = list(range(i0, i1 + 1)); P2 = np.array([[PX[i % NPT], PZ[i % NPT]] for i in idx]); Yf = np.array([FL[i % NPT] for i in idx])
+    d = P2[1:] - P2[:-1]; L = np.hypot(*d.T); d /= L[:, None]; n2 = np.c_[-d[:, 1], d[:, 0]]
+    M = np.vstack([n2[:1], n2[:-1] + n2[1:], n2[-1:]]); M /= np.hypot(*M.T)[:, None]; M[1:-1] /= np.maximum(.7, (M[1:-1] * n2[1:]).sum(1))[:, None]
+    Q = lambda j, v, y: (P2[j, 0] + M[j, 0] * v, Yf[j] + y, P2[j, 1] + M[j, 1] * v)
+    m = len(idx) - 1
+    def sweep(prof, col, j0=0, j1=None):
+        for j in range(j0, m if j1 is None else j1):
+            for (v0, y0), (v1, y1) in zip(prof, prof[1:]): quad(Q(j, v0, y0), Q(j, v1, y1), Q(j + 1, v1, y1), Q(j + 1, v0, y0), col, WA)
+    A = arc(TW, TH)
+    sweep([(-TW, 0), (TW, 0)], mat(0xf2dfbd))                          # пол, бронзовая линия, световые полосы у стен
+    for v0, v1, yy, col in ((-.07, .07, .02, C['bronze']), (-TW + .05, -TW + .15, .02, C['lamp']), (TW - .15, TW - .05, .02, C['lamp'])): sweep([(v0, yy), (v1, yy)], col)
+    for s_ in (-1, 1):
+        sweep([(s_ * TW, 0), (s_ * TW, TH)], BR)
+        sweep([(s_ * TW, 0), (s_ * (TW - .06), 0), (s_ * (TW - .06), .34), (s_ * TW, .36)], ST)          # цоколь
+        sweep([(s_ * TW, TH - .1), (s_ * (TW - .08), TH - .06), (s_ * (TW - .08), TH + .03), (s_ * TW, TH + .05)], STW)   # тяга под сводом
+    sweep(A, PL)
+    B = [(-TW - TR, -.25)] + arc(TW + TR, TH) + [(TW + TR, -.25)]   # наружная обделка — там, где портал выступает из стены
+    sweep(B, BR, 0, max(1, f0 - i0 + 1)); sweep(B, BR, min(m - 1, f1 - i0), m)
+    for j, sg in ((0, -1), (m, 1)):                                # порталы: архивольт, замковый камень, база
+        t = d[0] * sg if j == 0 else d[-1] * sg
+        R_ = lambda v, y, e: (P2[j, 0] + n2[0 if j == 0 else -1][0] * v + t[0] * e, Yf[j] + y, P2[j, 1] + n2[0 if j == 0 else -1][1] * v + t[1] * e)
+        for r0, r1, e0, e1, col in ((TW - .015, TW + .24, .0, .1, STW), (TW + .24, TW + TR + .1, -.12, .04, ST)):
+            I = [(-r0, 0)] + arc(r0, TH) + [(r0, 0)]; O = [(-r1, 0)] + arc(r1, TH) + [(r1, 0)]
+            for (a0, a1), (b0, b1), (c0, c1), (g0, g1) in zip(I, I[1:], O, O[1:]):
+                quad(R_(a0, a1, e1), R_(b0, b1, e1), R_(g0, g1, e1), R_(c0, c1, e1), col, WA)
+                quad(R_(a0, a1, e1), R_(b0, b1, e1), R_(b0, b1, e0 - .3), R_(a0, a1, e0 - .3), col, WA)
+                quad(R_(c0, c1, e1), R_(g0, g1, e1), R_(g0, g1, e0 - .3), R_(c0, c1, e0 - .3), col, WA)
+        fr = lambda x0, x1, y0, y1, e1, col: [quad(R_(x0, y0, e1), R_(x1, y0, e1), R_(x1, y1, e1), R_(x0, y1, e1), col, WA), quad(R_(x0, y0, e1), R_(x0, y1, e1), R_(x0, y1, -.1), R_(x0, y0, -.1), col, WA), quad(R_(x1, y0, e1), R_(x1, y1, e1), R_(x1, y1, -.1), R_(x1, y0, -.1), col, WA), quad(R_(x0, y1, e1), R_(x1, y1, e1), R_(x1, y1, -.1), R_(x0, y1, -.1), col, WA), quad(R_(x0, y0, e1), R_(x1, y0, e1), R_(x1, y0, -.1), R_(x0, y0, -.1), col, WA)]
+        fr(-.17, .17, TH + TW - .06, TH + TW + .42, .17, STW)
+        for s_ in (-1, 1): x0, x1 = sorted((s_ * (TW - .015), s_ * (TW + .3))); fr(x0, x1, 0, .3, .15, ST); fr(x0, x1, TH - .11, TH + .06, .14, STW)
+    # рёбра свода и фонари
+    cum = np.r_[0, np.cumsum(L)]; tot = cum[-1]; nr = max(1, int(round(tot / 3.6)))
+    for r in range(nr):
+        sm = tot * (r + .5) / nr; j = min(m - 1, int(np.searchsorted(cum, sm) - 1)); u = (sm - cum[j]) / L[j]
+        c_ = P2[j] + d[j] * (sm - cum[j]); y_ = Yf[j] + (Yf[j + 1] - Yf[j]) * u; w_ = TW
+        R2 = lambda v, y, e: (c_[0] + n2[j][0] * v + d[j][0] * e, y_ + y, c_[1] + n2[j][1] * v + d[j][1] * e)
+        I = arc(TW - .1, TH); O = arc(TW + .02, TH)
+        for (a0, a1), (b0, b1), (c0, c1), (g0, g1) in zip(I, I[1:], O, O[1:]):
+            quad(R2(a0, a1, -.16), R2(b0, b1, -.16), R2(b0, b1, .16), R2(a0, a1, .16), STW, WA)
+            for e in (-.16, .16): quad(R2(a0, a1, e), R2(b0, b1, e), R2(g0, g1, e), R2(c0, c1, e), STW, WA)
+        for s_ in (-1, 1):
+            g = F(c_[0] + n2[j][0] * s_ * (TW - .13), y_, c_[1] + n2[j][1] * s_ * (TW - .13), math.atan2(d[j][1], d[j][0]))
+            box(g, -.05, .05, 1.12, 1.46, -.05, .05, C['lamp'], WA); box(g, -.075, .075, 1.46, 1.5, -.075, .075, C['bronzeD'], WA); box(g, -.075, .075, 1.08, 1.12, -.075, .075, C['bronzeD'], WA)
+    TUN.append(dict(id=tid, w=TW + .2, h=TH, seg=[[*P2[j].round(3).tolist(), round(float(Yf[j]), 3), *d[j].round(5).tolist(), round(float(L[j]), 3), round(float((Yf[j + 1] - Yf[j]) / L[j]), 5)] for j in range(m)]))
+    print('проход', tid, 'длина', round(float(tot), 1), 'поворот', round(math.degrees(sum(abs(math.asin(max(-1, min(1, d[q][0] * d[q + 1][1] - d[q][1] * d[q + 1][0])))) for q in range(m - 1)))))
+json.dump(TUN, open('/home/claude/work/raw/tunnels.json', 'w'), separators=(',', ':'))
+def rail(o0, y0, o1, y1, col, sel=lambda k: True, zone=None):
+    "то же, что rib, но мелким шагом и с пропуском внутри проходов сквозь башни"
+    for k in range(NN):
+        if not sel(k): continue
+        q = (k + 1) % NN; A0, A1 = XZ[k] + mv[k] * o0, XZ[q] + mv[q] * o0; B0, B1 = XZ[k] + mv[k] * o1, XZ[q] + mv[q] * o1; n = max(1, int(np.hypot(*(A1 - A0)) / .7)); run = None
+        def put(i, j):
+            f, g = i / n, j / n; ya, yb = yn[k] + (yn[q] - yn[k]) * f, yn[k] + (yn[q] - yn[k]) * g; a, b, c, d = A0 + (A1 - A0) * f, A0 + (A1 - A0) * g, B0 + (B1 - B0) * g, B0 + (B1 - B0) * f
+            quad((a[0], ya + y0, a[1]), (b[0], yb + y0, b[1]), (c[0], yb + y1, c[1]), (d[0], ya + y1, d[1]), col, WD)
+        for i in range(n + 1):
+            free = i < n and not (zone or TZONE).contains(_Pt(*(A0 + (A1 - A0) * (i + .5) / n)))
+            if free and run is None: run = i
+            if not free and run is not None: put(run, i); run = None
+from shapely.geometry import LineString as _LS
+from shapely.ops import unary_union as _uu
+TZONE = _uu([_LS([(g[0], g[1]) for g in t['seg']] + [(t['seg'][-1][0] + t['seg'][-1][3] * t['seg'][-1][5], t['seg'][-1][1] + t['seg'][-1][4] * t['seg'][-1][5])]).buffer(2.0, cap_style='flat') for t in TUN])
+for z_, sel in ((ZI, lambda k: not corner(k)), (ZO, gate)):
+    rail(z_ - .06, .18, z_ + .06, .18, C['shoe'], sel); rail(z_ - .06, .07, z_ - .06, .18, C['shoe'], sel); rail(z_ + .06, .07, z_ + .06, .18, C['shoe'], sel)
+    rail(z_, .18, z_, 1.2, C['glass'], sel)
+    for o0, y0, o1, y1 in ((-.05, 1.2, -.05, 1.26), (-.05, 1.26, .05, 1.26), (.05, 1.26, .05, 1.2), (.05, 1.2, -.05, 1.2)): rail(z_ + o0, y0, z_ + o1, y1, C['steel'], sel)
+def trim(l, d):
+    from shapely.ops import substring
+    return substring(l, d, l.length - d)
+DZONE = _uu([trim(_LS([(g[0], g[1]) for g in t['seg']]), 1.1).buffer(2.6, cap_style='flat') for t in TUN])      # внутри проходов у настила свой пол
+rail(ZI, .07, ZI + .12, .07, C['deck'], zone=DZONE); rail(ZI + .3, .07, -.52, .07, C['deck'], zone=DZONE); rail(-.38, .07, ZO, .07, C['deck'], zone=DZONE); rail(-.52, .07, -.38, .07, C['bronze'], zone=DZONE)   # настил и бронзовая направляющая
+rail(ZI + .12, .07, ZI + .3, .07, C['lamp'], zone=DZONE)                                                                            # световая линия у стекла
+META[str(WA)] = dict(k='walkarch', t='Проход сквозь башню', d='Идея для обсуждения', s='Проект', g='Открытый город', h='Боевой ход ведёт сквозь башни. В проекте в каждой сделан сводчатый проход с фонарями: по стене можно обойти весь Кремль, не спускаясь.')
 
 # точки для фото: полукруглые стеклянные балконы внутрь Кремля
 PH = IDS['photo']

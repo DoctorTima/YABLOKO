@@ -17,10 +17,10 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Модели лежат сжатыми (gzip): GitHub Pages сам .glb не сжимает, а так они в 2,5 раза легче.
 // mb — вес файла в мегабайтах: [полная модель, облегчённая для телефонов].
 const EPOCHS = {
-  1913: { mb: [2.3, 2.1], name: '1913' },
-  1938: { mb: [2.0, 1.7], name: '1938' },
-  2026: { mb: [2.9, 2.4], name: 'Сегодня' },
-  2030: { mb: [3.2, 2.7], name: 'Проект' }
+  1913: { mb: [2.1, 1.9], name: '1913' },
+  1938: { mb: [1.8, 1.5], name: '1938' },
+  2026: { mb: [2.5, 2.0], name: 'Сегодня' },
+  2030: { mb: [2.8, 2.3], name: 'Проект' }
 };
 // Если модели лежат не рядом со страницей, их адреса задаёт window.KREML_MODELS = {2026: '…', lite: {2026: '…'}}
 const URLS = window.KREML_MODELS ? (lite && window.KREML_MODELS.lite) || window.KREML_MODELS : null;
@@ -137,62 +137,113 @@ const progress = {};
 const SHARED = { uPx: { value: 600 }, uSun: { value: SUN_DIR } };
 const GLSL_FN = `
 varying vec3 vWPos;
+varying vec3 vRel;
+#ifdef KTREE
+varying vec3 vTn;
+#endif
+#ifdef KCUT
+uniform vec3 uCut[7];
+#endif
 uniform float uPx;
 uniform float uHi;
 uniform vec3 uSun;
 float kHash(vec2 p){vec3 p3=fract(vec3(p.xyx)*.1031);p3+=dot(p3,p3.yzx+33.33);return fract((p3.x+p3.y)*p3.z);}
 float kNoise(vec2 p){vec2 b=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(kHash(b),kHash(b+vec2(1.,0.)),f.x),mix(kHash(b+vec2(0.,1.)),kHash(b+1.),f.x),f.y);}
+#ifdef KTREE
+float kHash3(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+float kNoise3(vec3 p){vec3 b=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 e=vec2(0.,1.);
+ return mix(mix(mix(kHash3(b),kHash3(b+e.yxx),f.x),mix(kHash3(b+e.xyx),kHash3(b+e.yyx),f.x),f.y),mix(mix(kHash3(b+e.xxy),kHash3(b+e.yxy),f.x),mix(kHash3(b+e.xyy),kHash3(b+e.yyy),f.x),f.y),f.z);}
+#endif
+// Узор виден, пока его ячейка крупнее пикселя; f — ширина пикселя в ячейках. Дальше он плавно гаснет и не мерцает.
+float kSee(float f){return 1.-smoothstep(.22,.62,f);}
+// Сглаженная линия сетки шириной w: тоньше пикселя — бледнеет, а не рвётся на искры
+float kLine(float x,float w,float f){float d=1.-abs(fract(x)*2.-1.),g=clamp(w,f,.5);return mix(smoothstep(g+f*1.5,g-f*1.5,d)*min(1.,w/g),w,clamp(f*2.-1.,0.,1.));}
 `;
 const GLSL_COLOR = `
+ #ifdef KCUT
+ if(uCut[0].x<900.)for(int i=0;i<6;i++){
+  vec3 a=uCut[i],d=uCut[i+1]-a;float t=clamp(dot(vWPos.xz-a.xz,d.xz)/max(1e-5,dot(d.xz,d.xz)),0.,1.);
+  vec2 q=vec2(length(vWPos.xz-a.xz-d.xz*t),vWPos.y-a.y-d.y*t);
+  if(q.y>-.003&&(q.y<.24?q.x:length(vec2(q.x,q.y-.24)))<.19)discard;
+ }
+ #endif
  float kKind=floor(vColor.a*255.+.5);
  vec3 kP=vWPos;
  vec3 kEye=normalize(cameraPosition-kP);
- vec3 kWn=normalize(cross(dFdx(kP),dFdy(kP)));
+ // производные берём от координат относительно камеры, а узор стены отсчитываем от ближайшего угла сетки 16 м:
+ // при больших числах точности не хватает, и швы кирпича рассыпались на белые точки
+ vec3 kDx=dFdx(vRel),kDy=dFdy(vRel);
+ #ifdef KTREE
+ vec3 kWn=normalize(vTn);
+ #else
+ vec3 kWn=normalize(cross(kDx,kDy));
  if(dot(kWn,kEye)<0.)kWn=-kWn;
+ #endif
  float kScale=uPx/max(.01,length(cameraPosition-kP));
- vec2 kUv=abs(kWn.y)>.78?kP.xz:vec2(kP.x*kWn.z-kP.z*kWn.x,kP.y);
- float kRough=kHash(floor(kUv*63.)),kFine=kNoise(kUv*12.),kPig=kNoise(kUv*2.);
+ vec2 kUv,kFw,kGv; // kUv — для кладки, от ближайшего угла сетки; kGv — сквозная координата для крупных пятен
+ if(abs(kWn.y)>.78){kUv=kGv=kP.xz;kFw=vec2(length(vec2(kDx.x,kDy.x)),length(vec2(kDx.z,kDy.z)));}
+ else{vec2 o=kP.xz-floor(kP.xz*.5)*2.-1.,t=vec2(kWn.z,-kWn.x);kUv=vec2(dot(o,t),kP.y);kGv=vec2(dot(kP.xz,t),kP.y);kFw=vec2(length(vec2(dot(kDx.xz,t),dot(kDy.xz,t))),length(vec2(kDx.y,kDy.y)));}
+ float kF=max(kFw.x,kFw.y);
+ float kRough=mix(.5,kHash(floor(kUv*63.)),kSee(kF*63.)*smoothstep(.1,.35,kF*63.)),kFine=mix(.5,kNoise(kGv*12.),kSee(kF*12.)),kPig=mix(.5,kNoise(kGv*2.),kSee(kF*2.));
  vec3 kC=vColor.rgb;
  if(kKind>=20.||(kC.r>kC.g*1.41&&kC.r>.54&&kC.b<.4&&kKind==0.)){
   float white=kKind>=20.?clamp((kKind-20.)*.01,0.,1.):0.;
-  float t=clamp((white-.5)*2.65+.5+(.74*kNoise(kUv*.74)+.3*kFine-.5)*1.95,0.,1.);
+  float t=clamp((white-.5)*2.65+.5+(.74*kNoise(kGv*.74)+.3*kFine-.5)*1.95,0.,1.);
   kC=mix(kC,vec3(.948,.910,.823),t);
   float rhy=kKind>10.?.018:.014;
-  vec2 b=kUv/vec2(rhy*2.7,rhy);
+  vec2 cell=vec2(rhy*2.7,rhy),b=kUv/cell,f=kFw/cell;
   b.x+=mod(floor(b.y),2.)*.5;
-  float seam=min(min(fract(b.y),1.-fract(b.y)),min(fract(b.x),1.-fract(b.x))*2.7);
-  float fade=smoothstep(.8,5.,kScale*rhy);
-  kC*=1.+(kHash(floor(b))-.5)*.12*fade;
-  kC=mix(kC,vec3(.9,.793,.672),fade*(1.-smoothstep(.017,.068,seam))*(1.-.89*t)*.59);
+  float see=kSee(max(f.x,f.y)*.8);
+  kC*=1.+(kHash(floor(b))-.5)*.12*see;
+  float seam=max(kLine(b.y,.1,f.y),kLine(b.x,.04,f.x)*(1.-smoothstep(.3,.7,f.y)));
+  kC=mix(kC,vec3(.9,.793,.672),seam*(1.-.89*t)*(.5-.3*smoothstep(25.,95.,1./max(f.y,1e-4)))*(1.-smoothstep(.5,1.6,f.y))); // вплотную шов мягче: в движении он не рябит
   kC*=.93+kPig*.09+kFine*.047;
  }
  if(kKind==8.||kKind==13.){
   vec2 q=vec2(kUv.x*.743+kUv.y*.669,kUv.y*.743-kUv.x*.669)*vec2(41.,71.);
   if(kKind==13.)q+=vec2(kNoise(q*.75),kNoise(q*.32))*.19;
   q.x+=.5*mod(floor(q.y),2.);vec2 f=abs(fract(q)-.5);
-  float tt=smoothstep(39.,225.,kScale),joint=smoothstep(.419,.494,max(f.x,f.y));
+  float tt=1.-smoothstep(.1,.42,kF*71.),joint=smoothstep(.419,.494,max(f.x,f.y));
   kC*=(.961+.039*kNoise(kUv*5.))*(1.+(kHash(floor(q))-.5)*tt*.25);
   kC*=1.-.51*tt*joint+.13*tt*step(.33,f.y)*(1.-joint);
  }
  if(kKind==9.){
   vec2 st=(kP.xz+kP.y*vec2(.72,.67))*8.;
-  float l=kNoise(st*1.35)*.7+kNoise(st*4.6)*.3;
+  float l=mix(.5,kNoise(st*1.35),kSee(kF*10.8))*.7+mix(.5,kNoise(st*4.6),kSee(kF*37.))*.3;
   kC*=.77+.39*l+.12*kWn.y;
-  kC+=smoothstep(20.,134.,kScale)*vec3(.09,.112,.053)*(kNoise(st*15.)+1.6*l+kRough-1.6);
+  kC+=kSee(kF*120.)*vec3(.09,.112,.053)*(kNoise(st*15.)+1.6*l+kRough-1.6);
  }
- if(kKind==15.){kC*=.895+.137*kFine+.091*kNoise(kUv*173.);kC+=.032*pow(kHash(floor(kUv*791.)),9.);}
- if(kKind==16.){float q=fract(kP.y*8./.271);kC*=.69+.38*sqrt(max(0.,q*(1.-q)*4.))+.082*kNoise(kUv*vec2(4.,270.));}
- if(kKind==10.)kC*=.76+.36*kNoise(kUv*vec2(4.,134.));
- if(kKind==11.){vec2 q=kUv*vec2(9.,19.);q.x+=mod(floor(q.y),2.)*.5;kC*=.94+kFine*.063+.07*kHash(floor(q));kC*=1.-.15*step(.977,max(fract(q.y),fract(q.x)))*smoothstep(42.,251.,kScale);}
- if(kKind==12.){vec2 q=kUv*39.;q.x+=mod(floor(q.y),2.)*.5;kC*=.84+.21*kHash(floor(q));kC*=1.-.17*step(.93,fract(q.y))*smoothstep(62.,217.,kScale);}
- if(kKind==3.){float rip=kNoise(kUv*vec2(.57,8.35));kC+=vec3(.048)*smoothstep(.58,.8,rip);}
+ if(kKind==15.){kC*=.895+.137*kFine+.091*mix(.5,kNoise(kUv*173.),kSee(kF*173.));kC+=.032*pow(kHash(floor(kUv*791.)),9.)*kSee(kF*791.);}
+ if(kKind==16.){float q=fract(kP.y*8./.271);kC*=.69+.38*mix(.785,sqrt(max(0.,q*(1.-q)*4.)),kSee(kFw.y*29.5))+.082*mix(.5,kNoise(kUv*vec2(4.,270.)),kSee(kFw.y*270.));}
+ if(kKind==10.)kC*=.76+.36*mix(.5,kNoise(kUv*vec2(4.,134.)),kSee(kFw.y*134.));
+ if(kKind==11.){vec2 q=kUv*vec2(9.,19.),f=kFw*vec2(9.,19.);q.x+=mod(floor(q.y),2.)*.5;kC*=.95+kFine*.063+.05*mix(.5,kHash(floor(q)),kSee(max(f.x,f.y)));kC*=1.-.17*max(kLine(q.y,.035,f.y),kLine(q.x,.02,f.x)*kSee(f.y));}
+ if(kKind==12.){vec2 q=kUv*39.;q.x+=mod(floor(q.y),2.)*.5;kC*=.84+.21*mix(.5,kHash(floor(q)),kSee(kF*39.));kC*=1.-.17*kLine(q.y,.07,kFw.y*39.);}
+ if(kKind==3.){ // вода: спокойная, со слабым отражением неба
+  float a=kNoise(kP.xz*vec2(.16,.42)),r=mix(.5,kNoise(kP.xz*vec2(1.5,5.2)+a*3.),kSee(kF*5.2)),s=mix(.5,kNoise(kP.xz*vec2(7.,23.)+a*5.),kSee(kF*23.));
+  kC*=.97+.03*a+.04*(r-.5)+.045*(s-.5);
+  kC=mix(kC,vec3(.80,.865,.875),.12+.5*pow(1.-clamp(kEye.y,0.,1.),3.));
+ }
  if(kKind==4.){kC+=.07*vec3(.8,1.,1.)*sin(kP.y*1.8+1.7*kNoise(kP.xz*1.61));}
+ #ifdef KCUT
+ // камера внутри башни: своды и стены вокруг — кирпичные, а не цвета кровли
+ if(uCut[0].x<900.&&length(vRel.xz)<1.5&&abs(vRel.y)<.8&&kC.g>kC.r)kC=vec3(.70,.30,.235);
+ #endif
+ #ifdef KTREE
+ { // листва: мягкие «шапки» света, вблизи — мелкая рябь листьев
+  float f=length(fwidth(vRel)),l=mix(.5,kNoise3(kP*7.),kSee(f*7.))-.5,q=mix(.5,kNoise3(kP*19.),kSee(f*19.))-.5,w=mix(.5,kNoise3(kP*58.),kSee(f*58.))-.5;
+  kC*=1.+.26*l+.2*q+.2*w;
+  kWn=normalize(kWn+.5*vec3(l+q,.6*(l-q),q-l));
+ }
+ #endif
  if(kKind==0.&&kC.g>kC.r*1.03&&kC.g>kC.b*1.08)kC*=.85+kFine*.157+kPig*.134;
  diffuseColor.rgb=vec3(1.);
 `;
 const GLSL_LIGHT = `
  float kNs=clamp(dot(kWn,uSun),0.,1.);
  float kVis=kNs>.03?clamp(reflectedLight.directDiffuse.r/kNs,0.,1.):1.;
+ #ifdef KTREE
+ kNs=clamp(dot(kWn,uSun)*.62+.38,0.,1.);
+ #endif
  float kSunL=kNs*(1.-(1.-kVis)*.91);
  float kAo=kWn.y>.76?1.:.86+.14*smoothstep(-.1,1.43,kP.y);
  vec3 kAmb=vec3(.605,.655,.718)+vec3(.097,.098,.092)*kWn.y;
@@ -212,20 +263,26 @@ const GLSL_LIGHT = `
  vec3 outgoingLight=clamp(kRgb,0.,1.);
 `;
 const LIGHT_LINE = 'vec3 outgoingLight = reflectedLight.directDiffuse + reflectedLight.indirectDiffuse + totalEmissiveRadiance;';
-function atlasMaterial() {
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide });
+const CUT = Array.from({ length: 7 }, () => new THREE.Vector3(999, 0, 0));
+function atlasMaterial(tree, cut) {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: !tree, side: tree ? THREE.FrontSide : THREE.DoubleSide });
+  if (tree) m.defines = { KTREE: '' };
+  if (cut) m.defines = { KCUT: '' };
   m.userData.uHi = { value: 0 };
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uPx = SHARED.uPx; sh.uniforms.uSun = SHARED.uSun; sh.uniforms.uHi = m.userData.uHi;
+    sh.uniforms.uPx = SHARED.uPx; sh.uniforms.uSun = SHARED.uSun; sh.uniforms.uHi = m.userData.uHi; if (cut) sh.uniforms.uCut = { value: CUT };
     // В моделях нет нормалей (грани плоские, нормаль берём из производных). Штатный расчёт координат тени
     // нормализует нулевую нормаль и получает NaN — тени пропадают. Считаем координаты сами.
-    sh.vertexShader = 'varying vec3 vWPos;\n' + sh.vertexShader
-      .replace('#include <project_vertex>', '#include <project_vertex>\n vWPos=(modelMatrix*vec4(transformed,1.0)).xyz;')
-      .replace('#include <shadowmap_vertex>', '#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0\n vDirectionalShadowCoord[0]=directionalShadowMatrix[0]*worldPosition;\n#endif');
+    sh.vertexShader = 'varying vec3 vWPos;\nvarying vec3 vRel;\nuniform vec3 uSun;\n' + (tree ? 'varying vec3 vTn;\n' : '') + sh.vertexShader
+      .replace('#include <project_vertex>', '#include <project_vertex>\n' + (tree
+        ? ' vWPos=(modelMatrix*instanceMatrix*vec4(transformed,1.0)).xyz;\n mat3 kIm=mat3(instanceMatrix);\n vTn=normalize(kIm*(normal/vec3(dot(kIm[0],kIm[0]),dot(kIm[1],kIm[1]),dot(kIm[2],kIm[2]))));\n'
+        : ' vWPos=(modelMatrix*vec4(transformed,1.0)).xyz;\n') + ' vRel=vWPos-cameraPosition;')
+      // дерево само на себя тень не бросает: точку, где проверяем тень, сдвигаем к солнцу на радиус кроны
+      .replace('#include <shadowmap_vertex>', '#if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0\n vDirectionalShadowCoord[0]=directionalShadowMatrix[0]*' + (tree ? '(worldPosition+vec4(uSun*length(instanceMatrix[1].xyz)*1.05,0.))' : 'worldPosition') + ';\n#endif');
     if (!sh.fragmentShader.includes(LIGHT_LINE)) console.warn('Шейдер three.js изменился: освещение атласа не подключено');
     sh.fragmentShader = GLSL_FN + sh.fragmentShader.replace('#include <color_fragment>', GLSL_COLOR).replace(LIGHT_LINE, GLSL_LIGHT);
   };
-  m.customProgramCacheKey = () => 'atlas3';
+  m.customProgramCacheKey = () => 'atlas6' + (tree ? 't' : cut ? 'c' : '');
   return m;
 }
 // Стекло: настоящая прозрачность вместо «сеточки» атласа. Прозрачность записана в альфе вершины.
@@ -233,10 +290,83 @@ function glassMaterial() {
   return new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide });
 }
 
+/* ---------- Деревья ---------- */
+// Места, высота и ширина деревьев — из атласа, форма своя: ровные кроны вращения с гладкой нормалью.
+// Дерево в списке: [x, y, z, радиус, высота, хвойное, тон] в дециметрах. Рисуются одним вызовом на вид.
+const LEAF = [0x7f9c5e, 0x6d8e55, 0x779656, 0x92a766, 0x7c9553, 0x67895a, 0x5e8152, 0x86a062].map((c) => new THREE.Color(c));
+const FIR = [0x416b56, 0x4a7560].map((c) => new THREE.Color(c));
+function lathe(profile, seg, shade) { // профиль [[радиус, высота], …] снизу вверх; излом — точка, повторённая дважды
+  const pos = [], nor = [], col = [], idx = [], n = profile.length;
+  const sl = (i, j) => { const a = profile[i], b = profile[j], l = Math.hypot(b[0] - a[0], b[1] - a[1]); return l < 1e-6 ? null : [(b[1] - a[1]) / l, -(b[0] - a[0]) / l]; };
+  for (let i = 0; i < n; i++) {
+    const p = i ? sl(i - 1, i) : null, q = i < n - 1 ? sl(i, i + 1) : null;
+    const m = p && q ? [p[0] + q[0], p[1] + q[1]] : p || q;
+    for (let k = 0; k <= seg; k++) {
+      const a = (k / seg) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a);
+      pos.push(profile[i][0] * c, profile[i][1], profile[i][0] * s);
+      nor.push(m[0] * c, m[1], m[0] * s);
+      const v = shade(profile[i][1]); col.push(v, v, v, 19 / 255);
+    }
+  }
+  for (let i = 0; i < n - 1; i++) {
+    if (!sl(i, i + 1)) continue;
+    for (let k = 0; k < seg; k++) { const a = i * (seg + 1) + k, b = a + seg + 1; if (profile[i][0] > 1e-6) idx.push(a, b, a + 1); if (profile[i + 1][0] > 1e-6) idx.push(a + 1, b, b + 1); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4));
+  g.setIndex(idx);
+  return g;
+}
+let treeGeo = null;
+function treeShapes() {
+  if (treeGeo) return treeGeo;
+  const seg = lite ? 10 : 14, ring = lite ? 6 : 8, crown = [], fir = [];
+  for (let i = 0; i <= ring; i++) { // крона: ровная, чуть шире внизу; высота от 0 до 1
+    const a = (i / ring) * Math.PI, y = 0.5 - 0.5 * Math.cos(a);
+    crown.push([i === 0 || i === ring ? 0 : Math.sin(a) * (1.07 - 0.17 * y), y]);
+  }
+  for (const [r0, y0, r1, y1] of [[1, 0.1, 0.42, 0.42], [0.8, 0.33, 0.3, 0.64], [0.58, 0.55, 0.16, 0.83], [0.36, 0.75, 0, 1]]) fir.push([0, y0], [r0, y0], [r0, y0], [r1, y1]);
+  treeGeo = {
+    crown: lathe(crown, seg, (y) => 0.8 + 0.28 * smooth(0, 0.92, y)),
+    fir: lathe(fir, lite ? 8 : 11, (y) => 0.86 + 0.22 * y),
+    trunk: lathe([[1, 0], [0.68, 1]], 5, () => 1)
+  };
+  return treeGeo;
+}
+function plant(list, mat) {
+  const g = treeShapes(), out = [], n = list.length / 7;
+  const M = new THREE.Matrix4(), c = new THREE.Color();
+  const kinds = [['crown', (i) => !list[i * 7 + 5]], ['fir', (i) => !!list[i * 7 + 5]], ['trunk', () => true]];
+  for (const [name, take] of kinds) {
+    const ids = []; for (let i = 0; i < n; i++) if (take(i)) ids.push(i);
+    if (!ids.length) continue;
+    const mesh = new THREE.InstancedMesh(g[name], mat, ids.length);
+    ids.forEach((i, k) => {
+      const o = i * 7, r = list[o + 3] / 80, tone = list[o + 6], fir = list[o + 5];
+      // у лиственных крона не вытягивается в столб: её высота — не больше 2,3 радиуса
+      const ch = fir ? 0 : Math.min(list[o + 4] / 80 * 0.74, r * 2.3), h = fir ? list[o + 4] / 80 : Math.min(list[o + 4] / 80, ch * 1.42);
+      let w = r, y = 0, H = h;
+      if (name === 'crown') { y = h - ch; H = ch; w = Math.min(r, ch * 0.58); } else if (name === 'trunk') { w = 0.012 + h * 0.013; y = -0.06; H = (fir ? 0.2 : 1) * h - ch * 0.75 + 0.06; }
+      M.makeScale(w, H, w).setPosition(list[o] / 80, list[o + 1] / 80 + y, list[o + 2] / 80);
+      mesh.setMatrixAt(k, M);
+      mesh.setColorAt(k, name === 'trunk' ? c.set(0x7a6248) : name === 'fir' ? FIR[tone % 2] : LEAF[tone % 8]);
+    });
+    mesh.name = 'trees_' + name;
+    mesh.castShadow = mesh.receiveShadow = true;
+    mesh.userData.tree = true;
+    mesh.raycast = () => {};
+    out.push(mesh);
+  }
+  return out;
+}
+
 function prepare(year, gltf) {
   const root = gltf.scene;
   const nodes = new Map();
   const mat = { std: atlasMaterial(), hl: atlasMaterial(), glass: glassMaterial() };
+  if (year === 2030) mat.cut = atlasMaterial(false, true);
   root.traverse((o) => {
     if (o.name && !nodes.has(o.name)) nodes.set(o.name, o);
     if (o.isMesh) {
@@ -249,6 +379,7 @@ function prepare(year, gltf) {
     }
   });
   ALWAYS_HIDDEN.forEach((n) => { const o = nodes.get(n); if (o) o.visible = false; });
+  if (root.userData.trees) { mat.tree = atlasMaterial(true); plant(root.userData.trees, mat.tree).forEach((o) => root.add(o)); }
   const model = { year, root, nodes, mat };
   models[year] = model;
   return model;
@@ -301,7 +432,7 @@ function trim() {
     if (keep.has(+y)) continue;
     const m = models[y];
     if (m.root.parent) continue;
-    m.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+    m.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); });
     for (const k in m.mat) m.mat[k].dispose();
     delete models[y];
   }
@@ -458,11 +589,12 @@ function applyHighlight() {
   const m = models[state.epoch];
   if (!m) return;
   m.root.traverse((o) => {
-    if (!o.isMesh || o.userData.glass) return;
+    if (!o.isMesh || o.userData.glass || o.userData.tree) return;
     let p = o, id = 0;
     while (p && !id) { id = p.userData && p.userData.id; p = p.parent; }
     o.material = id && hlIds.has(id) ? m.mat.hl : m.mat.std;
   });
+  if (walk) towersCut(true);
   invalidate(true);
 }
 
@@ -570,15 +702,27 @@ function stepFly(now) {
 
 /* ---------- Прогулка по стене: камера идёт по боевому ходу ---------- */
 let walk = null;
-let towersHidden = false;
 let spots = [];
 const ahead = new THREE.Vector3();
+const CUTSTEP = 0.0026; // шаг арки по маршруту: 0,0026 от 2,2 км ≈ 5,7 м
+// На время прогулки башни переходят на материал с аркой
+function towersCut(on) {
+  if (!on) CUT.forEach((v) => v.set(999, 0, 0));
+  const m = models[2030];
+  if (!m || !m.mat.cut) return;
+  for (let id = 3; id <= 21; id++) {
+    const o = meta[id] && m.nodes.get(meta[id].k);
+    if (o) o.traverse((q) => { if (q.isMesh && !q.userData.glass) { q.material = on ? m.mat.cut : m.mat.std; q.receiveShadow = true; } });
+  }
+}
 function startWalk() {
   if (!wallCurve) return;
   fly = null;
   state.features.add('walls');
   if (state.epoch !== 2030) setEpoch(2030); else applyFeatures();
-  walk = { s: performance.now(), dur: 140000, u0: 0.0 };
+  walk = { s: performance.now(), dur: 300000, u0: 0.009 };
+  hlIds = new Set(); applyHighlight(); // подсветка главы на прогулке не нужна
+  towersCut(true);
   if (wallLine) wallLine.visible = false;
   document.documentElement.classList.add('lock');
   document.body.classList.add('walking');
@@ -590,7 +734,8 @@ function startWalk() {
 function stopWalk(back) {
   if (!walk) return;
   walk = null;
-  if (towersHidden) { const m = models[state.epoch]; if (m) for (let id = 3; id <= 21; id++) { const o = meta[id] && m.nodes.get(meta[id].k); if (o) o.visible = true; } towersHidden = false; }
+  if (state.chapter) { hlIds = new Set((state.chapter.dataset.hl || '').split(',').filter(Boolean).map(Number)); applyHighlight(); }
+  towersCut(false);
   applyFeatures();
   document.documentElement.classList.remove('lock');
   document.body.classList.remove('walking');
@@ -605,18 +750,12 @@ function stepWalk(now) {
   const u = (walk.u0 + Math.max(0, now - walk.s) / walk.dur) % 1;
   const p = wallCurve.getPointAt(u);
   wallCurve.getPointAt((u + 0.006) % 1, ahead);
-  camera.position.set(p.x, p.y + 0.2, p.z);
-  ahead.y += 0.17;
+  camera.position.set(p.x, p.y + 0.165, p.z); // глаза — в 1,7 м над настилом
+  ahead.y += 0.14;
   controls.target.copy(ahead);
   camera.lookAt(ahead);
-  // Маршрут проходит сквозь башни: ту, в которой сейчас камера, на время прячем
-  const m = models[state.epoch];
-  if (m) for (let id = 3; id <= 21; id++) {
-    const x = meta[id]; const c = x && x.c && x.c[2030]; if (!c) continue;
-    const inside = Math.hypot(p.x - c[0], p.z - c[2]) < c[3] * 0.75 + 0.5;
-    const o = m.nodes.get(x.k); if (o && o.visible === inside) { o.visible = !inside; towersHidden = true; }
-    for (const pre of ['top_star_', 'top_eagle_']) { const t = m.nodes.get(pre + id); if (t && inside) t.visible = false; }
-  }
+  // Маршрут проходит сквозь башни: вдоль него в кладке вырезается арка — девять метров назад и вперёд от камеры
+  for (let i = 0; i < 7; i++) wallCurve.getPointAt((u + (i - 2) * CUTSTEP + 1) % 1, CUT[i]).y -= 0.05;
   $('walkbar').style.width = (u * 100).toFixed(1) + '%';
   const near = spots.find((sp) => sp.p.distanceTo(p) < 1.6);
   const cap = near ? 'Точка для фото: ' + near.t : 'Прогулка по стене · 2,2 км';
@@ -925,7 +1064,7 @@ function frame(now) {
   if (tour && !tour.seg && now - last < 33) return; // в зале камера почти стоит: хватит 30 кадров
   if (!walk && !tour) {
     // ближняя плоскость следует за расстоянием: вблизи шпилей ничего не срезается, издалека не рябят слои мостовой
-    const nn = THREE.MathUtils.clamp(camera.position.distanceTo(controls.target) * 0.25, 0.3, 2);
+    const cd = camera.position.distanceTo(controls.target), nn = Math.max(THREE.MathUtils.clamp(cd * 0.25, 0.3, 2), cd - 145);
     if (Math.abs(nn - camera.near) > camera.near * 0.12) { camera.near = nn; camera.updateProjectionMatrix(); }
   }
   // подсветка мигает первые секунды главы, потом горит ровно: батарея не тратится на стоячую картинку
@@ -1147,6 +1286,8 @@ async function start() {
     SHARED.uPx.value = (stage.clientHeight * renderer.getPixelRatio()) / (2 * Math.tan(THREE.MathUtils.degToRad(3)));
     renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); renderer.render(scene, camera);
   };
+  if (debug) window.__hold = (h) => { visible = !h; };
+  if (debug) window.__walkAt = (u) => { walk.u0 = u; walk.s = Infinity; stepWalk(performance.now()); placeLabels(); if (shadowDirty) { renderer.shadowMap.needsUpdate = true; shadowDirty = false; } renderer.render(scene, camera); };
   if (debug) window.__k = { camera, controls, flyTo, setEpoch, state, CAMS, invalidate, startWalk, stopWalk, models, applyFeatures, resize, scene, renderer, sun, THREE, startTour, stopTour, tourGo, focusTower, getTour: () => tour };
   // Остальные эпохи — когда первая уже на экране и браузер свободен
   first.then(() => setTimeout(prefetch, 1500), () => {});

@@ -101,19 +101,70 @@ print('pieces', len(pieces), 'teeth outside for', outs)
 
 WD = IDS['walkdeck']
 ZI, ZO = -2.2, 1.28      # внутренняя кромка (стекло) и граница у зубцов
-def deck_piece(f, L, h):
-    y = h - 1.2
-    box(f, -L / 2, L / 2, y, y + .07, ZI + .05, ZO, C['deck'], WD, skip='b')
-    box(f, -L / 2, L / 2, y + .07, y + .085, -.52, -.38, C['bronze'], WD, skip='b')          # бронзовая направляющая
-    box(f, -L / 2, L / 2, y + .07, y + .09, ZI + .12, ZI + .3, C['lamp'], WD, skip='b')         # световая линия у стекла
-    box(f, -L / 2, L / 2, y, y + .16, ZI - .06, ZI + .06, C['shoe'], WD, skip='b')              # башмак стекла
-    vquad(f, -L / 2, ZI, L / 2, ZI, y + .16, y + 1.2, C['glass'], WD)                             # стекло
-    box(f, -L / 2, L / 2, y + 1.2, y + 1.26, ZI - .05, ZI + .05, C['steel'], WD)                 # поручень
-
-live = []
-for f, L, h, mid, a in pieces:
-    if in_tower(*mid): continue
-    deck_piece(f, L, h); live.append((f, L, h, mid, a))
+ZP = -.45                # ось маршрута
+# Настил — одна непрерывная лента по всему кольцу: кладка под ним идёт ступенями по 10 м, настил сглаживает их в пандус.
+# Высота на стыке — по верхней из двух соседних ступеней, поэтому лента нигде не проваливается в стену.
+NP = len(pieces)
+def ends(p): f, L, h, mid, a = p; return f.P(-L / 2, 0, 0)[::2], f.P(L / 2, 0, 0)[::2]
+nodes = []               # (x, z, y, угол, низ ограждения-подшивки, пролёт до следующего узла — мост через ворота?)
+for i in range(NP):
+    f, L, h, mid, a = pieces[i]; g, L2, h2, mid2, a2 = pieces[(i + 1) % NP]
+    e0, e1 = ends(pieces[i])[1], ends(pieces[(i + 1) % NP])[0]
+    ti, tj = f.y + h - 1.2, g.y + h2 - 1.2
+    if math.hypot(e1[0] - e0[0], e1[1] - e0[1]) > 3:       # проём ворот: два узла и мостик между ними
+        nodes.append([*e0, ti, i, True]); nodes.append([*e1, tj, i + 1, False])
+    else: nodes.append([(e0[0] + e1[0]) / 2, (e0[1] + e1[1]) / 2, max(ti, tj), i, False])
+# крутые участки у ворот: сглаживаем высоты, не опускаясь ниже кладки
+yn = np.array([n[2] for n in nodes]); base = yn.copy()
+for _ in range(30): yn = np.maximum(base, .25 * np.roll(yn, 1) + .5 * yn + .25 * np.roll(yn, -1))
+NN = len(nodes); XZ = np.array([[n[0], n[1]] for n in nodes])
+dv = np.roll(XZ, -1, 0) - XZ; dv /= np.hypot(dv[:, 0], dv[:, 1])[:, None]
+nv = np.c_[-dv[:, 1], dv[:, 0]]                                # нормаль к зубцам (+z)
+mv = nv + np.roll(nv, 1, 0); mv /= np.hypot(mv[:, 0], mv[:, 1])[:, None]
+mv /= np.maximum(.6, (mv * nv).sum(1))[:, None]
+def low(k):                                                     # верх кладки под пролётом k → k+1
+    i = nodes[(k + 1) % NN][3] % NP; f, L, h, *_ = pieces[i]; return f.y + h - 1.2
+def rib(o0, y0, o1, y1, col, sel=lambda k: True, down=False):
+    "лента вдоль стены между смещениями o0 и o1; down — нижний край опустить до кладки"
+    for k in range(NN):
+        if not sel(k): continue
+        q = (k + 1) % NN
+        P = lambda n, o, y: (XZ[n, 0] + mv[n, 0] * o, y, XZ[n, 1] + mv[n, 1] * o)
+        yk, yq = (low(k) - .02 - .07,) * 2 if down and not nodes[k][4] else (yn[k] + y1, yn[q] + y1)
+        if down and nodes[k][4]: yk, yq = yn[k] - .35, yn[q] - .35
+        quad(P(k, o0, yn[k] + y0), P(q, o0, yn[q] + y0), P(q, o1, yq), P(k, o1, yk), col, WD)
+rib(ZI, .07, ZI + .12, .07, C['deck']); rib(ZI + .3, .07, -.52, .07, C['deck']); rib(-.38, .07, ZO, .07, C['deck']); rib(-.52, .07, -.38, .07, C['bronze'])   # настил и бронзовая направляющая
+rib(ZI + .12, .07, ZI + .3, .07, C['lamp'])                                                                            # световая линия у стекла
+rib(ZI, .07, ZI, 0, C['shoe'], down=True); rib(ZO, .07, ZO, 0, C['deck2'], down=True)                                  # подшивка до кладки
+gate = lambda k: nodes[k][4]
+def turn(k): u, w = dv[k - 1], dv[k % NN]; return abs(math.atan2(u[0] * w[1] - u[1] * w[0], u @ w))
+# в угловых башнях лента резко поворачивает: перила там не нужны, стены и так вокруг
+corner = lambda k: in_tower(*((XZ[k] + XZ[(k + 1) % NN]) / 2)) and not gate(k) and max(turn(k), turn((k + 1) % NN)) > .3
+for z_, sel in ((ZI, lambda k: not corner(k)), (ZO, gate)):
+    rib(z_ - .06, .18, z_ + .06, .18, C['shoe'], sel); rib(z_ - .06, .07, z_ - .06, .18, C['shoe'], sel); rib(z_ + .06, .07, z_ + .06, .18, C['shoe'], sel)
+    rib(z_, .18, z_, 1.2, C['glass'], sel)
+    for o0, y0, o1, y1 in ((-.05, 1.2, -.05, 1.26), (-.05, 1.26, .05, 1.26), (.05, 1.26, .05, 1.2), (.05, 1.2, -.05, 1.2)): rib(z_ + o0, y0, z_ + o1, y1, C['steel'], sel)
+rib(ZI, -.35, ZO, -.35, C['deck2'], gate)                                                                             # низ мостика над воротами
+def deck_h(i):                                                  # высота ленты над серединой ступени i, в терминах «h»
+    k = [q for q in range(NN) if nodes[q][3] == i][0]; f, L, h, *_ = pieces[i]
+    return (yn[k] + yn[k - 1]) / 2 - f.y + 1.2
+live = [(f, L, max(h, deck_h(i)), mid, a) for i, (f, L, h, mid, a) in enumerate(pieces) if not in_tower(*mid)]
+# маршрут прогулки: ось ленты, сглаженная на поворотах; начало — там же, где раньше
+pts = []
+for k in range(NN):
+    q = (k + 1) % NN; A_ = XZ[k] + mv[k] * ZP; B_ = XZ[q] + mv[q] * ZP; m_ = max(1, int(round(np.hypot(*(B_ - A_)) / 1.0)))
+    for t in range(m_): pts.append([*(A_ + (B_ - A_) * t / m_), yn[k] + (yn[q] - yn[k]) * t / m_ + .07])
+pts = np.array(pts)
+def smooth_ring(v, sig):
+    n = int(sig * 3); w = np.exp(-.5 * (np.arange(-n, n + 1) / sig) ** 2); w /= w.sum()
+    return sum(np.roll(v, r, 0) * w[r + n] for r in range(-n, n + 1))
+pts[:, :2] = smooth_ring(pts[:, :2], 2.2); pts[:, 2] = np.maximum(smooth_ring(pts[:, 2], 5), pts[:, 2] - .12)
+old = json.load(open('/home/claude/work/raw/wallpath.v4.json'))
+s0 = np.argmin(np.hypot(pts[:, 0] - old[0][0] * 8, pts[:, 1] - old[0][2] * 8)); pts = np.roll(pts, -s0, 0)
+s1 = np.argmin(np.hypot(pts[:, 0] - old[20][0] * 8, pts[:, 1] - old[20][2] * 8))
+if s1 > len(pts) / 2: pts = np.roll(pts[::-1], 1, 0)
+print('маршрут', len(pts), 'точек; наибольший уклон', round(float(np.abs(np.diff(pts[:, 2])).max()), 3))
+json.dump([[round(x * S, 3), round(y * S, 3), round(z * S, 3)] for x, z, y in pts[::2]], open('/home/claude/work/raw/wallpath.json', 'w'), separators=(',', ':'))
 
 # точки для фото: полукруглые стеклянные балконы внутрь Кремля
 PH = IDS['photo']

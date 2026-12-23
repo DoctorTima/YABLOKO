@@ -12,7 +12,7 @@ const names={}; for(const [k,v] of Object.entries(book)) names[v.i]=k;
 const extra=JSON.parse(fs.readFileSync('raw/extra.json','utf8'));
 for(const [k,i] of Object.entries(extra.ids)) names[i]=k;
 function load(file){const b=fs.readFileSync(file);const ab=b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);return {F:new Float32Array(ab),U:new Uint32Array(ab)}}
-const A=load(`raw/${year}.bin`);
+const A=load(`raw5/${year}.fin.bin`);
 const project=+year>2026;
 const core=new Set([...Array(72).keys()].slice(1).concat([91,92,93,94,95,96,103,104,106,107,108,109,114,115,116,117,118,132],[...Array(12).keys()].map(i=>119+i)));
 const mid=new Set([72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,97,98,99,100,101,102]);
@@ -36,7 +36,7 @@ function push(node,id,kind,p,col,dy=0){
   const flat=GROUND.has(id)&&nl>0&&Math.abs(ny)/nl>0.95?'f':'s';
   const key=node+'|'+id+'|'+cls+'|'+flat; let g=groups.get(key); if(!g){g={pos:[],col:[]};groups.set(key,g)}
   const a=cls==='glass'?Math.round(GA[kind]*255):kind;
-  for(let v=0;v<3;v++){g.pos.push(p[v][0],p[v][1]+dy,p[v][2]);g.col.push(col&255,(col>>>8)&255,(col>>>16)&255,a)}
+  for(let v=0;v<3;v++){g.pos.push(p[v][0],p[v][1]+dy,p[v][2]);const c=col.length?col[v]:col;g.col.push(c&255,(c>>>8)&255,(c>>>16)&255,a)}
 }
 // вырез рельефа под павильоном
 const CL=project?extra.clip:null, cs=CL?Math.cos(CL.yaw):0, sn=CL?Math.sin(CL.yaw):0;
@@ -60,8 +60,8 @@ function feed(D,filter){
     const r=filter(id,b,F); if(!r)continue;
     const col=U[b+6],kind=col>>>24;
     const tri=[[F[b],F[b+1],F[b+2]],[F[b+8],F[b+9],F[b+10]],[F[b+16],F[b+17],F[b+18]]];
-    if(CL&&id<200&&id!==46&&id!==48&&!r.noclip){const parts=outside(tri);if(parts.length!==1||parts[0]!==tri)cut++;for(const p of parts)push(r.node,id,kind,p,col,r.dy||0)}
-    else push(r.node,id,kind,tri,col,r.dy||0);
+    if(CL&&id<200&&id!==46&&id!==48&&!r.noclip){const parts=outside(tri);if(parts.length!==1||parts[0]!==tri)cut++;for(const p of parts)push(r.node,id,kind,p,p===tri?[col,U[b+14],U[b+22]]:col,r.dy||0)}
+    else push(r.node,id,kind,tri,[col,U[b+14],U[b+22]],r.dy||0);
   }
 }
 feed(A,(id,b,F)=>{
@@ -84,6 +84,9 @@ if(project){
   feed(load('raw/extra.bin'),id=>({node:names[id]}));
 }
 const doc=new Document();const bufG=doc.createBuffer();const scene=doc.createScene(String(year));
+{ // деревья: список лежит в самой модели, рисует их страница
+  const T=JSON.parse(fs.readFileSync(`raw5/${year}.t.json`,'utf8'));scene.setExtras({trees:T.flatMap(t=>t.slice(0,7))});
+}
 const mStd=doc.createMaterial('std').setRoughnessFactor(1).setMetallicFactor(0);
 const mGlass=doc.createMaterial('glass').setRoughnessFactor(.1).setMetallicFactor(0).setAlphaMode('BLEND');
 const nodes=new Map();const merged=new Map();let triIn=0,triOut=0;

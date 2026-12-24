@@ -222,6 +222,8 @@ https://doctortima.github.io/YABLOKO/moskva/
 - `moskva/src/template.html`, `moskva/src/names_data.py`, `moskva/src/build.py` — исходник страницы и справки о переименованиях. `python3 build.py` (в папке `src`) собирает `index.html`; затем скопировать его в `moskva/`.
 - `moskva/hero.js` — объёмный двор (three.js r160), собранный из `moskva/src/hero.js` скриптом `moskva/build.sh`. После правки `src/hero.js` нужно пересобрать `hero.js`.
 - `moskva/fonts/`, `moskva/assets/` — шрифт Gilroy и логотипы.
+- `moskva/tilda-embed.html` — код блока T123 для страницы Tilda (адрес yabloko-interactive.ru/moskva стоит в параметре `share`), `moskva/tilda-head.html` — код для HEAD страницы.
+- `moskva/og.jpg` (1200×630) и `moskva/og-square.jpg` (1200×1200) — картинки для соцсетей.
 
 ### Устройства
 

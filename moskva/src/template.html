@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#202123">
 <meta name="robots" content="noindex, indexifembedded">
 <meta property="og:title" content="Москва. Новый взгляд — программа Московского «Яблока»">
@@ -17,13 +17,14 @@
 @font-face{font-family:'Gilroy';font-weight:900;font-display:swap;src:url('fonts/gilroy/Gilroy-ExtraBold.woff2') format('woff2')}
 :root{--bg:#F6F4EE;--ink:#18251E;--mut:#4E5751;--line:#DDD7C9;--g:#08803D;--gd:#066A32;--gl:#E3F1E7;--r:#8B1D3F;--rl:#F6E9EE;--sand:#EFEBE1;--hd:#202123;--w:#FFFFFF}
 *,*::before,*::after{box-sizing:border-box}
+html,body{touch-action:pan-x pan-y}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--hd)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'Gilroy',sans-serif;font-weight:300;font-size:17px;line-height:25px;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
 h1,h2,h3,p,ul,li,figure{margin:0;padding:0}
 ul{list-style:none}
 img{display:block;max-width:100%;border:0}
 button,select{font-family:'Gilroy',sans-serif;color:inherit;margin:0}
-button{-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:manipulation;background:none;border:0;padding:0;text-align:inherit}
+button{-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:pan-x pan-y;background:none;border:0;padding:0;text-align:inherit}
 a{color:var(--g)}
 :focus-visible{outline:3px solid var(--g);outline-offset:3px;border-radius:4px}
 ::selection{background:#CFE5D6}
@@ -803,6 +804,29 @@ button.st[aria-pressed="true"]::after{background:#fff}
 <footer class="foot"><div class="wrap">Интерактив по программе Московского отделения партии «Яблоко» «Москва — новый взгляд».</div></footer>
 <div class="toast" id="toast" role="status">Ссылка скопирована</div>
 
+<script>
+/* страница не увеличивается: щипок, двойное касание, щипок на трекпаде, Ctrl/Cmd с колесом и с «+» — как в других интерактивах серии */
+(function () {
+  var d = document, opt = { passive: false };
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) {
+    d.addEventListener(t, function (e) { e.preventDefault(); }, opt);
+  });
+  d.addEventListener('touchmove', function (e) {
+    if (e.touches && e.touches.length > 1 && e.cancelable) e.preventDefault();
+  }, opt);
+  var last = 0;
+  d.addEventListener('touchend', function (e) {
+    var now = Date.now(), t = e.target;
+    var ui = t && t.closest && t.closest('a,button,input,select,textarea,label,.mc-who,[role="button"]');
+    if (now - last < 350 && !ui && e.cancelable) e.preventDefault();
+    last = now;
+  }, opt);
+  d.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, opt);
+  d.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '=')) e.preventDefault();
+  });
+})();
+</script>
 <script>
 (function () {
   var D = __DISTRICTS__;

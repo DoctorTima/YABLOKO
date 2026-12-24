@@ -15,19 +15,21 @@ const lite = isTouch && Math.min(screen.width, screen.height) < 820; // теле
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Модели лежат сжатыми (gzip): GitHub Pages сам .glb не сжимает, а так они в 2,5 раза легче.
-// mb — вес файла в мегабайтах: [полная модель, облегчённая для телефонов].
-const EPOCHS = {
-  1913: { mb: [2.5, 2.5], name: '1913' },
-  1938: { mb: [2.4, 2.3], name: '1938' },
-  2026: { mb: [3.6, 3.4], name: 'Сегодня' },
-  2030: { mb: [4.0, 3.8], name: 'Проект' }
-};
+const EPOCHS = { 1913: { name: '1913' }, 1938: { name: '1938' }, 2026: { name: 'Сегодня' }, 2030: { name: 'Проект' } };
+// Размер и отпечаток каждого файла подставляет сборка (build.mjs): {k2026: [байт, 'отпечаток'], 'lite/k2026': […]}.
+// Отпечаток в адресе не даёт браузеру смешать новую страницу со старой моделью, размер нужен для докачки.
+const FILES = typeof __FILES__ === 'undefined' ? {} : __FILES__;
+// Запасной адрес тех же файлов: если GitHub Pages отвечает плохо, вторая половина качается отсюда.
+const MIRROR = typeof __MIRROR__ !== 'undefined' && /github\.io$/.test(location.hostname) ? __MIRROR__ : '';
 // Если модели лежат не рядом со страницей, их адреса задаёт window.KREML_MODELS = {2026: '…', lite: {2026: '…'}}
 const URLS = window.KREML_MODELS ? (lite && window.KREML_MODELS.lite) || window.KREML_MODELS : null;
 for (const y in EPOCHS) {
-  const e = EPOCHS[y];
-  e.file = (URLS && URLS[y]) || `models/${lite ? 'lite/' : ''}k${y}.glb.gz`;
-  e.mb = e.mb[lite ? 1 : 0];
+  const e = EPOCHS[y], k = (lite ? 'lite/' : '') + 'k' + y, f = FILES[k];
+  if (URLS && URLS[y]) { e.urls = [URLS[y]]; e.size = 0; e.key = URLS[y]; } else {
+    const path = `models/${k}.glb.gz`;
+    e.urls = [path + (f ? '?v=' + f[1] : '')]; e.size = f ? f[0] : 0; e.key = path + '?v=' + (f ? f[1] : '0');
+    if (MIRROR && f) e.urls.push(MIRROR + path);
+  }
 }
 const debug = /[?&]debug/.test(location.search);
 
@@ -112,7 +114,7 @@ const sun = new THREE.DirectionalLight(0xffffff, Math.PI);
 sun.target.position.set(14, 3, -2);
 sun.position.copy(sun.target.position).addScaledVector(SUN_DIR, 260);
 sun.castShadow = true;
-sun.shadow.mapSize.set(lite ? 2048 : 4096, lite ? 2048 : 4096);
+sun.shadow.mapSize.setScalar(lite ? 2048 : isTouch ? 3072 : 4096);
 Object.assign(sun.shadow.camera, { left: -150, right: 150, top: 150, bottom: -150, near: 60, far: 460 });
 sun.shadow.camera.updateProjectionMatrix(); // без этого тень считается только в квадрате 10×10
 sun.shadow.bias = -0.0009;
@@ -128,6 +130,14 @@ scene.add(table);
 
 /* ---------- Загрузка моделей ---------- */
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+// Геометрию распаковываем в фоновых потоках, чтобы страница не замирала. Если потоки запрещены — в основном.
+const decoder = new Promise((res) => {
+  try {
+    const u = URL.createObjectURL(new Blob(['postMessage(1)'], { type: 'text/javascript' })), w = new Worker(u), end = (ok) => { w.terminate(); URL.revokeObjectURL(u); if (ok && MeshoptDecoder.useWorkers) MeshoptDecoder.useWorkers(2); res(); };
+    const t = setTimeout(() => end(false), 1200);
+    w.onmessage = () => { clearTimeout(t); end(true); }; w.onerror = () => { clearTimeout(t); end(false); };
+  } catch (e) { res(); }
+});
 const models = {};
 const loading = {};
 const progress = {};
@@ -394,20 +404,96 @@ function prepare(year, gltf) {
   return model;
 }
 
-// Скачивание отделено от распаковки: сжатые файлы держим в памяти, а распакованные модели
-// на телефонах — не больше двух сразу, чтобы встроенным браузерам хватало памяти.
+// Скачивание отделено от распаковки. Файл собирается из кусков: если связь оборвалась или замолчала, докачиваем
+// с того же места, а не заново. Когда основной адрес медлит, вторую половину параллельно отдаёт запасной.
+// Скачанное хранится в Cache Storage: при следующем заходе модель берётся с устройства, без сети.
 const files = {};
+const STORE = 'kreml-models';
+async function fromCache(key) {
+  try { const r = await (await caches.open(STORE)).match(key); return r ? await r.arrayBuffer() : null; } catch (e) { return null; }
+}
+async function toCache(key, ab) {
+  try {
+    const c = await caches.open(STORE), base = key.split('?')[0];
+    for (const q of await c.keys()) if (new URL(q.url).pathname.endsWith(base) && !q.url.endsWith(key)) c.delete(q); // прошлая версия больше не нужна
+    await c.put(key, new Response(ab, { headers: { 'content-type': 'application/octet-stream' } }));
+  } catch (e) { /* места нет или хранилище запрещено — просто качаем каждый раз */ }
+}
+const nap = (ms) => new Promise((r) => { setTimeout(r, ms); });
+
+async function download(urls, size, tick) {
+  // размер неизвестен (модели лежат на другом адресе) — один поток, перезапуск при обрыве
+  const parts = [{ p: 0, end: size || Infinity, run: 0 }];
+  let buf = new Uint8Array(size || 4e6), got = 0, fails = 0, whole = 0;
+  const bad = urls.map(() => 0);
+  const grow = (n) => { if (n > buf.length) { const b = new Uint8Array(Math.max(n, buf.length * 1.6 | 0)); b.set(buf); buf = b; } };
+  async function pull(part, h) {
+    part.run++;
+    const ac = new AbortController();
+    let quiet = setTimeout(() => ac.abort(), 9000);
+    const alive = () => { clearTimeout(quiet); quiet = setTimeout(() => ac.abort(), 5000); };
+    try {
+      const last = part.end === Infinity ? '' : part.end - 1, ranged = part.p > 0 || parts.length > 1;
+      const r = await fetch(urls[h], ranged ? { signal: ac.signal, headers: { Range: `bytes=${part.p}-${last}` } } : { signal: ac.signal });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      let skip = ranged && r.status !== 206 ? part.p : 0; // сервер не умеет отдавать кусок: пропускаем то, что уже есть
+      if (!size && !whole) whole = r.headers.get('content-encoding') ? 0 : +r.headers.get('content-length') || 0;
+      if (!r.body || !r.body.getReader) { // старый браузер без потокового чтения
+        const u = new Uint8Array(await r.arrayBuffer()).subarray(skip); grow(part.p + u.length); buf.set(u, part.p); part.p += u.length; got += u.length; if (!size) part.end = part.p; tick(1); return;
+      }
+      const rd = r.body.getReader();
+      for (;;) {
+        const { done, value } = await rd.read();
+        if (done) { if (!size) part.end = part.p; else if (part.p < part.end) throw new Error('обрыв'); return; }
+        alive();
+        let v = value;
+        if (skip) { const s = Math.min(skip, v.length); skip -= s; v = v.subarray(s); if (!v.length) continue; }
+        if (part.p + v.length > part.end) v = v.subarray(0, part.end - part.p); // конец части мог сдвинуться: её хвост взял второй поток
+        grow(part.p + v.length); buf.set(v, part.p); part.p += v.length; got += v.length;
+        tick(size || whole ? got / (size || whole) : Math.min(0.95, got / 4e6));
+        if (part.p >= part.end) { ac.abort(); return; }
+      }
+    } finally { clearTimeout(quiet); part.run--; }
+  }
+  // одна «линия» работает с одним адресом и сама находит, что докачать
+  async function line(h, wait) {
+    if (wait) await nap(wait);
+    for (;;) {
+      let part = parts.find((q) => !q.run && q.p < q.end);
+      if (!part) {
+        const big = parts.filter((q) => q.p < q.end && q.end !== Infinity).sort((a, b) => (b.end - b.p) - (a.end - a.p))[0];
+        if (!big || big.end - big.p < 4e5) return;
+        const mid = (big.p + big.end) >> 1; part = { p: mid, end: big.end, run: 0 }; big.end = mid; parts.push(part);
+      }
+      const from = got;
+      try { await pull(part, h); bad[h] = 0; } catch (e) {
+        if (part.p >= part.end) continue;
+        if (got > from) { bad[h] = 1; fails = 1; } else { bad[h]++; fails++; } // пока что-то приходит — не сдаёмся
+        if (fails > 24) throw e;
+        weak = true; tick(-1);
+        for (let w = Math.min(6000, 400 * bad[h] * bad[h]); w > 0 && parts.some((q) => q.p < q.end); w -= 100) await nap(100);
+        if (urls.length > 1 && bad[h] > 2 && bad[1 - h] < bad[h]) h = 1 - h;
+      }
+    }
+  }
+  const lines = [line(0)];
+  if (size && urls.length > 1) lines.push(line(1, 2600).catch(() => {})); // быстрый интернет успевает раньше, чем понадобится запасной адрес
+  await lines[0];
+  while (parts.some((q) => q.p < q.end)) { if (parts.some((q) => q.run)) await nap(60); else await line(0); }
+  return buf.buffer.byteLength === (size || parts[0].p) ? buf.buffer : buf.slice(0, size || parts[0].p).buffer;
+}
+let weak = false;
 function getFile(year) {
   if (!files[year]) {
-    files[year] = new Promise((res, rej) => {
-      const x = new XMLHttpRequest();
-      x.open('GET', EPOCHS[year].file);
-      x.responseType = 'arraybuffer';
-      x.onprogress = (e) => { progress[year] = e.loaded / (e.lengthComputable && e.total ? e.total : EPOCHS[year].mb * 1e6); showProgress(year); };
-      x.onload = () => (x.status >= 200 && x.status < 300 && x.response ? res(x.response) : rej(new Error('HTTP ' + x.status)));
-      x.onerror = () => rej(new Error('сеть'));
-      x.send();
-    }).then(unpack);
+    const e = EPOCHS[year];
+    files[year] = (async () => {
+      const hit = await fromCache(e.key);
+      if (hit) { try { return await unpack(hit); } catch (x) { /* испорчено — качаем заново */ } }
+      for (let k = 0; ; k++) {
+        const ab = await download(e.urls, e.size, (q) => { if (q >= 0) progress[year] = q; showProgress(year); });
+        try { const out = await unpack(ab); weak = false; setTimeout(() => toCache(e.key, ab), 1500); return out; } catch (x) { if (k) throw x; }
+      }
+    })();
     files[year].catch(() => { delete files[year]; });
   }
   return files[year];
@@ -416,7 +502,7 @@ async function unpack(ab) {
   const h = new Uint8Array(ab, 0, 2);
   if (h[0] !== 0x1f || h[1] !== 0x8b) return ab; // уже распаковано сервером или обычный .glb
   if (window.DecompressionStream) {
-    try { return await new Response(new Blob([ab]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); } catch (e) { /* ниже — запасной путь */ }
+    try { return await new Response(new Blob([ab]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); } catch (e) { /* ниже — запасной путь, он же проверит целость файла */ }
   }
   return gunzipSync(new Uint8Array(ab)).buffer;
 }
@@ -424,17 +510,17 @@ async function unpack(ab) {
 function load(year) {
   if (models[year]) return Promise.resolve(models[year]);
   if (!loading[year]) {
-    loading[year] = getFile(year)
-      .then((ab) => loader.parseAsync(ab, ''))
+    loading[year] = Promise.all([getFile(year), decoder])
+      .then(([ab]) => loader.parseAsync(ab, ''))
       .then((g) => prepare(year, g))
       .finally(() => { delete loading[year]; });
   }
   return loading[year];
 }
 
-// Телефон: в памяти остаются текущая эпоха и та, что понадобится следующей
+// Телефон и планшет: в памяти остаются текущая эпоха и та, что понадобится следующей
 function trim() {
-  if (!lite) return;
+  if (!isTouch) return;
   const keep = new Set([state.epoch, want, nextEpoch()]);
   if (wipe) keep.add(wipe.old.year);
   for (const y in models) {
@@ -451,18 +537,33 @@ function nextEpoch() {
   for (let c = state.chapter.nextElementSibling; c; c = c.nextElementSibling) if (+c.dataset.epoch !== state.epoch) return +c.dataset.epoch;
   return null;
 }
-// После первой модели остальные файлы скачиваются по одному, в порядке рассказа
+// После первой модели остальные файлы скачиваются по одному, в порядке рассказа. Распаковываем их заранее только
+// на компьютерах; на телефоне и планшете — лишь ту эпоху, что следующая по рассказу, и когда человек остановился.
+const idle = () => new Promise((r) => { if (window.requestIdleCallback) requestIdleCallback(() => r(), { timeout: 4000 }); else setTimeout(r, 600); });
 async function prefetch() {
   const c = navigator.connection;
   if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return;
-  for (const y of [1913, 1938, 2030]) { try { await getFile(y); if (!lite) await load(y); } catch (e) { /* загрузится, когда понадобится */ } }
+  for (const y of [1913, 1938, 2030]) {
+    try { while (document.hidden) await nap(1500); await getFile(y); if (!isTouch) { await idle(); await load(y); } } catch (e) { /* загрузится, когда понадобится */ }
+  }
+  readyNext();
+}
+let nextT = 0;
+function readyNext() {
+  clearTimeout(nextT);
+  if (!isTouch) return;
+  nextT = setTimeout(async () => {
+    const y = nextEpoch();
+    if (!y || models[y] || !files[y] || fly || walk || tour || wipe) return;
+    try { await files[y]; await idle(); if (nextEpoch() === y) await load(y); trim(); } catch (e) { /* не страшно */ }
+  }, 1400);
 }
 
 function showProgress(year) {
   if (year !== want) return;
   const p = Math.min(1, progress[year] || 0);
   $('ldbar').style.width = Math.round(p * 100) + '%';
-  $('ldtxt').textContent = p >= 1 ? `Строим модель «${EPOCHS[year].name}»…` : `Загружаем 3D-модель «${EPOCHS[year].name}» — ${Math.round(p * 100)}%`;
+  $('ldtxt').textContent = p >= 1 ? `Строим модель «${EPOCHS[year].name}»…` : weak ? `Связь слабая, докачиваем модель — ${Math.round(p * 100)}%` : `Загружаем 3D-модель «${EPOCHS[year].name}» — ${Math.round(p * 100)}%`;
 }
 
 /* ---------- Смена эпохи: «шторка» плоскостью сечения ---------- */
@@ -481,6 +582,13 @@ function setClip(model, planes) {
   for (const k in model.mat) { model.mat[k].clippingPlanes = planes; model.mat[k].needsUpdate = true; }
 }
 
+// Не вышло совсем: оставляем кнопку и пробуем сами, как только появится сеть
+function failed(year) {
+  $('ldtxt').textContent = 'Модель не загрузилась: нет связи с сервером. Текст можно читать и без неё.';
+  const b = $('ldagain'), go = () => { window.removeEventListener('online', go); b.hidden = true; weak = false; if (want === year) { state.epoch = models[state.epoch] ? state.epoch : null; setEpoch(year, true); } };
+  b.hidden = false; b.onclick = go; window.addEventListener('online', go);
+}
+
 async function setEpoch(year, quick) {
   year = +year;
   want = year;
@@ -488,7 +596,8 @@ async function setEpoch(year, quick) {
   if (state.epoch === year && models[year] && models[year].root.parent) { applyFeatures(); return; }
   if (!models[year]) { $('ld').hidden = false; showProgress(year); }
   let m;
-  try { m = await load(year); } catch (e) { $('ldtxt').textContent = 'Не удалось загрузить модель. Проверьте соединение и обновите страницу.'; return; }
+  try { m = await load(year); } catch (e) { if (want === year) failed(year); return; }
+  $('ldagain').hidden = true;
   if (want !== year) return;
   $('ld').hidden = true;
   stage.classList.add('ready');
@@ -1167,6 +1276,7 @@ function activate(ch) {
   controls.autoRotateSpeed = -0.7;
   if (tops) markTop();
   if (!state.explore) aim();
+  readyNext();
   $('build').hidden = ft !== 'user';
 }
 
@@ -1274,7 +1384,7 @@ $('vk').addEventListener('click', () => {
 });
 
 /* ---------- Старт ---------- */
-const json = (u, or) => fetch(u).then((r) => (r.ok ? r.json() : or)).catch(() => or);
+const json = (u, or) => fetch(u + (FILES[u] ? '?v=' + FILES[u] : '')).then((r) => (r.ok ? r.json() : or)).catch(() => or);
 async function start() {
   document.documentElement.classList.add('app');
   resize(true);

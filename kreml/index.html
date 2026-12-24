@@ -18,7 +18,7 @@
 <link rel="artifact-thumbnail" href="og.jpg">
 <link rel="preload" href="fonts/gilroy/Gilroy-ExtraBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/gilroy/Gilroy-Light.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="app.js" as="script">
+<link rel="preload" href="app.js?v=28e8ca7e7d" as="script">
 <style>
 @font-face{font-family:Gilroy;font-weight:300;font-display:swap;src:url(fonts/gilroy/Gilroy-Light.woff2) format("woff2")}
 @font-face{font-family:Gilroy;font-weight:800;font-display:swap;src:url(fonts/gilroy/Gilroy-ExtraBold.woff2) format("woff2")}
@@ -72,6 +72,8 @@ body.explore #zin,body.explore #zout{display:block}
 .lb::after{content:"";position:absolute;left:var(--sx,50%);top:calc(100% + 1px);width:2px;height:var(--st,7px);margin-left:-1px;background:var(--g);pointer-events:none}
 #ld{position:absolute;left:calc(50% + (var(--pad) + min(560px,46vw)) / 2);top:46%;transform:translate(-50%,-50%);width:min(300px,34vw);text-align:center;font-size:14px;line-height:1.35;color:var(--ink);background:rgba(255,255,255,.9);border-radius:14px;padding:14px 16px}
 #ld[hidden]{display:none}
+#ld button{display:block;margin:10px auto 0;padding:9px 16px;border:0;border-radius:99px;background:var(--ink);color:#fff;font:inherit;cursor:pointer}
+#ld button[hidden]{display:none}
 #ld i{display:block;height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:10px}
 #ldbar{display:block;height:100%;width:0;background:var(--g);transition:width .2s}
 html:not(.app) .card,html .ch.on .card{opacity:1}
@@ -252,7 +254,7 @@ body.touring #cv{pointer-events:auto;touch-action:none;cursor:grab}
   <picture><source media="(max-width:559.98px),(max-width:899.98px) and (max-aspect-ratio:999/1000)" srcset="poster-m.webp"><img id="poster" src="poster.webp" alt="" aria-hidden="true"></picture>
   <canvas id="cv" role="img" aria-label="3D-модель Московского Кремля"></canvas>
   <div id="labels"></div>
-  <div id="ld" role="status"><i><b id="ldbar"></b></i><span id="ldtxt">Загружаем 3D-модель Кремля…</span></div>
+  <div id="ld" role="status"><i><b id="ldbar"></b></i><span id="ldtxt">Загружаем 3D-модель Кремля…</span><button id="ldagain" type="button" hidden>Попробовать ещё раз</button></div>
  </div>
 
  <div class="chs">
@@ -567,6 +569,6 @@ const tl = [
 document.getElementById('tl').innerHTML = tl.map(([y, t]) => `<li><b>${esc(y)}</b><p>${esc(t)}</p></li>`).join('');
 }
 </script>
-<script src="app.js"></script>
+<script src="app.js?v=28e8ca7e7d"></script>
 </body>
 </html>

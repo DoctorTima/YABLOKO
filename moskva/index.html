@@ -33,6 +33,8 @@ a{color:var(--g)}
 
 /* шапка */
 .hd{position:sticky;top:0;z-index:40;background:var(--hd);color:#fff;padding-top:env(safe-area-inset-top)}
+/* встроенные браузеры (Telegram, ВКонтакте и другие): шапка остаётся вверху страницы и не едет за экраном */
+.inapp .hd{position:static;padding-top:0}
 .hd-in{max-width:1160px;margin:0 auto;height:56px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .hd img{height:28px;width:auto}
 .hd-t{color:#fff;font-weight:800;font-size:15px;line-height:18px;letter-spacing:.01em;text-transform:uppercase;white-space:nowrap}
@@ -804,6 +806,17 @@ button.st[aria-pressed="true"]::after{background:#fff}
 <footer class="foot"><div class="wrap">Интерактив по программе Московского отделения партии «Яблоко» «Москва — новый взгляд».</div></footer>
 <div class="toast" id="toast" role="status">Ссылка скопирована</div>
 
+<script>
+/* Встроенный браузер? В Telegram на iPhone над страницей остаётся полоса от свёрнутой панели, и прилипшая шапка смотрится
+   с пустотой сверху. Мост TelegramWebviewProxy есть и в рамке (на Tilda). WebView на iPhone узнаём по отсутствию «Safari/». */
+(function () {
+  var ua = navigator.userAgent || '';
+  var app = !!window.TelegramWebviewProxy ||
+    /Telegram|Instagram|FBAN|FBAV|FB_IAB|VKClient|VKAndroidApp|OKApp|ok_mobile|Viber|WhatsApp|Line\/|MicroMessenger|TikTok|musical_ly|BytedanceWebview|Snapchat|Pinterest|LinkedInApp|; wv\)/i.test(ua) ||
+    (/iP(hone|ad|od)/.test(ua) && /AppleWebKit/.test(ua) && !/Safari\//.test(ua));
+  if (app) document.documentElement.className += ' inapp';
+})();
+</script>
 <script>
 /* страница не увеличивается: щипок, двойное касание, щипок на трекпаде, Ctrl/Cmd с колесом и с «+» — как в других интерактивах серии */
 (function () {

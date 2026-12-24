@@ -168,10 +168,15 @@ import {
   /* ---------- 2. Человекоцентричность: улица для людей ---------- */
   var movers = [];
   (function () {
-    var sign = new Mesh(new CircleGeometry(0.55, 28), new MeshLambertMaterial({ map: labelTex(function (c, w, h) {
-      c.fillStyle = '#FFFFFF'; c.beginPath(); c.arc(w / 2, h / 2, w / 2, 0, 7); c.fill();
-      c.strokeStyle = '#8B1D3F'; c.lineWidth = w * 0.12; c.beginPath(); c.arc(w / 2, h / 2, w / 2 - w * 0.07, 0, 7); c.stroke();
-      c.fillStyle = '#18251E'; c.font = '800 ' + Math.round(w * 0.42) + 'px Gilroy, Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('30', w / 2, h / 2 + w * 0.03);
+    // знак «Пешеходный переход»
+    var sign = new Mesh(new PlaneGeometry(1.05, 1.05), new MeshLambertMaterial({ map: labelTex(function (c, w, h) {
+      c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#2F6E9E'; c.fillRect(w * 0.05, h * 0.05, w * 0.9, h * 0.9);
+      c.fillStyle = '#FFFFFF'; c.beginPath(); c.moveTo(w * 0.5, h * 0.14); c.lineTo(w * 0.88, h * 0.84); c.lineTo(w * 0.12, h * 0.84); c.closePath(); c.fill();
+      c.fillStyle = '#18251E'; c.beginPath(); c.arc(w * 0.5, h * 0.36, w * 0.05, 0, 7); c.fill();
+      c.strokeStyle = '#18251E'; c.lineCap = 'round'; c.lineJoin = 'round'; c.lineWidth = w * 0.06;
+      c.beginPath(); c.moveTo(w * 0.5, h * 0.45); c.lineTo(w * 0.49, h * 0.6); c.lineTo(w * 0.39, h * 0.75); c.moveTo(w * 0.49, h * 0.6); c.lineTo(w * 0.6, h * 0.75); c.stroke();
+      c.lineWidth = w * 0.045; c.beginPath(); c.moveTo(w * 0.4, h * 0.56); c.lineTo(w * 0.5, h * 0.46); c.lineTo(w * 0.6, h * 0.55); c.stroke();
     }, 128, 128) }));
     sign.position.set(0, 2.35, 0.06);
     var post = grp(box(0.07, 2.3, 0.07, INK, 0, 0, 0), sign);

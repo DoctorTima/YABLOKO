@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Кремль для всех</title>
 <meta name="claude:search" content="Интерактивная 3D-история Московского Кремля: каким он был в 1913 и 1938 годах, какой он сейчас и каким может стать, если превратить его в открытый музей. Модель меняет эпохи шторкой, по ходу рассказа подсвечивает здания, а в конце можно собрать свой вариант Кремля из десяти идей и поделиться им. Ниже — некрополь у Кремлёвской стены, примеры из других стран и пункты программы.">
 <meta name="description" content="Каким был Кремль, какой он сейчас и каким может стать открытым музеем: 3D-модель в четырёх эпохах, идеи программы Московского «Яблока» и примеры из других стран. Соберите свой Кремль.">
@@ -20,6 +20,7 @@
 <link rel="preload" href="fonts/gilroy/Gilroy-Light.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="app.js?v=68d7da88af" as="script">
 <style>
+html,body{touch-action:pan-x pan-y}
 @font-face{font-family:Gilroy;font-weight:300;font-display:swap;src:url(fonts/gilroy/Gilroy-Light.woff2) format("woff2")}
 @font-face{font-family:Gilroy;font-weight:800;font-display:swap;src:url(fonts/gilroy/Gilroy-ExtraBold.woff2) format("woff2")}
 :root{color-scheme:light;--bg:#F6F4EE;--ink:#18251E;--mut:#4E5751;--line:#DDD7C9;--g:#08803D;--gd:#066A32;--gl:#E3F1E7;--r:#8B1D3F;--rl:#F6E9EE;--sand:#EFEBE1;--hd:#202123;--w:#fff}
@@ -568,6 +569,29 @@ const tl = [
 ];
 document.getElementById('tl').innerHTML = tl.map(([y, t]) => `<li><b>${esc(y)}</b><p>${esc(t)}</p></li>`).join('');
 }
+</script>
+<script>
+/* страница не увеличивается: щипок, двойное касание, щипок на трекпаде, Ctrl/Cmd с колесом и с «+» — как в других интерактивах серии */
+(function () {
+  var d = document, opt = { passive: false };
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(function (t) {
+    d.addEventListener(t, function (e) { e.preventDefault(); }, opt);
+  });
+  d.addEventListener('touchmove', function (e) {
+    if (e.touches && e.touches.length > 1 && e.cancelable) e.preventDefault();
+  }, opt);
+  var last = 0;
+  d.addEventListener('touchend', function (e) {
+    var now = Date.now(), t = e.target;
+    var ui = t && t.closest && t.closest('a,button,input,select,textarea,label,summary,#cv,[role="button"]');
+    if (now - last < 350 && !ui && e.cancelable) e.preventDefault();
+    last = now;
+  }, opt);
+  d.addEventListener('wheel', function (e) { if (e.ctrlKey) e.preventDefault(); }, opt);
+  d.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && (e.key === '+' || e.key === '=')) e.preventDefault();
+  });
+})();
 </script>
 <script src="app.js?v=68d7da88af"></script>
 </body>

@@ -81,6 +81,8 @@ rep("obj('tver',()=>{linePath(p,Y<1938?17","if(!modern)obj('tver',()=>{linePath(
 rep("if(k!=='okhot'||!has('okhot'))obj(k,()=>linePath(p,w,Y<1860","if(k!=='okhot'||!has('okhot'))if(!modern&&Y!==1913||inK(p)||k==='garden')obj(k,()=>linePath(p,w,Y<1860");
 rep("for(let [p,w]of A.streets)linePath(p,w,.28,asphalt,h)","");
 rep(" for(let [p,w]of A.street)linePath(p,w,.53,asphalt)\n","");
+// v8: до 1975 года макет тех же размеров, что и сегодня: Зарядье и угол у Тверской — целиком
+rep(" if(!modern)return\n land7(-545,-884,-145,-788)\n if(Y>=1975){land7(578,-788,896,-176);land7(578,401,896,552)}"," if(Y===1913||modern)land7(-545,-884,-145,-788)\n if(Y===1913||Y===1938)land7(578,-788,896,552)\n if(!modern)return\n if(Y>=1975){land7(578,-788,896,-176);land7(578,401,896,552)}");
 rep("function land7(x0,z0,x1,z1){","function land7(x0,z0,x1,z1){id=250;entries[250]??=[1e6,1e6,1e6,-1e6,-1e6,-1e6];");
 rep(" for(let j=0;j<m;j++)for(let i of [0,n])quad(f(i,j),f(i,j+1),f(i,j+1,true),f(i,j,true),base)\n}"," for(let j=0;j<m;j++)for(let i of [0,n])quad(f(i,j),f(i,j+1),f(i,j+1,true),f(i,j,true),base);id=0\n}");
 rep("let x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*j/m;return P(x,out?-5:level(x,z),z)","let x=x0+(x1-x0)*i/n,z=z0+(z1-z0)*j/m;return P(x,out?-5:level(x,z)-.1,z)");
@@ -98,9 +100,8 @@ rep(" for(let poly of F(k)){\n let [x,z]=poly[2],range=M.relief[k],y=range?range
 // Боровицкая башня: проезд — через отводную стрельницу с северного бока, как на самом деле, а не сквозь саму башню
 rep(" passage(w,b,T,[0],W,H0,m,mat(0xb77a58,11),isolated?0:-3.66)\n mould(0,.01,b/2+.024,W+.51,H0+.25,.244,oldtop?rust:marble,20)",
     " let px=k==='bor'?-5.45:0;if(k==='bor')W=4.5\n passage(w,b,T,[px],W,H0,m,mat(0xb77a58,11),isolated?0:-3.66)\n mould(px,.01,b/2+.024,W+.51,H0+.25,.244,oldtop?rust:marble,20);if(k==='bor')at(0,0,0,PI,()=>mould(-px,.01,b/2+.024,W+.51,H0+.25,.244,oldtop?rust:marble,20))");
-// стена у Боровицкой башни: там, где дорога из стрельницы выходит в Кремль, — арка, а не глухая кладка
-rep(" let c=wooden?wood:key==='white'?lime:walltone(key)\n"," let c=wooden?wood:key==='white'?lime:walltone(key),gateAt=-1\n if(key==='walls'&&heights===M.heightwall){let k=A.findIndex(p=>hypot(p[0]+313.5,p[1]-289.4)<1);if(k>0){let [x,z]=A[k-1],[X,Z]=A[k],l=hypot(X-x,Z-z),f=1-14.05/l;A=[...A.slice(0,k),[x+(X-x)*f,z+(Z-z)*f],...A.slice(k)];heights=[...heights.slice(0,k),heights[k-1]*(1-f)+heights[k]*f,...heights.slice(k)];gateAt=k+1}}\n");
-rep(" box(0,-.8,0,l/m+.13,h-.65,width,c);let n="," if(i===gateAt){let H1=min(7.05,h-2.7);passage(l/m+.13,width,h-1.45,[0],6.3,H1,c,mat(0xb77a58,11),-.8);for(let r of [0,PI])at(0,0,0,r,()=>mould(0,.01,width/2+.024,6.8,H1+.25,.244,old?rust:marble,20))}else box(0,-.8,0,l/m+.13,h-.65,width,c);let n=");
+// стена от Оружейной башни подходит к северному торцу стрельницы Боровицких ворот (сама башня — bor.py)
+rep(" let c=wooden?wood:key==='white'?lime:walltone(key)\n"," let c=wooden?wood:key==='white'?lime:walltone(key)\n if(key==='walls'&&heights===M.heightwall){let k=A.findIndex(p=>hypot(p[0]+313.5,p[1]-289.4)<1);if(k>0){A=[...A.slice(0,k),[-314.3,276.7],...A.slice(k)];heights=[...heights.slice(0,k),heights[k-1],...heights.slice(k)]}}\n");
 // дорожки-обводки вокруг башен больше не нужны: мостовая доходит до ворот
 rep("if(Y>=1499)for(let [x,z,k]of [[-185,-86,'tro'],[-312,288,'bor'],[242,-114,'spas']])","if(Y>=1499&&Y<1900)for(let [x,z,k]of [[-185,-86,'tro'],[-312,288,'bor'],[242,-114,'spas']])");
 // Место памяти Бориса Немцова: на тротуаре моста у парапета со стороны Кремля (точка — из OpenStreetMap), по уклону настила

@@ -6,7 +6,7 @@ from shapely.ops import unary_union, split
 import streets, kerbs
 from streets import mat, polys, ways, marks, OSM, LINE, KREM, decks, ramps, south, ends, rect, DECK, ROAD, TOP, ASPH, COB, KERB, KERBS, SIDE, STONE
 from osmareas import A, pick, pts, under, rings
-SETT=mat(0x8c827d,8); SETT13=mat(0xb6a997,13); LAWN=mat(0xa6b979); WOOD=mat(0x9db16f); SERV=mat(0x97928b); PAVE=mat(0xddd4c3,11); CATH=mat(0xe4d9c4,11); YARD=mat(0xcbc2b2,11); POND=mat(0x7ba6ab,3); PLAY=mat(0xc09b84); VAS38=mat(0x95897b,8); SQ38=mat(0xb8afa0,11)
+SETT=mat(0x8c827d,8); SETT13=mat(0xb6a997,13); LAWN=mat(0xa6b979); WOOD=mat(0x9db16f); SERV=mat(0x97928b); PAVE=mat(0xddd4c3,11); CATH=mat(0xe4d9c4,11); YARD=mat(0xcbc2b2,11); POND=mat(0x7ba6ab,3); PLAY=mat(0xc09b84); VAS38=mat(0x95897b,8); GARD=mat(0xafb58c); SQ38=mat(0xb8afa0,11)
 IN=Polygon(LINE)
 def u(L): return unary_union([g for g in L if g is not None and not g.is_empty]) if L else Polygon()
 def smooth(g,r=1.,q=3): return g.buffer(r,quad_segs=q).buffer(-2*r,quad_segs=q).buffer(r,quad_segs=q)
@@ -31,6 +31,12 @@ def tiles(g,s=63.2):
     "режем большие контуры на квадраты: раскладка по рельефу идёт в разы быстрее"
     x0,z0,x1,z1=g.bounds; shapely.prepare(g); B=np.array([box(x0+i*s,z0+j*s,x0+(i+1)*s,z0+(j+1)*s) for i in range(int((x1-x0)//s)+1) for j in range(int((z1-z0)//s)+1)]); B=B[shapely.intersects(g,B)]
     return shapely.intersection(g,B)
+def gate(U):
+    "дорога от Боровицкой площади к воротам башни"
+    from shapely.ops import nearest_points
+    a=Point(-392,272); q=nearest_points(U,a)[0]; d=np.array([q.x-a.x,q.y-a.y]); l=np.hypot(*d); P=[(-392,272),(-365,275.5),(-335,279.5),(-319.4,285.2)]
+    if .1<l<60: P=[tuple(np.array([q.x,q.y])+d/l*4)]+P
+    return LineString(P).buffer(4.2,cap_style='flat')
 def build(Y,P,ids,cells,atlas,river,skip,gate_ids,flat13=None):
     out=[]; mod=Y>=2026; W=ways(Y); ground=cells.h
     region=shapely.union_all(cells.P,grid_size=.01).buffer(.05).buffer(-.07)
@@ -47,12 +53,15 @@ def build(Y,P,ids,cells,atlas,river,skip,gate_ids,flat13=None):
         bx=box(372,165,432,216); U=unary_union([U,U.intersection(bx).buffer(12).buffer(-12).intersection(bx)])     # у Беклемишевской башни асфальт примыкает к брусчатке без борта: спрямляем край
         bad=unary_union([H.buffer(.5),river,solid])
     else:
-        U=u([w.L.buffer(w.w/2,cap_style='flat',join_style='round') for w in veh]+[Point(w.L.coords[k]).buffer(w.w/2-.6) for w in veh for k in(0,-1) if any(o is not w and w.L.distance(o.L)<.2 and Point(w.L.coords[k]).distance(o.L)<.2 for o in veh)]).buffer(4.5).buffer(-6).buffer(1.5)
-        bad=unary_union([H.buffer(1.5),river,solid,IN.buffer(4.5)])
+        import pickle
+        HP=pickle.load(open('raw/hist.pkl','rb'))[Y]          # улицы 1913 и 1938 годов: hist/hplan.py, ширина — от дома до дома по плану
+        U=u([shapely.from_wkb(g) if g is not None else shapely.from_wkb(l).buffer(w/2,cap_style='flat',join_style='round').union(Point(shapely.from_wkb(l).coords[0]).buffer(w/2-.6)).union(Point(shapely.from_wkb(l).coords[-1]).buffer(w/2-.6)) for _,w,l,g in HP['ways']]+HP['sq']+([atlas['manezh'].buffer(9).buffer(-9)] if Y>1920 and 'manezh' in atlas else [])).buffer(2.4).buffer(-3.6).buffer(1.2)
+        bad=unary_union([H.buffer(1.3),river,solid,IN.buffer(4.5)])
     U=U.intersection(region).difference(bad).buffer(-1.,quad_segs=4).buffer(1.,quad_segs=4).simplify(.17); U=u([p for p in polys(U) if p.area>60])
-    if not mod: U=u([Polygon(p.exterior,[r for r in p.interiors if Polygon(r).area>(500 if Y>1920 else 1500)]) for p in polys(U)])
+    if not mod: skv=shapely.from_wkb(HP['lawn']); plant=shapely.from_wkb(HP['plant']); walk=unary_union([shapely.from_wkb(HP['walk']),shapely.from_wkb(HP['open'])]); U=unary_union([U.difference(skv.buffer(2.6)),gate(U)]).difference(H.buffer(.4)).buffer(2).buffer(-2) if Y<2000 else U
+    if not mod: U=u([Polygon(p.exterior,[r for r in p.interiors if Polygon(r).area>(500 if Y>1920 else 900) or Polygon(r).intersects(skv) or Polygon(r).intersection(H).area>40]) for p in polys(U)])
     if Y>1920: U=unary_union([U]+[e.buffer(1.2) for e in ends]).buffer(.8).buffer(-.8).difference(unary_union([ramps,south]))
-    free=region.difference(unary_union([U,river,solid,H.buffer(-.45)]))
+    free=region.difference(unary_union([U,river,solid]))        # под домами покрытие сплошное: вырезы под каждый дом давали треть всех треугольников земли
     # ---- виды покрытий по старшинству
     lay=[]; near=U
     if mod:
@@ -81,13 +90,16 @@ def build(Y,P,ids,cells,atlas,river,skip,gate_ids,flat13=None):
         near=unary_union([U,ped,square,serv]); open_=unary_union([osm(lambda t:t.get('leisure')=='park' or t.get('place')=='square'),box(372,-120,900,215)]+[Polygon(r).buffer(.5) for p in polys(U) for r in p.interiors if Polygon(r).area<9000 and Polygon(r).intersection(H).area<60])
     else:
         red,vas,garden,sq_,ivs,man,ok=[atlas.get(k,Polygon()) for k in('red','vas','garden','sq','ivsq','manezh','okhot')]
-        G=smooth(garden,3.); hillg=unary_union([osm(lambda t:t.get('landuse')=='grass' or t.get('natural') in('wood','scrub','grassland')).intersection(box(-60,20,330,300)).intersection(IN)]).buffer(6).buffer(-7).buffer(1)
+        if Y==1913:                             # Красная площадь и Васильевский спуск — одна мостовая, без обрыва у собора
+            br=Polygon([(284,-72),(334,-82),(347,-68),(352,-40),(346,-8),(332,16),(312,16),(296,-34)]); vas=unary_union([vas,br,shapely.from_wkb(HP['sqv'])]).buffer(7).buffer(-7).difference(unary_union([IN.buffer(8),H.buffer(2.2),red,river]))
+            vas=u([p for p in polys(vas) if p.area>150]); U=U.difference(unary_union([vas,red]).buffer(.02)); free=region.difference(unary_union([U,river,solid]))
+        G=unary_union([smooth(garden,3.),skv]); hillg=unary_union([osm(lambda t:t.get('landuse')=='grass' or t.get('natural') in('wood','scrub','grassland')).intersection(box(-60,20,330,300)).intersection(IN)]).buffer(6).buffer(-7).buffer(1)
         serv=lines(lambda t:t.get('highway')=='service' and 'lanes' in t or t.get('i')==221877764,7).intersection(IN); G=unary_union([G,hillg]).difference(red)
-        inroad=unary_union([LineString(pts(e['g'])).buffer(3.6) for e in OSM if e.get('i') in(221877764,179946610,292770471) and 't' in e]+[smooth(atlas.get('roads',Polygon()).buffer(.4),1.2)]).buffer(1.5).buffer(-1.5)
+        inroad=unary_union(([LineString([(247,-58),(236,-92),(228.5,-108)]).buffer(3.6).difference(H.buffer(.3))] if Y==1913 else [])+[LineString(pts(e['g'])).buffer(3.6) for e in OSM if e.get('i') in(221877764,179946610,292770471) and 't' in e]+[smooth(atlas.get('roads',Polygon()).buffer(.4),1.2)]).buffer(1.5).buffer(-1.5)
         c=np.array([LineString(pts(e['g'])) for e in OSM if e.get('i')==221877764][0].coords); G=unary_union([G,Polygon([(-300,290),(-216,262),(-161,246),(-40,212),(58,180),(88,140),(92,84),(130,50),(236,20),(345,20),(345,420),(-330,420)]).buffer(0).intersection(IN.buffer(-1.5)),osm(lambda t:t.get('landuse')=='grass' or t.get('natural') in('wood','scrub')).intersection(box(-330,150,350,400)).difference(IN).buffer(3).buffer(-3)]).difference(red); hillg=Polygon()
         man=man.buffer(9).buffer(-9)
         lay=[(red,SETT if Y>1920 else SETT13,'sett'),(vas,VAS38 if Y>1920 else SETT13,'sett'),(G.difference(inroad),LAWN,'lawn'),(sq_,CATH,'cath'),(inroad.intersection(IN),SERV if Y>1920 else COB,'serv'),(unary_union([ivs,man,ok]),SQ38 if Y>1920 else SETT13,'ped'),(IN,STONE if Y<1920 else PAVE,'in')]
-        near=unary_union([U,red,vas,man,ok]); open_=u([Polygon(r).buffer(.5) for p in polys(U) for r in p.interiors if Polygon(r).area<9000 and Polygon(r).intersection(H).area<60]) if Y>1920 else Polygon()
+        lay.insert(3,(plant.difference(H.buffer(.8)),GARD,'plant')); near=unary_union([U,red,vas,man,ok,walk.intersection(region)]); open_=u([Polygon(r).buffer(.5) for p in polys(U) for r in p.interiors if Polygon(r).area<9000 and Polygon(r).intersection(H).area<60]) if Y>1920 else Polygon()
     front=unary_union([near.buffer(13 if Y>1920 else 7,quad_segs=3),open_])
     lay+=[(front,SIDE if Y>1920 else STONE,'side'),(region,YARD,'yard')]
     # ---- высоты: у мостов покрытие плавно поднимается к настилу

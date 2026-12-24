@@ -2,7 +2,7 @@
 import json, numpy as np, shapely
 from shapely.geometry import Polygon, LineString, Point, MultiPolygon
 from shapely.ops import unary_union, polygonize, linemerge
-A=json.load(open('osm/areas.json'))
+A=json.load(open('/home/claude/work/osm/areas.json'))
 def pts(g): return np.array(g).reshape(-1,2)/10
 def rings(lst):
     L=[LineString(pts(g)) for g in lst if len(g)>3]

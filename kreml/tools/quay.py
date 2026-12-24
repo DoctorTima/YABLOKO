@@ -56,7 +56,7 @@ def fill(poly,y,c,i):
         rings=[np.array(g.exterior.coords)[:-1]]+[np.array(r.coords)[:-1] for r in g.interiors]
         v=np.concatenate(rings); e=np.cumsum([len(r) for r in rings]).astype(np.uint32)
         for q in earcut.triangulate_float64(v,e).reshape(-1,3): tri(*[(v[j,0],y,v[j,1]) for j in q],c,i)
-CX,CM=(-545,896) if Y>=1975 else (-545,578),(180,806)
+CX,CM=(-545,896),(180,806)
 lim=shapely.union_all([shapely.box(CX[0],CM[0],578,CM[1]),shapely.box(CX[0],CM[0],CX[1],552)]); LIM=lim.buffer(.05); shapely.prepare(LIM)      # за Обводным каналом восточнее 578 м земли в макете нет
 wpoly=water.buffer(.5).intersection(lim)
 WAT=mat(0x73999e,3); BASE=mat(0xd4c4a9)
@@ -194,6 +194,22 @@ if Y>=2026:                                  # роща без отдельны�
             for j in range(int((z1-z0)/8)+1):
                 x,z=x0+i*8+rnd.uniform(-2,6),z0+j*8+rnd.uniform(-2,6)
                 if g.contains(Point(x,z)): cand.append([x,0,z,rnd.uniform(1.8,2.7),rnd.uniform(6.2,8.6),1 if rnd.random()<.07 else 0,rnd.randrange(8),4])
+if Y<2000:                                   # деревья во дворах старых кварталов
+    import random; rnd=random.Random(5); YD=shapely.union_all([R['lay'].get('yard',Polygon()),R['lay'].get('plant',Polygon()).buffer(.05)]); PLN=R['lay'].get('plant',Polygon()); SKV=shapely.from_wkb(__import__('pickle').load(open('raw/hist.pkl','rb'))[Y]['lawn']).buffer(-2.); shapely.prepare(PLN); YD=YD.difference(shapely.Polygon([(-405,255),(-312,284),(-312,300),(-396,290)])).difference(shapely.box(-560,330,100,810).intersection(water.buffer(16))).buffer(-2.6)
+    for g in shapely.get_parts(YD):
+        if g.geom_type!='Polygon' or g.area<25: continue
+        x0,z0,x1,z1=g.bounds
+        for _ in range(int((x1-x0)*(z1-z0)/170)+1):
+            x,z=rnd.uniform(x0,x1),rnd.uniform(z0,z1)
+            if g.contains(Point(x,z)) and (PLN.contains(Point(x,z)) or rnd.random()<.3): r=rnd.uniform(1.6,2.5); cand.append([x,0,z,r,r*3.2,0,rnd.randrange(8),5])
+    for g in shapely.get_parts(SKV):                              # сквер на Театральной: деревья рядами по краю и группами
+        if g.geom_type!='Polygon': continue
+        for off,st in((0,7.5),(8,8.5)):
+            for q in shapely.get_parts(g.buffer(-off)):
+                if q.geom_type!='Polygon': continue
+                for k in range(int(q.exterior.length/st)):
+                    p=q.exterior.interpolate(k*st+off*.4)
+                    if p.distance(Point(146,-708))>13: cand.append([p.x,0,p.y,rnd.uniform(1.8,2.4),rnd.uniform(6,7.4),0,rnd.randrange(8),6])
 out=[]; grid={}
 def near(x,z,d):
     i,j=int(x//6),int(z//6)
@@ -210,7 +226,7 @@ for x,y,z,r,h,fir,tone,k in cand:
         if l<.4: cutn+=1; continue
         x,z=c.x+vx/l*need,c.y+vz/l*need; moved+=1
         if wall.distance(Point(x,z))<need-.3 or UB.contains(Point(x,z)): cutn+=1; continue
-    if near(x,z,2.2 if k==3 else 3.6 if Y>=2026 else 1.5): cutn+=1; continue
+    if near(x,z,2.2 if k==3 else 3.6 if Y>=2026 else 6.5 if k==5 else 1.5): cutn+=1; continue
     grid.setdefault((int(x//6),int(z//6)),[]).append((x,z)); out.append([round(x*10),round(float(cells.h(x,z)[0])*10),round(z*10),round(r*10),round(h*10),fir,tone,k])
 json.dump(lamps,open(f'raw5/{Y}.l.json','w'),separators=(',',':')); json.dump(out,open(f'raw5/{Y}.t.json','w'),separators=(',',':')); print('деревьев',len(out),'из карты',sum(o[7]==3 for o in out),'из',osmn,'; отодвинуто от стены',moved,'убрано',cutn)
 import pickle; pickle.dump({k:R[k] for k in('U','cover','lay','H','region')},open(f'raw5/{Y}.cover.pkl','wb'))
